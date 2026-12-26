@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMNIBT V5.3 - Conexión directa</title>
+<style>
+body {
+  background: #11161b;
+  color: #edf3f6;
+  font-family: Arial, sans-serif;
+  padding: 25px;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+}
+section {
+  background: #1b222a;
+  border: 1px solid #303d49;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 15px;
+}
+button, select {
+  padding: 12px;
+  border-radius: 7px;
+  border: 1px solid #455361;
+  background: #26323d;
+  color: white;
+  width: 100%;
+  margin-top: 10px;
+}
+button {
+  background: #e8c25b;
+  color: #11161b;
+  font-weight: bold;
+  cursor: pointer;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #83d5ab;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>OMNIBT V5.3</h1>
+<p>Conexión directa con IQ Option.</p>
+
+<section>
+<h3>Mercado</h3>
+
+<select id="asset">
+<option value="2276">ONDOUSD (OTC)</option>
+<option value="1978">SOLUSD (OTC)</option>
+<option value="76">EUR/USD (OTC)</option>
+<option value="2301">PEN/USD (OTC)</option>
+<option value="1857">XAUUSD (OTC)</option>
+</select>
+
+<button id="connect">PROBAR CONEXIÓN DIRECTA</button>
+
+<p id="status">Esperando conexión...</p>
+
+<pre id="output"></pre>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const EXTENSION_ID =
+"enkmijoollefehbehkgifcjofhocjnlk";
+
+const $ = id => document.getElementById(id);
+
+$("connect").onclick = () => {
+
+  $("status").textContent = "Solicitando datos a IQ Option...";
+  $("output").textContent = "";
+
+  const asset = Number($("asset").value);
+
+  if (!chrome?.runtime?.sendMessage) {
+    $("status").textContent =
+      "API de extensiones no disponible en este navegador.";
+    return;
+  }
+
+  chrome.runtime.sendMessage(
+    EXTENSION_ID,
+    {
+      type: "OMNIBT_GET_SNAPSHOT_V1",
+      asset
+    },
+    response => {
+
+      if (chrome.runtime.lastError) {
+        $("status").textContent =
+          chrome.runtime.lastError.message;
+        return;
+      }
+
+      if (!response?.ok) {
+        $("status").textContent =
+          response?.error || "Sin respuesta válida.";
+        return;
+      }
+
+      $("status").textContent =
+        "CONEXIÓN DIRECTA ESTABLECIDA";
+
+      $("output").textContent =
+        JSON.stringify(response, null, 2);
+
+    }
+  );
+
+};
+</script>
+</body>
+</html>
