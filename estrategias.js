@@ -1,4 +1,7 @@
 import { patrones } from "./patrones.js";
+import { volatility } from "./market.mjs";
+
+export const NIVELES = ["Baja", "Normal", "Alta", "Extrema"];
 
 // Configuración limpia de estrategias
 export const NOMBRES = ["Patrones de velas", "Soporte/Resistencia", "Medias EMA 9/21", "Bollinger + RSI"];
@@ -115,13 +118,14 @@ export const CRT = ["CRT", "CRT a favor de tendencia"];
 export async function comprobar(api, avisa) {
   try {
     const lista = await api("/rest/v1/oracle_feed?select=asset,name&asset=gt.1000000000000") || [];
-    if (!lista.length) return { velas: 0, desde: 0, hasta: 0, mercados: 0, cuenta: {}, marti: {} };
+    if (!lista.length) return { velas: 0, desde: 0, hasta: 0, mercados: 0, cuenta: {}, cuentaVol: {}, marti: {} };
 
     const cuenta = Object.fromEntries(NOMBRES.map(n => [n, Object.fromEntries(PLAZOS.map(h => [h, { g: 0, n: 0 }]))]));
     let velas = 0, desde = Infinity, hasta = 0, mercados = 0;
     
     for (const n of CRT) cuenta[n] = Object.fromEntries(PLAZOS.map(h => [h, { g: 0, n: 0 }]));
     const marti = Object.fromEntries(CRT.map(n => [n, { n: 0, primera: 0, segunda: 0, nada: 0 }]));
+    const cuentaVol = Object.fromEntries([...NOMBRES, ...CRT].map(n => [n, Object.fromEntries(PLAZOS.map(h => [h, Object.fromEntries(NIVELES.map(nv => [nv, { g: 0, n: 0 }]))]))]));
 
     for (const [k, f] of lista.entries()) {
       avisa(`Analizando ${f.name} (${k + 1} de ${lista.length})…`);
@@ -142,6 +146,7 @@ export async function comprobar(api, avisa) {
         const w = v.slice(i - 149, i + 1);
         const r = analiza(w, zonas(v[i].timestamp));
         const dSignal = crt(w);
+        const nivel = volatility(w)?.level;
 
         r[CRT[0]] = { d: dSignal || "NEUTRAL" };
         r[CRT[1]] = { d: (dSignal && tendencia(w) === dSignal) ? dSignal : "NEUTRAL" };
@@ -166,6 +171,7 @@ export async function comprobar(api, avisa) {
             if (r[n].d === "NEUTRAL") continue;
             cuenta[n][h].n++;
             if (r[n].d === real) cuenta[n][h].g++;
+            if (nivel) { cuentaVol[n][h][nivel].n++; if (r[n].d === real) cuentaVol[n][h][nivel].g++; }
           }
         }
         
@@ -178,7 +184,7 @@ export async function comprobar(api, avisa) {
       velas += usadas;
       if (usadas) mercados++;
     }
-    return { velas, desde, hasta, mercados, cuenta, marti, at: Date.now() };
+    return { velas, desde, hasta, mercados, cuenta, cuentaVol, marti, at: Date.now() };
   } catch (e) {
     console.error("Error en backtest:", e);
     throw e;
