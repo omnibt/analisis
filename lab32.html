@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="es">
+
 <head>
 <meta charset="utf-8">
-<meta name="viewport"
-      content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>OMNIBT · Qwen V3.2</title>
 
 <style>
+
 :root{
   color-scheme:dark;
   --bg:#101418;
@@ -16,18 +17,22 @@
   --muted:#a8b4c3;
   --ok:#66d6a0;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:var(--bg);
   color:#f0f3f7;
   font:15px/1.5 system-ui,sans-serif;
 }
+
 main{
   max-width:880px;
   margin:auto;
   padding:22px 14px;
 }
+
 header{
   display:flex;
   justify-content:space-between;
@@ -35,14 +40,17 @@ header{
   gap:12px;
   flex-wrap:wrap;
 }
+
 h1{
   font-size:23px;
   color:var(--gold);
   margin:0;
 }
+
 h2{font-size:17px;margin:0 0 12px}
 p{margin:8px 0}
 a{color:var(--gold)}
+
 section{
   background:var(--card);
   border:1px solid #33404c;
@@ -50,7 +58,11 @@ section{
   margin:14px 0;
   padding:16px;
 }
-label,small,.muted{color:var(--muted)}
+
+label,small,.muted{
+  color:var(--muted);
+}
+
 button,select{
   font:inherit;
   border:1px solid #465261;
@@ -59,8 +71,14 @@ button,select{
   color:#fff;
   padding:11px;
 }
-select{width:100%;margin:8px 0}
+
+select{
+  width:100%;
+  margin:8px 0;
+}
+
 button{cursor:pointer}
+
 button.primary{
   background:var(--gold);
   color:#121212;
@@ -68,54 +86,70 @@ button.primary{
   width:100%;
   border:0;
 }
+
 button:disabled{
   opacity:.45;
   cursor:not-allowed;
 }
+
 .cards{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:10px;
   margin:12px 0;
 }
+
 .tile{
   background:#101820;
   border-radius:8px;
   padding:12px;
 }
+
 .value{
   font-size:27px;
   font-weight:bold;
   color:var(--gold);
 }
-#signal{font-size:28px;font-weight:800}
+
+#signal{
+  font-size:28px;
+  font-weight:800;
+}
+
 .up{color:#66d6a0}
 .down{color:#f18e90}
 .neutral{color:#e7bd50}
+
 .scroll{overflow:auto}
+
 table{
   border-collapse:collapse;
   width:100%;
   white-space:nowrap;
 }
+
 td,th{
   padding:8px;
   border-bottom:1px solid #38414a;
   text-align:left;
   font-size:13px;
 }
+
 #status{overflow-wrap:anywhere}
 #reason{white-space:pre-wrap}
+
 .actions{
   display:flex;
   gap:8px;
   flex-wrap:wrap;
 }
+
 @media(max-width:500px){
   main{padding:12px}
   section{padding:12px}
   .value{font-size:23px}
 }
+
 </style>
 </head>
 
@@ -124,27 +158,27 @@ td,th{
 <main>
 
 <header>
+
   <h1>OMNIBT · Qwen V3.2</h1>
+
   <a href="./lab31.html">LAB V3.1</a>
+
   <a href="./">Bot principal</a>
+
 </header>
 
 <p class="muted">
-Investigación demo. La hipótesis se refiere a la
-próxima vela completa de un minuto.
-No ejecuta órdenes.
+  Investigación demo. La hipótesis se refiere
+  a la próxima vela completa de un minuto.
+  No ejecuta órdenes.
 </p>
 
 <section>
 
-  <label for="asset">
-    Mercado conectado
-  </label>
+  <label for="asset">Mercado conectado</label>
 
   <select id="asset">
-    <option value="">
-      Buscando mercados...
-    </option>
+    <option value="">Buscando mercados...</option>
   </select>
 
   <p id="feed" class="muted">
@@ -154,22 +188,28 @@ No ejecuta órdenes.
   <div class="cards">
 
     <div class="tile">
+
       <small>Hasta la entrada</small>
+
       <div id="countdown" class="value">—</div>
+
       <small id="entry"></small>
+
     </div>
 
     <div class="tile">
+
       <small>Horizonte de análisis</small>
+
       <div id="horizon" class="value">—</div>
+
       <small id="expiry"></small>
+
     </div>
 
   </div>
 
-  <button id="analyze"
-          class="primary"
-          disabled>
+  <button id="analyze" class="primary" disabled>
     Analizar ahora (demo)
   </button>
 
@@ -198,12 +238,16 @@ No ejecuta órdenes.
     <table>
 
       <thead>
+
         <tr>
+
           <th>Estrategia</th>
           <th>Dirección</th>
           <th>Fuerza subjetiva</th>
           <th>Motivo</th>
+
         </tr>
+
       </thead>
 
       <tbody id="details"></tbody>
@@ -223,7 +267,7 @@ No ejecuta órdenes.
   <div class="actions">
 
     <button id="start">
-      Iniciar 8 horas
+      Iniciar evaluación por vela (hasta 8 h)
     </button>
 
     <button id="stop" disabled>
@@ -233,19 +277,20 @@ No ejecuta órdenes.
   </div>
 
   <small>
-    Una consulta cada diez minutos en modo nocturno.
-    El botón manual funciona independientemente
-    del intervalo. Mantén IQ Option y esta página
-    activos. No reentrena los pesos de Qwen.
+    Intenta consultar Qwen en cada vela de un
+    minuto para predecir la siguiente.
+    Se detiene si Groq agota la cuota gratuita
+    o si hay un error de permisos.
+    El botón manual sigue disponible en ventanas
+    sin hipótesis. No ejecuta órdenes ni
+    reentrena los pesos de Qwen.
   </small>
 
 </section>
 
 <section>
 
-  <h2>
-    Evaluación prospectiva · objetivo 90%
-  </h2>
+  <h2>Evaluación prospectiva · objetivo 90%</h2>
 
   <div class="cards">
 
@@ -253,9 +298,7 @@ No ejecuta órdenes.
 
       <small>Aciertos verificados</small>
 
-      <div class="value" id="accuracy">
-        —
-      </div>
+      <div class="value" id="accuracy">—</div>
 
       <small id="interval"></small>
 
@@ -265,9 +308,7 @@ No ejecuta órdenes.
 
       <small>Direcciones verificadas</small>
 
-      <div class="value" id="sample">
-        0
-      </div>
+      <div class="value" id="sample">0</div>
 
       <small>Mínimo inicial: 100</small>
 
@@ -286,12 +327,16 @@ No ejecuta órdenes.
     <table>
 
       <thead>
+
         <tr>
+
           <th>Estrategia</th>
           <th>Aciertos</th>
           <th>Errores</th>
           <th>Efectividad</th>
+
         </tr>
+
       </thead>
 
       <tbody id="memory"></tbody>
@@ -316,9 +361,9 @@ No ejecuta órdenes.
 
 <script type="module">
 
-// =====================================
+// =======================================
 // CONFIGURACION
-// =====================================
+// =======================================
 
 const API =
   "https://mqljvgyzpsxcchghlqnk.supabase.co";
@@ -333,23 +378,15 @@ const VERSION = "qwen-v32.0";
 const $ = id => document.getElementById(id);
 
 const names = {
-
   continuacion: "Continuación",
-
   reversion: "Reversión",
-
   ruptura: "Ruptura",
-
   rebote: "Rebote",
-
   impulso: "Impulso",
-
   compresion: "Compresión"
-
 };
 
 const direction = d =>
-
   d === "UP"
     ? "ALZA"
     : d === "DOWN"
@@ -360,23 +397,18 @@ const isDir = d =>
   d === "UP" || d === "DOWN";
 
 const pct = n =>
-
   Number.isFinite(n)
-    ? (100 * n).toFixed(1) + "%"
+    ? (100*n).toFixed(1)+"%"
     : "—";
 
 const time = t =>
-
-  new Date(t).toLocaleTimeString(
-    "es-SV",
-    {
-      hour12: false,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      timeZone: "America/El_Salvador"
-    }
-  );
+  new Date(t).toLocaleTimeString("es-SV",{
+    hour12:false,
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit",
+    timeZone:"America/El_Salvador"
+  });
 
 const status = s => {
   $("status").textContent = s;
@@ -396,386 +428,399 @@ let lastFetch = 0;
 let refreshing = null;
 let initial = true;
 
-// =====================================
+// =======================================
 // SESION SUPABASE
-// =====================================
+// =======================================
 
-function session() {
+function session(){
 
-  try {
+  try{
 
     return JSON.parse(
       localStorage.getItem("co_sesion")
     );
 
-  } catch {
+  }catch{
 
     return null;
+
   }
+
 }
 
 async function request(
   path,
   token,
-  method = "GET",
+  method="GET",
   body,
-  timeout = 8000
-) {
+  timeout=8000
+){
 
-  const headers = {
-
-    apikey: PK,
-
-    "Content-Type": "application/json"
-
+  const headers={
+    apikey:PK,
+    "Content-Type":"application/json"
   };
 
-  if (token) {
-    headers.Authorization = "Bearer " + token;
+  if(token){
+    headers.Authorization="Bearer "+token;
   }
 
-  const r = await fetch(
+  const r=await fetch(API+path,{
 
-    API + path,
+    method,
 
-    {
-      method,
-      headers,
+    headers,
 
-      body: body === undefined
-        ? undefined
-        : JSON.stringify(body),
+    body:body===undefined
+      ?undefined
+      :JSON.stringify(body),
 
-      signal: AbortSignal.timeout(timeout)
-    }
+    signal:AbortSignal.timeout(timeout)
 
-  );
+  });
 
-  const t = await r.text();
+  const t=await r.text();
 
   let j;
 
-  try {
+  try{
 
-    j = t ? JSON.parse(t) : null;
+    j=t?JSON.parse(t):null;
 
-  } catch {
+  }catch{
 
-    j = null;
+    j=null;
+
   }
 
-  if (!r.ok) {
+  if(!r.ok){
 
     throw Object.assign(
 
       new Error(
-        j?.error ||
-        j?.message ||
-        "HTTP " + r.status
+        j?.error||
+        j?.message||
+        "HTTP "+r.status
       ),
 
-      { status: r.status }
+      {status:r.status}
 
     );
+
   }
 
   return j;
+
 }
 
-async function token() {
+async function token(){
 
-  let s = session();
+  let s=session();
 
-  if (!s?.a || !s?.r) {
+  if(!s?.a||!s?.r){
 
     throw Error(
       "Inicia sesión en el bot principal y vuelve aquí."
     );
+
   }
 
-  if (s.exp > Date.now() + 60000) {
+  if(s.exp>Date.now()+60000){
 
     return s.a;
+
   }
 
-  refreshing ??= (
+  refreshing??=(async()=>{
 
-    async () => {
+    const old=session();
 
-      const old = session();
+    const j=await request(
 
-      const j = await request(
+      "/auth/v1/token?grant_type=refresh_token",
 
-        "/auth/v1/token?grant_type=refresh_token",
+      null,
 
-        null,
+      "POST",
 
-        "POST",
+      {refresh_token:old.r}
 
-        {
-          refresh_token: old.r
-        }
-      );
+    );
 
-      localStorage.setItem(
+    localStorage.setItem(
 
-        "co_sesion",
+      "co_sesion",
 
-        JSON.stringify({
+      JSON.stringify({
 
-          a: j.access_token,
+        a:j.access_token,
 
-          r: j.refresh_token,
+        r:j.refresh_token,
 
-          exp:
-            Date.now() +
-            (j.expires_in || 3600) * 1000,
+        exp:
+          Date.now()+
+          (j.expires_in||3600)*1000,
 
-          correo:
-            j.user?.email || old.correo
+        correo:
+          j.user?.email||old.correo
 
-        })
-      );
+      })
 
-      return j.access_token;
+    );
 
-    }
+    return j.access_token;
 
-  )().finally(() => refreshing = null);
+  })().finally(()=>refreshing=null);
 
   return refreshing;
+
 }
 
 async function api(
   path,
-  method = "GET",
+  method="GET",
   body,
   timeout
-) {
+){
 
   return request(
-
     path,
-
     await token(),
-
     method,
-
     body,
-
     timeout
   );
+
 }
 
-// =====================================
+// =======================================
 // RELOJ Y MERCADOS
-// =====================================
+// =======================================
 
-function active() {
+function active(){
 
   return markets.find(
-    x => Number(x.asset) === asset
+    x=>Number(x.asset)===asset
   );
+
 }
 
-function target() {
+function target(){
 
   return Math.floor(
-    Date.now() / M
-  ) * M + M;
+    Date.now()/M
+  )*M+M;
+
 }
 
-function fresh(f = active()) {
+function fresh(f=active()){
 
   return !!f &&
 
     Math.abs(
-      Date.now() - Number(f.server_time)
-    ) < 8000 &&
+      Date.now()-Number(f.server_time)
+    )<8000 &&
 
-    Number(f.open_candle?.timestamp) + M
-      === target();
+    Number(f.open_candle?.timestamp)+M
+      ===target();
+
 }
 
-function registered(t) {
+function registered(t){
 
   return rows.some(
-    r => Number(r.target_start) === t
+    r=>Number(r.target_start)===t
   );
+
 }
 
-function clock() {
+function clock(){
 
-  const t = target();
+  const t=target();
 
-  const left = Math.ceil(
-    (t - Date.now()) / 1000
+  const left=Math.ceil(
+    (t-Date.now())/1000
   );
 
-  $("countdown").textContent = left + " s";
+  $("countdown").textContent=left+" s";
 
-  $("horizon").textContent = left + 60 + " s";
+  $("horizon").textContent=left+60+" s";
 
-  $("entry").textContent =
-    "Entrada: " + time(t);
+  $("entry").textContent=
+    "Entrada: "+time(t);
 
-  $("expiry").textContent =
-    "Vencimiento: " + time(t + M);
+  $("expiry").textContent=
+    "Vencimiento: "+time(t+M);
 
-  $("feed").textContent = fresh()
+  $("feed").textContent=fresh()
 
-    ? "Datos recientes"
+    ?"Datos recientes"
 
-    : "Sin cotizaciones recientes del mercado seleccionado";
+    :"Sin cotizaciones recientes del mercado seleccionado";
 
-  $("analyze").disabled =
+  $("analyze").disabled=
 
-    busy ||
-    !fresh() ||
-    left < 4 ||
+    busy||
+    !fresh()||
+    left<4||
     registered(t);
 
-  $("start").disabled = !!run || !asset;
+  $("start").disabled=!!run||!asset;
 
-  $("stop").disabled = !run;
+  $("stop").disabled=!run;
 
-  $("asset").disabled = busy || !!run;
+  $("asset").disabled=busy||!!run;
 
-  if (run && Date.now() >= run.end) {
+  if(run&&Date.now()>=run.end){
 
-    run = null;
+    run=null;
 
-    $("night").textContent =
+    $("night").textContent=
       "Sesión finalizada.";
+
   }
 
-  if (run) {
+  if(run){
 
-    $("night").textContent =
+    $("night").textContent=
 
-      "Activo hasta " +
+      "Activo hasta "+
 
-      time(run.end) +
+      time(run.end)+
 
-      " · " +
+      " · "+
 
-      run.calls +
+      run.calls+
 
-      " consultas automáticas";
+      " intentos automáticos · "+
+
+      run.missed+
+
+      " ventanas omitidas";
+
   }
 
-  if (lastResult?.reply) {
+  if(lastResult?.reply){
+
     paintSignal(lastResult);
+
   }
+
 }
 
-// =====================================
-// RESULTADOS QWEN
-// =====================================
+// =======================================
+// MOSTRAR RESULTADOS
+// =======================================
 
-function rowTo(tbody, values) {
+function rowTo(tbody,values){
 
-  const tr = document.createElement("tr");
+  const tr=document.createElement("tr");
 
-  for (const v of values) {
+  for(const v of values){
 
-    const td = document.createElement("td");
+    const td=document.createElement("td");
 
-    td.textContent = v;
+    td.textContent=v;
 
     tr.append(td);
+
   }
 
   tbody.append(tr);
+
 }
 
-function paintSignal(r) {
+function paintSignal(r){
 
-  const q = r.reply;
+  const q=r.reply;
 
-  const t = Date.now();
+  const t=Date.now();
 
-  $("signal").textContent =
+  $("signal").textContent=
 
-    direction(q.direction) +
+    direction(q.direction)+
 
     (
-      t >= Number(r.target_end)
 
-        ? " · FINALIZADA"
+      t>=Number(r.target_end)
 
-        : t >= Number(r.target_start)
+        ?" · FINALIZADA"
 
-          ? " · EN EVALUACIÓN"
+        :t>=Number(r.target_start)
 
-          : ""
+          ?" · EN EVALUACIÓN"
+
+          :""
+
     );
 
-  $("signal").className =
+  $("signal").className=
 
-    q.direction === "UP"
+    q.direction==="UP"
 
-      ? "up"
+      ?"up"
 
-      : q.direction === "DOWN"
+      :q.direction==="DOWN"
 
-        ? "down"
+        ?"down"
 
-        : "neutral";
+        :"neutral";
+
 }
 
-function show(r) {
+function show(r){
 
-  lastResult = r;
+  lastResult=r;
 
   $("details").replaceChildren();
 
-  const q = r?.reply;
+  const q=r?.reply;
 
-  if (!q) {
+  if(!q){
 
-    $("signal").textContent = "ESPERA";
+    $("signal").textContent="ESPERA";
 
-    $("signal").className = "neutral";
+    $("signal").className="neutral";
 
-    $("confidence").textContent = "";
+    $("confidence").textContent="";
 
-    $("reason").textContent = r?.error || "";
+    $("reason").textContent=r?.error||"";
 
-    $("resultTime").textContent = "";
+    $("resultTime").textContent="";
 
     return;
+
   }
 
   paintSignal(r);
 
-  $("confidence").textContent =
+  $("confidence").textContent=
 
-    "Sesgo subjetivo al alza: " +
+    "Sesgo subjetivo al alza: "+
 
-    pct(q.scoreUp) +
+    pct(q.scoreUp)+
 
     " (no calibrado)";
 
-  $("reason").textContent = q.reason;
+  $("reason").textContent=q.reason;
 
-  $("resultTime").textContent =
+  $("resultTime").textContent=
 
-    direction(q.direction) +
+    direction(q.direction)+
 
-    " · Entrada " +
+    " · Entrada "+
 
-    time(Number(r.target_start)) +
+    time(Number(r.target_start))+
 
-    " · Fin " +
+    " · Fin "+
 
     time(Number(r.target_end));
 
-  for (const k of Object.keys(names)) {
+  for(const k of Object.keys(names)){
 
-    const v = q.strategies?.[k];
+    const v=q.strategies?.[k];
 
-    if (v) {
+    if(v){
 
       rowTo(
 
@@ -792,174 +837,166 @@ function show(r) {
           v.reason
 
         ]
+
       );
+
     }
+
   }
+
 }
 
-// =====================================
-// ESTADISTICAS Y MEMORIA
-// =====================================
+// =======================================
+// ESTADISTICAS
+// =======================================
 
-function wilson(w, n) {
+function wilson(w,n){
 
-  if (!n) return null;
+  if(!n)return null;
 
-  const p = w / n;
+  const p=w/n;
 
-  const z = 1.96;
+  const z=1.96;
 
-  const d = 1 + z * z / n;
+  const d=1+z*z/n;
 
-  const h = z * Math.sqrt(
+  const h=z*Math.sqrt(
+    p*(1-p)/n+z*z/(4*n*n)
+  )/d;
 
-    p * (1 - p) / n +
+  const m=(p+z*z/(2*n))/d;
 
-    z * z / (4 * n * n)
+  return [m-h,m+h];
 
-  ) / d;
-
-  const m = (
-
-    p + z * z / (2 * n)
-
-  ) / d;
-
-  return [m - h, m + h];
 }
 
-function metrics() {
+function metrics(){
 
-  const v = rows.filter(
-    r => r.status === "ready"
+  const v=rows.filter(
+    r=>r.status==="ready"
   );
 
-  const valid = v.filter(
-    r => isDir(r.outcome)
+  const valid=v.filter(
+    r=>isDir(r.outcome)
   );
 
-  const scored = valid.filter(
-    r => isDir(r.direction)
+  const scored=valid.filter(
+    r=>isDir(r.direction)
   );
 
-  const w = scored.filter(
-    r => r.direction === r.outcome
+  const w=scored.filter(
+    r=>r.direction===r.outcome
   ).length;
 
-  const n = scored.length;
+  const n=scored.length;
 
-  const ic = wilson(w, n);
+  const ic=wilson(w,n);
 
-  $("accuracy").textContent =
+  $("accuracy").textContent=
+    pct(n?w/n:NaN);
 
-    pct(n ? w / n : NaN);
+  $("sample").textContent=n;
 
-  $("sample").textContent = n;
+  $("interval").textContent=ic
 
-  $("interval").textContent = ic
-
-    ? "IC Wilson 95%: " +
-      pct(ic[0]) +
-      " – " +
+    ?"IC Wilson 95%: "+
+      pct(ic[0])+
+      " – "+
       pct(ic[1])
 
-    : "Sin muestra";
+    :"Sin muestra";
 
-  const unavailable = rows.filter(
-    r => r.status === "unavailable"
+  const unavailable=rows.filter(
+    r=>r.status==="unavailable"
   ).length;
 
-  const neutral = v.filter(
-    r => r.direction === "NEUTRAL"
+  const neutral=v.filter(
+    r=>r.direction==="NEUTRAL"
   ).length;
 
-  const pending = v.filter(
-    r => r.outcome === null
+  const pending=v.filter(
+    r=>r.outcome===null
   ).length;
 
-  const lost = v.filter(
-    r => r.outcome === "UNVERIFIED"
+  const lost=v.filter(
+    r=>r.outcome==="UNVERIFIED"
   ).length;
 
-  const ties = v.filter(
-    r => r.outcome === "TIE"
+  const ties=v.filter(
+    r=>r.outcome==="TIE"
   ).length;
 
-  $("summary").textContent =
+  $("summary").textContent=
 
-    w +
+    w+
 
-    " aciertos / " +
+    " aciertos / "+
 
-    (n - w) +
+    (n-w)+
 
-    " errores · " +
+    " errores · "+
 
-    rows.length +
+    rows.length+
 
-    " ventanas · " +
+    " ventanas · "+
 
-    neutral +
+    neutral+
 
-    " neutras · " +
+    " neutras · "+
 
-    ties +
+    ties+
 
-    " empates · " +
+    " empates · "+
 
-    pending +
+    pending+
 
-    " pendientes · " +
+    " pendientes · "+
 
-    lost +
+    lost+
 
-    " sin verificar · " +
+    " sin verificar · "+
 
-    unavailable +
+    unavailable+
 
-    " no disponibles · Cobertura direccional " +
+    " no disponibles · Cobertura direccional "+
 
     pct(
 
       rows.length
 
-        ? v.filter(
-            r => isDir(r.direction)
-          ).length / rows.length
+        ?v.filter(
+          r=>isDir(r.direction)
+        ).length/rows.length
 
-        : NaN
+        :NaN
+
     );
 
-  $("verdict").textContent =
+  $("verdict").textContent=
 
-    n < 100
+    n<100
 
-      ? "Muestra insuficiente para evaluar la meta del 90%."
+      ?"Muestra insuficiente para evaluar la meta del 90%."
 
-      : ic[0] >= .90
+      :ic[0]>=.90
 
-        ? "El límite inferior orientativo supera 90%; falta replicación independiente."
+        ?"El límite inferior orientativo supera 90%; falta replicación independiente."
 
-        : "Todavía no hay evidencia suficiente de una efectividad sostenida del 90%.";
+        :"Todavía no hay evidencia suficiente de una efectividad sostenida del 90%.";
 
   $("memory").replaceChildren();
 
-  for (const k of Object.keys(names)) {
+  for(const k of Object.keys(names)){
 
-    const a = valid.filter(
-
-      r => isDir(
+    const a=valid.filter(
+      r=>isDir(
         r.reply?.strategies?.[k]?.direction
       )
-
     );
 
-    const wins = a.filter(
-
-      r =>
-        r.reply.strategies[k].direction
-          === r.outcome
-
+    const wins=a.filter(
+      r=>r.reply.strategies[k].direction
+        ===r.outcome
     ).length;
 
     rowTo(
@@ -972,232 +1009,230 @@ function metrics() {
 
         wins,
 
-        a.length - wins,
+        a.length-wins,
 
         pct(
-          a.length
-            ? wins / a.length
-            : NaN
+          a.length?wins/a.length:NaN
         )
 
       ]
+
     );
+
   }
+
 }
 
-// =====================================
-// HISTORIAL SUPABASE
-// =====================================
+// =======================================
+// HISTORIAL DE SUPABASE
+// =======================================
 
 async function fetchRows(
-  selected = asset,
-  full = false
-) {
+  selected=asset,
+  full=false
+){
 
-  if (!selected) return [];
+  if(!selected)return [];
 
-  const result = [];
+  const result=[];
 
-  let offset = 0;
+  let offset=0;
 
-  const fields = full
+  const fields=full
 
-    ? "*"
+    ?"*"
 
-    : "id,asset,name,version,target_start,target_end,source,status,direction,reply,error,outcome,created_at,frozen_at,open_price,close_price,resolved_at";
+    :"id,asset,name,version,target_start,target_end,source,status,direction,reply,error,outcome,created_at,frozen_at,open_price,close_price,resolved_at";
 
-  while (true) {
+  while(true){
 
-    const page = await api(
+    const page=await api(
 
-      "/rest/v1/oracle_lab32?asset=eq." +
+      "/rest/v1/oracle_lab32?asset=eq."+selected+
 
-      selected +
+      "&version=eq."+VERSION+
 
-      "&version=eq." +
+      "&select="+fields+
 
-      VERSION +
+      "&order=target_start.desc,id.desc"+
 
-      "&select=" +
-
-      fields +
-
-      "&order=target_start.desc,id.desc" +
-
-      "&limit=500&offset=" +
-
-      offset
+      "&limit=500&offset="+offset
 
     );
 
     result.push(...page);
 
-    if (page.length < 500) break;
+    if(page.length<500)break;
 
-    offset += 500;
+    offset+=500;
+
   }
 
   return result;
+
 }
 
-async function loadRows() {
+async function loadRows(){
 
-  if (!asset || loadingRows) return;
+  if(!asset||loadingRows)return;
 
-  loadingRows = true;
+  loadingRows=true;
 
-  const selected = asset;
+  const selected=asset;
 
-  try {
+  try{
 
-    const data = await fetchRows(selected);
+    const data=await fetchRows(selected);
 
-    if (asset !== selected) return;
+    if(asset!==selected)return;
 
-    rows = data;
+    rows=data;
 
-    lastFetch = Date.now();
+    lastFetch=Date.now();
 
     metrics();
 
-    if (!busy) {
-      show(rows[0] || null);
+    if(!busy){
+
+      show(rows[0]||null);
+
     }
 
-  } finally {
+  }finally{
 
-    loadingRows = false;
+    loadingRows=false;
+
   }
+
 }
 
-async function updateMarkets() {
+async function updateMarkets(){
 
-  const data = await api(
+  const data=await api(
 
-    "/rest/v1/oracle_feed?asset=lt.1000000000000" +
+    "/rest/v1/oracle_feed?asset=lt.1000000000000"+
 
-    "&asset=gt.0" +
+    "&asset=gt.0"+
 
-    "&select=asset,name,server_time,open_candle" +
+    "&select=asset,name,server_time,open_candle"+
 
     "&order=name"
 
   );
 
-  markets = data || [];
+  markets=data||[];
 
-  const select = $("asset");
+  const select=$("asset");
 
-  const old = asset;
+  const old=asset;
 
-  const available = markets.filter(
+  const available=markets.filter(
 
-    x =>
-      fresh(x) ||
-      Number(x.asset) === old
+    x=>fresh(x)||Number(x.asset)===old
 
   );
 
   select.replaceChildren(
 
-    new Option(
-      "Selecciona mercado",
-      ""
-    )
+    new Option("Selecciona mercado","")
 
   );
 
-  for (const f of available) {
+  for(const f of available){
 
     select.append(
 
       new Option(
 
-        f.name +
+        f.name+
 
-        (fresh(f) ? "" : " (sin datos)"),
+        (fresh(f)?"":" (sin datos)"),
 
         String(f.asset)
 
       )
+
     );
+
   }
 
-  if (!asset && available.length) {
+  if(!asset&&available.length){
 
-    asset = Number(
-      available[0].asset
-    );
+    asset=Number(available[0].asset);
+
   }
 
-  if (
+  if(
 
-    asset &&
+    asset&&
 
     available.some(
-      f => Number(f.asset) === asset
+      f=>Number(f.asset)===asset
     )
 
-  ) {
+  ){
 
-    select.value = String(asset);
+    select.value=String(asset);
+
   }
 
-  if (old !== asset) {
+  if(old!==asset){
 
-    rows = [];
+    rows=[];
 
-    lastResult = null;
+    lastResult=null;
 
     show(null);
 
     metrics();
 
     await loadRows();
+
   }
+
 }
 
-// =====================================
-// ANALISIS BAJO DEMANDA
-// =====================================
+// =======================================
+// MOTOR DE ANALISIS
+// =======================================
 
-async function analyze(
-  source = "manual"
-) {
+async function analyze(source="manual"){
 
-  if (busy || !asset) return;
+  if(busy||!asset)return;
 
-  const t = target();
+  const t=target();
 
-  const selected = asset;
+  const selected=asset;
 
-  if (!fresh() || t - Date.now() < 4000) {
+  if(!fresh()||t-Date.now()<4000){
 
     status(
       "Datos insuficientes o quedan menos de 4 s; espera la siguiente vela."
     );
 
     return;
+
   }
 
-  if (registered(t)) {
+  if(registered(t)){
 
     status(
       "Esta ventana ya tiene una hipótesis registrada."
     );
 
     return;
+
   }
 
-  busy = true;
+  busy=true;
 
   clock();
 
   status("Consultando Qwen...");
 
-  try {
+  try{
 
-    const j = await api(
+    const j=await api(
 
       "/functions/v1/omnibt-v32",
 
@@ -1205,265 +1240,351 @@ async function analyze(
 
       {
 
-        asset: selected,
+        asset:selected,
 
-        targetStart: t,
+        targetStart:t,
 
         source
 
       },
 
       15000
+
     );
 
-    if (!j?.ok) {
+    if(!j?.ok){
 
       throw Error(
-
-        j?.error ||
-
-        "Respuesta incompleta."
-
+        j?.error||"Respuesta incompleta."
       );
+
     }
 
     show({
 
-      id: j.id,
+      id:j.id,
 
-      target_start: t,
+      target_start:t,
 
-      target_end: t + M,
+      target_end:t+M,
 
-      reply: j.analysis
+      reply:j.analysis
 
     });
 
     status(
 
-      Date.now() < t
+      Date.now()<t
 
-        ? "Hipótesis congelada antes de la entrada."
+        ?"Hipótesis congelada antes de la entrada."
 
-        : "Hipótesis registrada; la entrada ya pasó."
+        :"Hipótesis registrada; la entrada ya pasó."
 
     );
 
-  } catch (e) {
+  }catch(e){
 
     status(e.message);
 
-    if (e.status === 429 && run) {
+    if(
 
-      run = null;
+      run&&
 
-      $("night").textContent =
-        "Pausado por cuota de Groq.";
+      (
+
+        e.status===429||
+
+        e.status===401||
+
+        e.status===403||
+
+        /almacenamiento \(403\)/i.test(e.message)
+
+      )
+
+    ){
+
+      const message=e.status===429
+
+        ?"Detenida: cuota de Groq agotada."
+
+        :"Detenida: revisa sesión o permisos de almacenamiento.";
+
+      run=null;
+
+      $("night").textContent=message;
+
     }
 
-  } finally {
+  }finally{
 
-    busy = false;
+    busy=false;
 
-    try {
+    try{
 
       await loadRows();
 
-    } catch (e) {
+    }catch(e){
 
       status(
-
-        "No se pudo actualizar el registro: " +
-
+        "No se pudo actualizar el registro: "+
         e.message
-
       );
+
     }
 
     clock();
+
   }
+
 }
 
-// =====================================
-// VERIFICACION Y MODO NOCTURNO
-// =====================================
+// =======================================
+// INVESTIGACION AUTOMATICA POR VELA
+// =======================================
 
-async function poll() {
+async function poll(){
 
-  if (polling) return;
+  if(polling)return;
 
-  polling = true;
+  polling=true;
 
-  try {
+  try{
 
     await updateMarkets();
 
-    if (asset) {
+    if(asset){
 
-      const n = await api(
+      const n=await api(
 
         "/rest/v1/rpc/lab32_resolve",
 
         "POST",
 
-        { p_asset: asset }
+        {p_asset:asset}
 
       );
 
-      if (
-
-        n > 0 ||
-
-        Date.now() - lastFetch > 60000
-
-      ) {
+      if(n>0||Date.now()-lastFetch>60000){
 
         await loadRows();
+
       }
 
-      if (initial) {
+      if(initial){
 
-        initial = false;
+        initial=false;
 
-        status(
-          "Listo. Analiza cuando lo desees."
-        );
+        status("Listo. Analiza cuando lo desees.");
+
       }
+
     }
 
-    if (run && Date.now() >= run.end) {
+    if(run&&Date.now()>=run.end){
 
-      run = null;
+      run=null;
 
-      $("night").textContent =
+      $("night").textContent=
         "Sesión finalizada.";
+
     }
 
-    const now = Date.now();
+    const now=Date.now();
 
-    const elapsed = now % M;
+    const elapsed=now%M;
 
-    if (
+    const t=target();
 
-      run &&
+    if(run){
 
-      !busy &&
+      // Detectar el comienzo de una nueva
+      // ventana predictiva.
 
-      fresh() &&
+      if(t>run.lastTarget){
 
-      now >= run.next &&
+        const gaps=Math.round(
+          (t-run.lastTarget)/M
+        );
 
-      elapsed >= 12000 &&
+        if(
 
-      elapsed <= 30000 &&
+          !run.handled&&
 
-      !registered(target())
+          !registered(run.lastTarget)
 
-    ) {
+        ){
 
-      run.next = target() + 9 * M;
+          run.missed++;
 
-      run.calls++;
+        }
 
-      await analyze("night");
+        run.missed+=Math.max(0,gaps-1);
+
+        run.lastTarget=t;
+
+        run.handled=false;
+
+      }
+
+      // No duplicar una hipótesis que ya
+      // fue registrada manualmente.
+
+      if(registered(t)){
+
+        run.handled=true;
+
+      }
+
+      // Evaluar cada vela entre los
+      // segundos 12 y 46 de su formación.
+      // El objetivo será siempre la
+      // siguiente vela completa.
+
+      if(
+
+        !run.handled&&
+
+        !busy&&
+
+        fresh()&&
+
+        elapsed>=12000&&
+
+        elapsed<=46000
+
+      ){
+
+        run.handled=true;
+
+        run.calls++;
+
+        await analyze("night");
+
+      }
+
     }
 
-  } catch (e) {
+  }catch(e){
 
     status(e.message);
 
-  } finally {
+    if(
 
-    polling = false;
+      run&&
+
+      (e.status===401||e.status===403)
+
+    ){
+
+      run=null;
+
+      $("night").textContent=
+
+        "Detenida: revisa la sesión y los permisos.";
+
+    }
+
+  }finally{
+
+    polling=false;
 
     clock();
+
   }
+
 }
 
-// =====================================
-// EVENTOS DE INTERFAZ
-// =====================================
+// =======================================
+// CONTROLES
+// =======================================
 
-$("asset").onchange = async () => {
+$("asset").onchange=async()=>{
 
-  asset = Number(
+  asset=Number(
     $("asset").value
-  ) || null;
+  )||null;
 
-  rows = [];
+  rows=[];
 
-  lastResult = null;
+  lastResult=null;
 
   show(null);
 
   metrics();
 
-  try {
+  try{
 
     await loadRows();
 
-  } catch (e) {
+  }catch(e){
 
     status(e.message);
 
   }
 
   clock();
+
 };
 
-$("analyze").onclick = () =>
+$("analyze").onclick=()=>
 
   analyze("manual");
 
-$("start").onclick = () => {
+$("start").onclick=()=>{
 
-  if (!asset || run) return;
+  if(!asset||run)return;
 
-  run = {
+  run={
 
-    end: Date.now() + 8 * 3600000,
+    end:Date.now()+8*3600000,
 
-    next: Date.now(),
+    lastTarget:target(),
 
-    calls: 0
+    handled:registered(target()),
+
+    calls:0,
+
+    missed:0
 
   };
 
   clock();
+
 };
 
-$("stop").onclick = () => {
+$("stop").onclick=()=>{
 
-  run = null;
+  run=null;
 
-  $("night").textContent =
+  $("night").textContent=
 
     "Detenida. Las predicciones ya registradas se conservan.";
 
   clock();
+
 };
 
-// =====================================
-// EXPORTACION JSON
-// =====================================
+// =======================================
+// EXPORTACION DE RESULTADOS
+// =======================================
 
-$("export").onclick = async () => {
+$("export").onclick=async()=>{
 
-  try {
+  try{
 
-    if (!asset) {
+    if(!asset){
 
-      throw Error(
-        "Selecciona un mercado."
-      );
+      throw Error("Selecciona un mercado.");
+
     }
 
-    const predictions = await fetchRows(
+    const predictions=await fetchRows(
       asset,
       true
     );
 
-    const blob = new Blob(
+    const blob=new Blob(
 
       [
 
@@ -1471,7 +1592,7 @@ $("export").onclick = async () => {
 
           {
 
-            version: VERSION,
+            version:VERSION,
 
             asset,
 
@@ -1490,39 +1611,40 @@ $("export").onclick = async () => {
 
       ],
 
-      {
-        type: "application/json"
-      }
+      {type:"application/json"}
 
     );
 
-    const url = URL.createObjectURL(blob);
+    const url=URL.createObjectURL(blob);
 
-    const a = document.createElement("a");
+    const a=document.createElement("a");
 
-    a.href = url;
+    a.href=url;
 
-    a.download = "lab32-" + asset + ".json";
+    a.download="lab32-"+asset+".json";
 
     a.click();
 
     setTimeout(
-      () => URL.revokeObjectURL(url),
+      ()=>URL.revokeObjectURL(url),
       1000
     );
 
-  } catch (e) {
+  }catch(e){
 
     status(e.message);
+
   }
+
 };
 
-setInterval(clock, 250);
+setInterval(clock,250);
 
-setInterval(poll, 4000);
+setInterval(poll,4000);
 
 poll();
 
 </script>
+
 </body>
 </html>
