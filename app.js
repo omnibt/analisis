@@ -11,7 +11,7 @@ const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch
 let sesion = lee("co_sesion", null), cfg = lee("co_cfg3", { estr: NOMBRES, modo: "binaria", min: 1, pago: 85, monto: 1 });
 if (!cfg.patrones) { cfg.estr = [NOMBRES[0]]; cfg.patrones = true; pon("co_cfg3", cfg) }
 
-let vista = "mercado", mercados = [], activo = lee("co_activo", null), filtro = "Todos", busca = "", evals = [], prueba = lee("co_prueba", null), avance = " ", resultado = null, aviso = " ", desfase = null, visto = 0, ultimoST = 0, ocupado = false;
+let vista = "mercado", mercados = [], activo = lee("co_activo", null), filtro = "Todos", busca = "", evals = [], prueba = lee("co_prueba", null), avance = "", resultado = null, aviso = "", desfase = null, visto = 0, ultimoST = 0, ocupado = false;
 
 function el(tag, texto, clase, al) { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (clase) e.className = clase; if (al) e.onclick = al; return e }
 const par = (t, s, v) => { const f = el("div", null, "fila"); f.append(el("span", t), el("span", v, s)); return f };
@@ -69,11 +69,11 @@ async function velasDe(m) {
 
 async function enVivo() {
     const caja = $("envivo"), m = actual(); if (!caja) return;
-    if (!m || !vivo()) { caja.textContent = " "; return }
+    if (!m || !vivo()) { caja.textContent = ""; return }
     try {
         const vol = volatility(await velasDe(m));
         if (activo !== m.asset || !caja.isConnected) return;
-        caja.textContent = " ";
+        caja.textContent = "";
         if (vol) caja.append(el("p", `Volatilidad ${vol.level} · rango relativo ${vol.ratio.toFixed(2)}×`, "c " + (["Alta", "Extrema"].includes(vol.level) ? "d" : "n")));
     } catch (e) { caja.textContent = e.message }
 }
@@ -98,7 +98,7 @@ async function resuelve() {
 
 // ---------- Análisis ----------
 async function analiza() {
-    if (ocupado) return; ocupado = true; aviso = " ";
+    if (ocupado) return; ocupado = true; aviso = "";
     try {
         const m = actual(); if (!m) throw Error("Elige un mercado.");
         if (!vivo()) throw Error("No llegan precios nuevos. Revisa que IQ Option siga abierto en tu PC.");
@@ -124,7 +124,7 @@ async function opere(dir) {
     if (r.modo === "binaria" && ahora() > r.fin - 30000) { aviso = "Ya cerró la hora de compra de este vencimiento."; return pinta() }
     try {
         if (!tablas.length) await nuevaTabla();
-        r.operacion = { dir, monto, pago: cfg.pago, precio: m.price, at: Math.round(ahora()), tabla: tablas[0].id }; await guarda(r); aviso = " ";
+        r.operacion = { dir, monto, pago: cfg.pago, precio: m.price, at: Math.round(ahora()), tabla: tablas[0].id }; await guarda(r); aviso = "";
     } catch (e) { delete r.operacion; aviso = "No se guardó la operación: " + e.message }
     pinta();
 }
@@ -148,7 +148,7 @@ async function nuevaTabla() {
 const nombreEstr = r => { const n = r.estrategias.map(s => s.n); return n.length > 4 ? "Las 8 (anteriores)" : n.length === 4 ? "Las 4" : n.sort().join(", ") };
 
 function operaciones(v) {
-    const b = el("button", "NUEVAS OPERACIONES", "ancho principal", async () => { b.disabled = true; try { await nuevaTabla(); aviso = " " } catch (e) { aviso = "No se guardó: " + e.message } pinta() });
+    const b = el("button", "NUEVAS OPERACIONES", "ancho principal", async () => { b.disabled = true; try { await nuevaTabla(); aviso = "" } catch (e) { aviso = "No se guardó: " + e.message } pinta() });
     v.append(b);
     if (!tablas.length) v.append(el("p", "Pulsa el botón para crear tu primera tabla. Las operaciones que anotes con “Entré SUBE” o “Entré BAJA” se guardan en la más reciente.", "n c"));
     tablas.forEach((t, k) => {
@@ -159,13 +159,13 @@ function operaciones(v) {
             const g = ganancia(r);
             for (const x of [filas.get(clave), total]) { if (g == null || g === 0) x.o++; else { g > 0 ? x.a++ : x.p++; x.g += g } }
         }
-        v.append(el("h2", new Date(t.created).toLocaleString() + (k === 0 ? " · actual" : " ")));
+        v.append(el("h2", new Date(t.created).toLocaleString() + (k === 0 ? " · actual" : "")));
         const caja = el("div", null, "tabla"), tb = el("table");
         const fila = (celdas, th) => { const tr = el("tr"); celdas.forEach(([txt, c]) => tr.append(el(th ? "th" : "td", txt, c))); tb.append(tr) };
         const dinero = g => [(g < 0 ? "−$" : "$") + Math.abs(g).toFixed(2), g < 0 ? "d" : g > 0 ? "u" : "n"];
         fila([["Mercado"], ["Estrategia"], ["Acert."], ["Perd."], ["Ganancia"]], true);
         for (const x of filas.values()) fila([[x.m], [x.e], [x.a, "u"], [x.p, "d"], dinero(x.g)]);
-        fila([["TOTAL"], [" "], [total.a, "u"], [total.p, "d"], dinero(total.g)], true);
+        fila([["TOTAL"], [""], [total.a, "u"], [total.p, "d"], dinero(total.g)], true);
         caja.append(tb); v.append(caja);
         if (total.o) v.append(el("p", `${total.o} operación(es) pendientes, empatadas o sin verificar (no suman).`, "n"));
     });
@@ -173,11 +173,11 @@ function operaciones(v) {
 
 // ---------- Pantallas ----------
 function pinta() {
-    const v = $("v"), nav = $("nav"); v.textContent = " "; nav.textContent = " "; nav.hidden = !sesion;
+    const v = $("v"), nav = $("nav"); v.textContent = ""; nav.textContent = ""; nav.hidden = !sesion;
     if (!sesion) return login(v);
-    for (const [k, t] of [["mercado", "Mercado"], ["analisis", "Análisis"], ["operaciones", "Operaciones"], ["historial", "Historial"], ["perfil", "Perfil"]]) nav.append(el("button", t, vista === k ? "sel" : "", () => { vista = k; aviso = " "; pinta(); if (k === "operaciones") cargaTablas().then(pinta, e => { aviso = e.message; pinta() }) }));
+    for (const [k, t] of [["mercado", "Mercado"], ["analisis", "Análisis"], ["operaciones", "Operaciones"], ["historial", "Historial"], ["perfil", "Perfil"]]) nav.append(el("button", t, vista === k ? "sel" : "", () => { vista = k; aviso = ""; pinta(); if (k === "operaciones") cargaTablas().then(pinta, e => { aviso = e.message; pinta() }) }));
     if (aviso) v.append(el("p", aviso, "d c"));
-    ({ mercado, analisis, operaciones, analizando, resultado: pantallaResultado, historial, perfil })[vista](v);
+    ({ mercado, analisis, operaciones, analizando, resultado: pantallaResultado, historial, perfil, ajustes })[vista](v);
 }
 
 function login(v) {
@@ -187,7 +187,7 @@ function login(v) {
 }
 
 function mercado(v) {
-    v.append(el("button", `Estrategia: ${cfg.estr.length} · ${cfg.modo === "p80" ? "Predictive 80" : "Vencimiento " + cfg.min + " min"} ›`, "ancho", () => { vista = "ajustes"; v.textContent = " "; ajustes(v) }));
+    v.append(el("button", `Estrategia: ${cfg.estr.length} · ${cfg.modo === "p80" ? "Predictive 80" : "Vencimiento " + cfg.min + " min"} ›`, "ancho", () => { vista = "ajustes"; v.textContent = ""; ajustes(v) }));
     const i = el("input"); i.id = "busca"; i.placeholder = "Buscar un activo"; i.value = busca; i.oninput = () => { busca = i.value; lista() }; v.append(i);
     const f = el("div", null, "chips"); for (const t of ["Todos", "OTC", "Real"]) f.append(el("button", t, filtro === t ? "sel" : "", () => { filtro = t; pinta() })); v.append(f);
     const h = el("h2", null); h.id = "estado"; const l = el("div"); l.id = "lista"; const b = el("button", null, "ancho principal", analiza); b.id = "analiza"; const e = el("div"); e.id = "envivo"; v.append(h, e, b, l); lista();
@@ -198,13 +198,13 @@ function lista() {
     const ms = mercados.filter(m => (filtro === "Todos" || (filtro === "OTC") === /OTC/.test(m.name)) && m.name.toLowerCase().includes(busca.toLowerCase()));
     const clave = ms.map(m => m.asset).join();
     if (l.dataset.clave !== clave || !l.children.length) {
-        l.textContent = " "; l.dataset.clave = clave;
+        l.textContent = ""; l.dataset.clave = clave;
         for (const m of ms) { const b = el("button", null, "fila", () => { activo = m.asset; pon("co_activo", activo); ultimoST = 0; visto = 0; lista() }); b.append(el("span", m.name), el("span")); l.append(b) }
         if (!ms.length) l.append(el("p", mercados.length ? "Sin resultados." : "Todavía no llega ningún mercado desde tu extensión.", "n c"));
     }
     ms.forEach((m, k) => { const b = l.children[k]; b.classList.toggle("sel", m.asset === activo); b.lastChild.textContent = String(m.price) });
     const m = actual(); $("estado").textContent = !m ? "Elige un mercado" : vivo() ? "● En vivo" : "○ Esperando precios nuevos";
-    $("analiza").textContent = "Analizar " + (m?.name || " "); $("analiza").disabled = !m || !vivo();
+    $("analiza").textContent = "Analizar " + (m?.name || ""); $("analiza").disabled = !m || !vivo();
 }
 
 function ajustes(v) {
@@ -212,7 +212,7 @@ function ajustes(v) {
     for (const n of NOMBRES) e.append(el("button", n, cfg.estr.includes(n) ? "sel" : "", ev => { cfg.estr = cfg.estr.includes(n) ? cfg.estr.filter(x => x !== n) : [...cfg.estr, n]; ev.target.classList.toggle("sel"); pon("co_cfg3", cfg) }));
     v.append(e, el("h2", "Vencimiento")); const t = el("div", null, "chips");
     for (const [modo, min, txt] of [["binaria", 1, "1 min"], ["binaria", 2, "2 min"], ["binaria", 5, "5 min"], ["p80", 1, "20 s antes (1 min)"]])
-        t.append(el("button", txt, cfg.modo === modo && cfg.min === min ? "sel" : "", () => { cfg.modo = modo; cfg.min = min; pon("co_cfg3", cfg); v.textContent = " "; ajustes(v) }));
+        t.append(el("button", txt, cfg.modo === modo && cfg.min === min ? "sel" : "", () => { cfg.modo = modo; cfg.min = min; pon("co_cfg3", cfg); v.textContent = ""; ajustes(v) }));
     v.append(t, el("button", "Usar", "ancho principal", () => { vista = "mercado"; pinta() }));
 }
 
@@ -222,13 +222,13 @@ const cifra = (n, h) => { const c = prueba?.cuenta?.[n]?.[h]; return c?.n ? { p:
 function analisis(v) {
     // AQUÍ ESTÁ LA CLAVE: Llamamos a comprobar() importado de estrategias.js
     const b = el("button", avance ? "Analizando… " : "Analizar datos históricos", "ancho principal", async () => {
-        if (avance) return; avance = "Cargando… "; aviso = " "; pinta();
+        if (avance) return; avance = "Cargando… "; aviso = ""; pinta();
         try {
             // Ejecutamos la función comprobar que está en estrategias.js
             prueba = await comprobar(api, t => { avance = t; if (vista === "analisis") pinta() });
             pon("co_prueba", prueba);
         } catch (e) { aviso = "Error: " + e.message; console.error(e); }
-        avance = " "; if (vista === "analisis") pinta();
+        avance = ""; if (vista === "analisis") pinta();
     });
     b.disabled = !!avance; v.append(b);
 
@@ -256,7 +256,7 @@ function analisis(v) {
         for (const n of CRT) {
             const m = prueba.marti[n]; if (!m?.n) continue;
             const k = cfg.pago / 100, neto = (m.primera * k + m.segunda * (2 * k - 1) - m.nada * 3) / m.n;
-            v.append(par(n, " ", `gana ${(100 * (m.primera + m.segunda) / m.n).toFixed(1)}% de ${m.n}`),
+            v.append(par(n, "", `gana ${(100 * (m.primera + m.segunda) / m.n).toFixed(1)}% de ${m.n}`),
                 par("Resultado medio por señal", neto < 0 ? "d" : "u", (neto < 0 ? "−$" : "+$") + Math.abs(neto).toFixed(3)));
         }
     }
@@ -269,22 +269,22 @@ function pantallaResultado(v) {
     v.append(el("p", r.mercado, "n c"), el("div", r.direccion === "UP" ? "SUBIDA ▲" : r.direccion === "DOWN" ? "BAJADA ▼" : "NO OPERAR", "gran " + color(r.direccion)),
         el("p", "Vence " + new Date(r.fin - (desfase ?? 0)).toLocaleTimeString() + " · " + r.estado, "n c"));
     if (r.volatilidad) v.append(el("p", `Volatilidad al analizar: ${r.volatilidad.level} (${r.volatilidad.ratio.toFixed(2)}×)`, "c"));
-    if (r.operacion) { const g = ganancia(r); v.append(el("p", `Tu entrada: ${flecha(r.operacion.dir)} $${r.operacion.monto}` + (g == null ? " · pendiente" : `· ${g >= 0 ? "+" : "−"}$${Math.abs(g).toFixed(2)}`), "c")) }
+    if (r.operacion) { const g = ganancia(r); v.append(el("p", `Tu entrada: ${flecha(r.operacion.dir)} $${r.operacion.monto}` + (g == null ? " · pendiente" : ` · ${g >= 0 ? "+" : "−"}$${Math.abs(g).toFixed(2)}`), "c")) }
     else if (r.estado === "pendiente") { const d = el("div", null, "fila"); d.append(el("button", "Entré SUBE", "ancho u", () => opere("UP")), el("button", "Entré BAJA", "ancho d", () => opere("DOWN"))); v.append(el("h2", "Anota tu operación demo en el momento de hacerla"), d) }
     v.append(el("h2", "Estrategias utilizadas"));
-    for (const s of r.estrategias) { const c = cifra(s.n, h); v.append(par(s.n, color(s.d), flecha(s.d)), el("p", (s.why || " ") + (c ? `· en el historial acertó ${(100 * c.p).toFixed(1)}%` : " "), "n")) }
-    v.append(el("button", "Nuevo análisis", "ancho", () => { vista = "mercado"; aviso = " "; pinta() }));
+    for (const s of r.estrategias) { const c = cifra(s.n, h); v.append(par(s.n, color(s.d), flecha(s.d)), el("p", (s.why || "") + (c ? ` · en el historial acertó ${(100 * c.p).toFixed(1)}%` : ""), "n")) }
+    v.append(el("button", "Nuevo análisis", "ancho", () => { vista = "mercado"; aviso = ""; pinta() }));
 }
 
 function historial(v) {
     const n = e => evals.filter(r => r.estado === e).length, a = n("acierto"), f = n("error"), neto = evals.reduce((s, r) => s + (ganancia(r) ?? 0), 0);
-    v.append(par("Señales: aciertos / errores", " ", a + " / " + f), par("Acierto de señales", " ", a + f ? (100 * a / (a + f)).toFixed(1) + "%" : "—"), par("Necesario con pago " + cfg.pago + "%", " ", (100 / (1 + cfg.pago / 100)).toFixed(1) + "%"), par("Sin señal / sin verificar", " ", n("neutral") + " / " + n("sin verificar")), par("Neto de tus operaciones", neto < 0 ? "d" : "u", (neto < 0 ? "−$" : "$") + Math.abs(neto).toFixed(2)));
+    v.append(par("Señales: aciertos / errores", "", a + " / " + f), par("Acierto de señales", "", a + f ? (100 * a / (a + f)).toFixed(1) + "%" : "—"), par("Necesario con pago " + cfg.pago + "%", "", (100 / (1 + cfg.pago / 100)).toFixed(1) + "%"), par("Sin señal / sin verificar", "", n("neutral") + " / " + n("sin verificar")), par("Neto de tus operaciones", neto < 0 ? "d" : "u", (neto < 0 ? "−$" : "$") + Math.abs(neto).toFixed(2)));
     v.append(el("button", "Descargar JSON", "ancho", () => { const u = URL.createObjectURL(new Blob([JSON.stringify(evals)], { type: "application/json" })); const x = el("a"); x.href = u; x.download = "evaluaciones.json"; x.click(); setTimeout(() => URL.revokeObjectURL(u), 1000) }));
     for (const r of evals.slice(0, 100)) v.append(el("button", `${new Date(r.created).toLocaleTimeString()} · ${r.mercado} · ${flecha(r.direccion)} · ${r.estado}`, "ancho", () => { resultado = r; vista = "resultado"; pinta() }));
 }
 
 function perfil(v) {
-    v.append(el("p", sesion.correo || " ", "c"));
+    v.append(el("p", sesion.correo || "", "c"));
     for (const [k, t] of [["pago", "Pago que muestra IQ (%)"], ["monto", "Monto por operación ($)"]]) { const i = el("input"); i.type = "number"; i.min = "1"; i.value = cfg[k]; i.onchange = () => { const x = Number(i.value); if (x > 0) { cfg[k] = x; pon("co_cfg3", cfg) } }; v.append(el("h2", t), i) }
     v.append(el("button", "Cerrar sesión", "ancho", salir), el("p", "Uso en cuenta demo. No es asesoramiento financiero.", "n c"));
 }
@@ -296,7 +296,7 @@ async function ciclo() {
 }
 
 async function arranca() {
-    aviso = " "; vista = "mercado";
+    aviso = ""; vista = "mercado";
     try { evals = (await api("/rest/v1/oracle_web_eval?select=data&data->>auto=is.null&data->>sesion=is.null&order=created.desc&limit=500") || []).map(x => x.data); await cargaTablas() }
     catch (e) { aviso = "No se pudo leer el historial. ¿Ejecutaste supabase.sql? (" + e.message + ")" }
     pinta();
