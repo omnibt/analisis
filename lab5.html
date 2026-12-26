@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OMNIBT · V5 · Laboratorio comparativo</title>
+<title>OMNIBT · V5.1 · Laboratorio comparativo</title>
 <style>
 :root{color-scheme:dark;--bg:#11161b;--card:#1b222a;--line:#303d49;--muted:#a9bbc7;--gold:#e8c25b;--green:#83d5ab;--red:#f28d98}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3f6;font:14px system-ui,sans-serif}
@@ -29,7 +29,7 @@ th{color:var(--muted)}#status{min-height:20px;overflow-wrap:anywhere}#reason{ove
 </head>
 <body>
 <main>
-<header><h1>OMNIBT · V5 · Laboratorio comparativo</h1><nav><a href="lab4.html">Laboratorio V4</a> · <a href="index.html">Bot principal</a></nav></header>
+<header><h1>OMNIBT · V5.1 · Laboratorio comparativo</h1><nav><a href="lab5.html">Laboratorio V5 anterior</a> · <a href="lab4.html">Laboratorio V4</a> · <a href="index.html">Bot principal</a></nav></header>
 <p class="muted">Investigación demo. Evalúa hipótesis de la próxima vela completa M1. No ejecuta órdenes.</p>
 <section>
 <label for="asset">Mercado conectado</label><select id="asset"><option value="">Esperando mercados...</option></select>
@@ -51,15 +51,15 @@ th{color:var(--muted)}#status{min-height:20px;overflow-wrap:anywhere}#reason{ove
 
 <section><h2>Última comparación registrada</h2><p id="comparison" class="muted">Aún no hay evaluaciones para este mercado y ruta.</p>
 <div class="enginegrid">
-<article class="engine"><h3>A · Referencia V4.2.1</h3><small>Reglas técnicas + IA · 72 velas OHLC</small><div id="signalA" class="signal">—</div><small id="infoA"></small><p id="reasonA"></p></article>
+<article class="engine"><h3>A · Referencia V4.2.2</h3><small>Reglas técnicas + IA · 72 velas OHLC</small><div id="signalA" class="signal">—</div><small id="infoA"></small><p id="reasonA"></p></article>
 <article class="engine"><h3>B · FreeAI Direct</h3><small>220 velas originales + parcial</small><div id="signalB" class="signal">—</div><small id="infoB"></small><p id="reasonB"></p></article>
 <article class="engine"><h3>C · FreeAI híbrido</h3><small>220 velas + indicadores + parcial</small><div id="signalC" class="signal">—</div><small id="infoC"></small><p id="reasonC"></p></article>
-</div><p class="muted compact">Las hipótesis son resultados experimentales, no órdenes de compra o venta. A es la referencia V4.2.1 incluida en la función V5, no V4.2.2.</p></section>
+</div><p class="muted compact">Las hipótesis son resultados experimentales, no órdenes de compra o venta. A conserva la lógica V4.2.2. En B y C se muestran únicamente comparaciones numéricas verificadas.</p></section>
 <section><h2>Investigación automática · hasta 8 horas</h2><p id="night">Desactivada.</p>
 <div class="toolbar"><label for="interval">Frecuencia</label><select id="interval"><option value="1">Cada vela (3 solicitudes/min)</option><option value="2">Cada 2 velas</option><option value="5">Cada 5 velas</option><option value="10">Cada 10 velas</option></select><button id="start">Iniciar investigación</button><button id="stop" disabled>Detener</button></div>
 <p id="quota" class="muted"></p>
 <p class="muted compact">Intenta capturar desde el segundo 12 de la vela actual. Mantén esta página, IQ Option y el equipo activos. Los límites de FreeAI pueden interrumpir la investigación. No reentrena el modelo ni ejecuta órdenes.</p></section>
-<section><h2>Evaluación prospectiva · objetivo experimental 75%</h2><p id="sampleInfo" class="muted">Sin comparaciones registradas.</p>
+<section><h2>Evaluación prospectiva · objetivo experimental 75%</h2><p id="sampleInfo" class="muted">Sin comparaciones V5.1 registradas. Los registros V5 anteriores permanecen separados.</p>
 <div class="scroll"><table id="stats"><thead><tr><th>Motor</th><th>Aciertos</th><th>Errores</th><th>Acierto</th><th>IC Wilson 95%</th><th>Cobertura</th><th>Espera</th><th>Empates</th><th>Pendientes</th><th>Sin verificar</th><th>No disponibles</th><th>Latencia media</th></tr></thead><tbody id="metrics"></tbody></table></div>
 <p class="muted compact">Acierto = aciertos / (aciertos + errores). Cobertura = hipótesis direccionales congeladas a tiempo / ventanas de la muestra. No se considera derrota una abstención, empate o fallo de API. La muestra principal toma la primera comparación registrada de cada ventana; los reanálisis se preservan, pero no se cuentan de nuevo. El intervalo es orientativo: las velas sucesivas pueden estar correlacionadas.</p>
 <h2>Comparación en ventanas comunes</h2><p id="pairedInfo" class="muted"></p><div class="scroll"><table><thead><tr><th>Motor</th><th>Aciertos</th><th>Errores</th><th>Acierto</th></tr></thead><tbody id="paired"></tbody></table></div><p class="muted compact">Solo ventanas en las que los tres motores emitieron dirección antes de la entrada y el resultado real coincide y es UP o DOWN. También revisa la cobertura de la muestra completa.</p>
@@ -69,7 +69,7 @@ th{color:var(--muted)}#status{min-height:20px;overflow-wrap:anywhere}#reason{ove
 "use strict";
 const URL_P="https://mqljvgyzpsxcchghlqnk.supabase.co";
 const PK="sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
-const MIN=60000, HIST=1e12, VERSION="lab5-comparison-1";
+const MIN=60000, HIST=1e12, VERSION="lab5-comparison-2";
 const IDS=["continuacion","reversion","ruptura","rebote","impulso","compresion"];
 const NAMES=["Continuación","Reversión","Ruptura","Rebote","Impulso","Compresión"];
 const $=id=>document.getElementById(id);
@@ -80,7 +80,7 @@ const label=d=>d==="UP"?"SUBE":d==="DOWN"?"BAJA":"ESPERA";
 const cls=d=>d==="UP"?"up":d==="DOWN"?"down":"neutral";
 let current=[],rows=new Map(),cursor="",scope="",busy=false,night=null,coolUntil=0,refreshing=false,reading=false,settling=false;
 let context=null,contextAsset=0,contextBusy=false,contextTry=0;
-let sessionFlight=null,selected=Number(localStorage.getItem("lab5_asset"))||0;
+let sessionFlight=null,selected=Number(localStorage.getItem("lab51_asset"))||0;
 try{const prev=JSON.parse(localStorage.getItem("co_activo")||"null");if(!selected&&Number.isSafeInteger(prev))selected=prev;}catch{}
 const route=()=>$("route").value;
 const targetNow=()=>Math.floor(Date.now()/MIN)*MIN+MIN;
@@ -107,7 +107,7 @@ async function request(path,body){
   if(!r.ok||j.ok===false){const e=Error(j.error||j.message||"HTTP "+r.status);e.status=r.status;e.data=j;throw e;}
   return j;
 }
-const edge=body=>request("/functions/v1/omnibt-v5",body);
+const edge=body=>request("/functions/v1/omnibt-v51",body);
 function live(){
   const m=current.find(x=>Number(x.asset)===asset()),now=Date.now();
   return m&&Math.abs(now-Number(m.server_time))<=10000&&Number(Array.isArray(m.open_candle)?m.open_candle[0]:m.open_candle?.timestamp)===targetNow()-MIN?m:null;
@@ -185,7 +185,7 @@ const statusLabel=r=>!r?"FALTA":r.status==="pending"?"PENDIENTE":r.status==="una
 const valid=r=>r?.status==="ready"&&["UP","DOWN","NEUTRAL"].includes(r.result?.direction)&&Number.isFinite(Date.parse(r.frozen_at))&&Date.parse(r.frozen_at)<Number(r.target_start);
 const isDirection=r=>valid(r)&&["UP","DOWN"].includes(r.result.direction);
 function keyScope(){return asset()+"|"+route();}
-function rowQuery(full=false){return "/rest/v1/oracle_lab5?asset=eq."+asset()+"&route=eq."+encodeURIComponent(route())+"&select="+(full?"*":"id,comparison_id,engine,asset,route,name,source,target_start,status,outcome,result,reported_model,error,latency_ms,created_at,updated_at,frozen_at");}
+function rowQuery(full=false){return "/rest/v1/oracle_lab5?asset=eq."+asset()+"&route=eq."+encodeURIComponent(route())+"&input-%3E%3Eexperiment=eq."+VERSION+"&select="+(full?"*":"id,comparison_id,engine,asset,route,name,source,target_start,status,outcome,result,reported_model,error,latency_ms,created_at,updated_at,frozen_at");}
 async function pages(path){
  const all=[];for(let offset=0;;offset+=500){const p=await request(path+"&order=updated_at.asc,id.asc&limit=500&offset="+offset);if(!Array.isArray(p))throw Error("Respuesta inesperada de almacenamiento");all.push(...p);if(p.length<500)break;}return all;
 }
@@ -196,7 +196,7 @@ async function refreshRows(){
  for(const r of data){rows.set(r.id,r);if(r.updated_at>cursor)cursor=r.updated_at;}render();
  }catch(e){notice(e.message);}finally{reading=false;}
 }
-function changed(){selected=asset();localStorage.setItem("lab5_asset",String(selected));rows=new Map();cursor="";scope="";context=null;contextAsset=0;contextTry=0;txt("contextStatus","Actualizando historial...");render();renderCharts();void refreshRows();void refreshContext(true);}
+function changed(){selected=asset();localStorage.setItem("lab51_asset",String(selected));rows=new Map();cursor="";scope="";context=null;contextAsset=0;contextTry=0;txt("contextStatus","Actualizando historial...");render();renderCharts();void refreshRows();void refreshContext(true);}
 function groups(data){
  const g=new Map();
  for(const r of data){if(!r.comparison_id||!ENGINES.includes(r.engine))continue;let x=g.get(r.comparison_id);if(!x){x={id:r.comparison_id,target:Number(r.target_start),source:r.source,created:r.created_at,items:{}};g.set(x.id,x);}if(r.created_at<x.created)x.created=r.created_at;x.items[r.engine]=r;}
@@ -246,7 +246,7 @@ async function analyze(source="manual"){
  busy=true;controls();notice("Consultando los tres motores para "+time(t)+"...");
  try{
  const j=await edge({mode:"analyze",asset:a,route:r,source,target:t});
- if(!Array.isArray(j.results))throw Error("Respuesta inesperada de omnibt-v5.");
+ if(j.experiment!==VERSION||!Array.isArray(j.results))throw Error("Respuesta inesperada de omnibt-v51.");
  const n=j.results.filter(x=>x.status==="ready").length,limited=j.results.some(x=>/HTTP 429/.test(x.error||""));
  if(limited)coolUntil=Date.now()+5*MIN;
  notice(n+"/3 hipótesis registradas · "+(Date.now()<t?"antes de la entrada":"ventana ya iniciada; consulta el historial")+(limited?" · Pausa de 5 minutos por límite de API.":""));
@@ -275,7 +275,7 @@ $("start").onclick=()=>{if(!asset()||!live()){notice("Selecciona un mercado con 
 $("stop").onclick=()=>stopNight();
 $("export").onclick=async()=>{if(!asset())return;const a=asset(),r=route(),btn=$("export");btn.disabled=true;try{
  const data=await pages(rowQuery(true)),ids=new Set(primary(groups(data)).map(x=>x.id));const payload={version:VERSION,asset:a,route:r,exportedAt:new Date().toISOString(),predictions:data.map(x=>({...x,evaluationPrimary:ids.has(x.comparison_id)}))};
- const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),link=document.createElement("a");link.href=u;link.download="lab5-"+a+"-"+Date.now()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),link=document.createElement("a");link.href=u;link.download="lab51-"+a+"-"+Date.now()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
  }catch(e){notice(e.message);}finally{btn.disabled=false;}};
 (async()=>{await markets();await refreshRows();if(asset())notice("Selecciona un mercado y compara los tres motores.");})();
 window.addEventListener("resize",renderCharts);setInterval(tick,500);setInterval(()=>void markets(),3500);setInterval(()=>void refreshRows(),10000);setInterval(()=>void settle(),12000);quota();controls();tick();
