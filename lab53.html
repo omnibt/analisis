@@ -8,7 +8,7 @@
 
 <style>
 :root {
-  color-scheme: dark;
+  color-scheme:dark;
   --bg:#10151b;
   --panel:#1b242d;
   --panel2:#111920;
@@ -21,25 +21,24 @@
   --yellow:#f2c65b;
 }
 
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 
 body {
   margin:0;
-  padding:20px;
+  padding:18px;
   background:var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
 }
 
 main {
-  width:100%;
   max-width:1100px;
   margin:auto;
 }
 
-h1 { margin:0 0 8px; }
-h2 { font-size:19px; }
-h3 { font-size:15px; }
+h1 {margin:0 0 7px}
+h2 {font-size:18px}
+h3 {font-size:14px}
 
 .subtitle {
   color:var(--muted);
@@ -58,33 +57,33 @@ h3 { font-size:15px; }
 .grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
+  gap:11px;
 }
 
 .metric {
   background:var(--panel2);
   border:1px solid var(--border);
   border-radius:9px;
-  padding:14px;
+  padding:13px;
   min-width:0;
 }
 
 .metric small {
   display:block;
   color:var(--muted);
-  margin-bottom:8px;
+  margin-bottom:7px;
 }
 
 .value {
-  font-size:23px;
+  font-size:21px;
   font-weight:bold;
   overflow-wrap:anywhere;
 }
 
 .price {
   font-size:30px;
-  color:var(--gold);
   font-weight:bold;
+  color:var(--gold);
 }
 
 select,button {
@@ -108,30 +107,37 @@ button {
 
 button:disabled {
   opacity:.5;
-  cursor:not-allowed;
 }
 
 .status {
-  padding:10px;
+  padding:11px;
   background:var(--panel2);
   border-radius:8px;
-  font-size:13px;
   margin-top:12px;
+  font-size:13px;
   overflow-wrap:anywhere;
 }
 
-.green { color:var(--green); }
-.red { color:var(--red); }
-.yellow { color:var(--yellow); }
-.muted { color:var(--muted); }
+.green {color:var(--green)}
+.red {color:var(--red)}
+.yellow {color:var(--yellow)}
+.muted {color:var(--muted)}
+
+.badge {
+  display:inline-block;
+  padding:6px 9px;
+  border-radius:20px;
+  background:#263b32;
+  color:var(--green);
+  font-size:11px;
+}
 
 .bar {
-  width:100%;
   height:9px;
   background:#34414d;
   border-radius:10px;
   overflow:hidden;
-  margin-top:10px;
+  margin-top:9px;
 }
 
 .bar-inner {
@@ -140,6 +146,8 @@ button:disabled {
   background:var(--green);
   transition:width .3s;
 }
+
+.table-wrap {overflow-x:auto}
 
 table {
   width:100%;
@@ -158,10 +166,6 @@ th:first-child,td:first-child {
   text-align:left;
 }
 
-.table-wrap {
-  overflow-x:auto;
-}
-
 pre {
   background:var(--panel2);
   padding:12px;
@@ -169,7 +173,9 @@ pre {
   overflow:auto;
   font-size:11px;
   color:#9fe2bd;
-  max-height:300px;
+  max-height:320px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 
 .section-title {
@@ -179,27 +185,18 @@ pre {
   gap:10px;
 }
 
-.badge {
-  font-size:11px;
-  padding:6px 9px;
-  border-radius:20px;
-  background:#263b32;
-  color:var(--green);
-}
-
 .footer {
+  text-align:center;
   color:var(--muted);
   font-size:11px;
-  text-align:center;
   padding:15px;
 }
 
-@media(max-width:650px) {
-  body { padding:12px; }
-  .grid { grid-template-columns:1fr 1fr; }
-  .value { font-size:19px; }
-  .price { font-size:25px; }
-  .panel { padding:13px; }
+@media(max-width:600px) {
+  body {padding:11px}
+  .panel {padding:13px}
+  .value {font-size:18px}
+  .price {font-size:26px}
 }
 </style>
 </head>
@@ -210,7 +207,7 @@ pre {
 <header>
   <h1>OMNIBT V5.3</h1>
   <div class="subtitle">
-    Conexión directa IQ Option · Laboratorio de datos en vivo
+    Conexión directa IQ Option · Historial oficial · Laboratorio de datos
   </div>
 </header>
 
@@ -225,7 +222,7 @@ pre {
     </span>
   </div>
 
-  <label for="asset" class="muted">
+  <label class="muted" for="asset">
     Mercado conectado
   </label>
 
@@ -249,6 +246,7 @@ pre {
 
 </section>
 
+
 <!-- PRECIO -->
 
 <section class="panel">
@@ -258,9 +256,7 @@ pre {
   <div class="metric">
     <small id="marketName">Mercado no seleccionado</small>
     <div id="price" class="price">---</div>
-    <small id="priceTime" class="muted">
-      Esperando cotización
-    </small>
+    <small id="priceTime">Esperando cotización</small>
   </div>
 
   <div class="grid" style="margin-top:12px">
@@ -288,6 +284,7 @@ pre {
   </div>
 
 </section>
+
 
 <!-- VELA ACTUAL -->
 
@@ -319,45 +316,49 @@ pre {
 
   </div>
 
-  <div style="margin-top:15px">
+  <div style="margin-top:14px">
     <small class="muted">Desplazamiento de la vela</small>
     <div id="candleChange" class="value">---</div>
   </div>
 
 </section>
 
+
 <!-- HISTORIAL -->
 
 <section class="panel">
 
   <div class="section-title">
-    <h2>Historial de mercado</h2>
-    <span id="historyStatus" class="badge">ESPERANDO</span>
+    <h2>Historial oficial de IQ Option</h2>
+    <span id="historyStatus" class="badge">
+      ESPERANDO
+    </span>
   </div>
 
   <div class="grid">
 
     <div class="metric">
       <small>Velas M1</small>
-      <div id="m1Count" class="value">0</div>
+      <div id="m1Count" class="value">0 / 120</div>
       <small>Objetivo: 120</small>
     </div>
 
     <div class="metric">
       <small>Velas M5</small>
-      <div id="m5Count" class="value">0</div>
+      <div id="m5Count" class="value">0 / 60</div>
       <small>Objetivo: 60</small>
     </div>
 
     <div class="metric">
       <small>Velas M15</small>
-      <div id="m15Count" class="value">0</div>
+      <div id="m15Count" class="value">0 / 40</div>
       <small>Objetivo: 40</small>
     </div>
 
     <div class="metric">
-      <small>Último snapshot</small>
-      <div id="snapshotTime" class="value">---</div>
+      <small>Historial consecutivo M1</small>
+      <div id="totalM1" class="value">0</div>
+      <small>Máximo: 1,200</small>
     </div>
 
   </div>
@@ -369,13 +370,18 @@ pre {
     </div>
   </div>
 
+  <div id="historyMessage" class="status">
+    Esperando recuperación histórica.
+  </div>
+
 </section>
 
-<!-- VELAS RECIENTES -->
+
+<!-- M1 -->
 
 <section class="panel">
 
-  <h2>Últimas velas M1</h2>
+  <h2>Últimas velas M1 cerradas</h2>
 
   <div class="table-wrap">
     <table>
@@ -396,11 +402,12 @@ pre {
 
 </section>
 
+
 <!-- M5 -->
 
 <section class="panel">
 
-  <h2>Últimas velas M5</h2>
+  <h2>Últimas velas M5 completas</h2>
 
   <div class="table-wrap">
     <table>
@@ -421,11 +428,12 @@ pre {
 
 </section>
 
+
 <!-- M15 -->
 
 <section class="panel">
 
-  <h2>Últimas velas M15</h2>
+  <h2>Últimas velas M15 completas</h2>
 
   <div class="table-wrap">
     <table>
@@ -446,29 +454,30 @@ pre {
 
 </section>
 
+
 <!-- DIAGNOSTICO -->
 
 <section class="panel">
 
   <h2>Diagnóstico de conexión</h2>
-
   <pre id="diagnostic">Sin información.</pre>
 
 </section>
 
 <div class="footer">
-  OMNIBT V5.3 · Direct Feed · Solo lectura.
-  No ejecuta operaciones.
+  OMNIBT V5.3 · Direct Feed · Historial oficial IQ Option.
+  Solo lectura. No ejecuta operaciones.
 </div>
 
 </main>
 
+
 <script>
 "use strict";
 
-// ================================================
+// ==================================================
 // CONFIGURACION
-// ================================================
+// ==================================================
 
 const EXTENSION_ID =
   "enkmijoollefehbehkgifcjofhocjnlk";
@@ -477,25 +486,23 @@ const MESSAGE_TYPE =
   "OMNIBT_GET_SNAPSHOT_V1";
 
 const POLL_MS = 1000;
-
 const MAX_AGE_MS = 5000;
 
-const REQUIRED_M1 = 120;
+const TARGET_M1 = 120;
+const TARGET_M5 = 60;
+const TARGET_M15 = 40;
 
 const $ = id => document.getElementById(id);
 
 let timer = null;
 let busy = false;
 let updateCount = 0;
-let currentAsset = null;
-let lastCandleStart = null;
-let lastSnapshot = null;
-let lastData = null;
+let lastResponse = null;
 
 
-// ================================================
+// ==================================================
 // COMUNICACION CON LA EXTENSION
-// ================================================
+// ==================================================
 
 function requestSnapshot(asset) {
 
@@ -531,9 +538,9 @@ function requestSnapshot(asset) {
 }
 
 
-// ================================================
-// VALIDACION DE COTIZACIONES
-// ================================================
+// ==================================================
+// VALIDACION
+// ==================================================
 
 function validQuote(q) {
 
@@ -543,17 +550,17 @@ function validQuote(q) {
     Number.isFinite(q.price) &&
     q.price > 0 &&
     q.at > 0 &&
-    q.seen >= q.at &&
-    q.at <= Date.now() + 1000;
+    q.seen >= q.at;
 
 }
+
 
 function validCandle(c) {
 
   return c &&
     Number.isSafeInteger(c.from) &&
     Number.isSafeInteger(c.to) &&
-    c.to - c.from === 60000 &&
+    c.to - c.from === 60 &&
     Number.isFinite(c.open) &&
     Number.isFinite(c.high) &&
     Number.isFinite(c.low) &&
@@ -565,9 +572,9 @@ function validCandle(c) {
 }
 
 
-// ================================================
-// HISTORIAL M1
-// ================================================
+// ==================================================
+// LIMPIEZA DEL HISTORIAL
+// ==================================================
 
 function cleanCandles(rows) {
 
@@ -587,15 +594,34 @@ function cleanCandles(rows) {
 
   }
 
-  return [...map.values()]
+  const ordered = [...map.values()]
     .sort((a,b)=>a.timestamp-b.timestamp);
+
+  // Solo conservar el tramo consecutivo más reciente.
+  const result = [];
+
+  for (let i=ordered.length-1;i>=0;i--) {
+
+    if (
+      result.length &&
+      result[result.length-1].timestamp -
+      ordered[i].timestamp !== 60000
+    ) {
+      break;
+    }
+
+    result.push(ordered[i]);
+
+  }
+
+  return result.reverse();
 
 }
 
 
-// ================================================
-// AGREGACION M5 / M15
-// ================================================
+// ==================================================
+// AGREGACION M5 Y M15
+// ==================================================
 
 function aggregateCandles(rows,minutes) {
 
@@ -630,11 +656,18 @@ function aggregateCandles(rows,minutes) {
 
     for (let i=0;i<minutes;i++) {
 
-      if (bars[i].timestamp !== start+i*60000) {
+      if (
+        bars[i].timestamp !== start+i*60000
+      ) {
         complete = false;
         break;
       }
 
+    }
+
+    // No utilizar una vela M5/M15 todavía abierta.
+    if (start + duration > Date.now()) {
+      complete = false;
     }
 
     if (!complete) continue;
@@ -660,19 +693,23 @@ function aggregateCandles(rows,minutes) {
 }
 
 
-// ================================================
+// ==================================================
 // FORMATO
-// ================================================
+// ==================================================
 
 function fmt(value) {
 
-  if (!Number.isFinite(Number(value))) return "---";
+  if (!Number.isFinite(Number(value))) {
+    return "---";
+  }
 
-  return Number(value).toPrecision(10)
+  return Number(value)
+    .toPrecision(10)
     .replace(/0+$/,"")
     .replace(/\.$/,"");
 
 }
+
 
 function clock(ms) {
 
@@ -682,6 +719,11 @@ function clock(ms) {
   );
 
 }
+
+
+// ==================================================
+// TABLAS
+// ==================================================
 
 function renderTable(id,rows) {
 
@@ -696,24 +738,28 @@ function renderTable(id,rows) {
 
   }
 
-  tbody.innerHTML = rows.slice(-10).reverse().map(c=>`
+  tbody.innerHTML = rows
+    .slice(-12)
+    .reverse()
+    .map(c=>`
 
-    <tr>
-      <td>${clock(c.timestamp)}</td>
-      <td>${fmt(c.open)}</td>
-      <td>${fmt(c.high)}</td>
-      <td>${fmt(c.low)}</td>
-      <td>${fmt(c.close)}</td>
-    </tr>
+      <tr>
+        <td>${clock(c.timestamp)}</td>
+        <td>${fmt(c.open)}</td>
+        <td>${fmt(c.high)}</td>
+        <td>${fmt(c.low)}</td>
+        <td>${fmt(c.close)}</td>
+      </tr>
 
-  `).join("");
+    `)
+    .join("");
 
 }
 
 
-// ================================================
+// ==================================================
 // RENDERIZAR SNAPSHOT
-// ================================================
+// ==================================================
 
 function render(response) {
 
@@ -724,7 +770,6 @@ function render(response) {
   }
 
   const now = Date.now();
-
   const age = now - m.seen;
 
   if (age < -1000 || age > MAX_AGE_MS) {
@@ -741,12 +786,10 @@ function render(response) {
     throw new Error("VELA_M1_INVALIDA");
   }
 
-  const remaining = Math.max(
+  const seconds = Math.max(
     0,
-    Math.ceil(candle.to * 1000 - now) / 1000
+    Math.ceil((candle.to * 1000 - now)/1000)
   );
-
-  const seconds = Math.ceil(remaining);
 
   const quotes = (m.quotes || []).filter(validQuote);
 
@@ -756,99 +799,92 @@ function render(response) {
 
   const m15 = aggregateCandles(m1,15);
 
-  const movement =
-    candle.close - candle.open;
+  const movement = candle.close - candle.open;
 
   const movementPct =
     candle.open
       ? movement / candle.open * 100
       : 0;
 
-  $("connectionBadge").textContent =
-    "CONECTADO";
-
-  $("connectionBadge").className =
-    "badge";
-
+  // Conexion
+  $("connectionBadge").textContent = "CONECTADO";
   $("status").innerHTML =
     '<span class="green">● DATOS EN VIVO</span> · ' +
     response.name;
 
-  $("marketName").textContent =
-    response.name;
-
-  $("price").textContent =
-    fmt(m.price);
+  // Precio
+  $("marketName").textContent = response.name;
+  $("price").textContent = fmt(m.price);
 
   $("priceTime").textContent =
-    "Cotización recibida: " +
-    clock(m.seen);
+    "Cotización recibida: " + clock(m.seen);
 
-  $("remaining").textContent =
-    seconds + " s";
+  $("remaining").textContent = seconds + " s";
 
   $("remaining").className =
     "value " + (seconds <= 15 ? "red" : "yellow");
 
   $("age").textContent =
-    (age / 1000).toFixed(2) + " s";
+    (age/1000).toFixed(2) + " s";
 
-  $("quoteCount").textContent =
-    quotes.length;
+  $("quoteCount").textContent = quotes.length;
+  $("updates").textContent = updateCount;
 
-  $("updates").textContent =
-    updateCount;
-
-  $("cOpen").textContent =
-    fmt(candle.open);
-
-  $("cHigh").textContent =
-    fmt(candle.high);
-
-  $("cLow").textContent =
-    fmt(candle.low);
-
-  $("cClose").textContent =
-    fmt(candle.close);
+  // Vela actual
+  $("cOpen").textContent = fmt(candle.open);
+  $("cHigh").textContent = fmt(candle.high);
+  $("cLow").textContent = fmt(candle.low);
+  $("cClose").textContent = fmt(candle.close);
 
   $("candleChange").textContent =
     (movement >= 0 ? "+" : "") +
-    fmt(movement) + " (" +
-    movementPct.toFixed(5) + "%)";
+    fmt(movement) +
+    " (" + movementPct.toFixed(5) + "%)";
 
   $("candleChange").className =
     "value " +
     (movement > 0 ? "green" :
       movement < 0 ? "red" : "");
 
+  // Historial
   $("m1Count").textContent =
-    m1.length + " / 120";
+    Math.min(m1.length,TARGET_M1) + " / 120";
 
   $("m5Count").textContent =
-    m5.length + " / 60";
+    Math.min(m5.length,TARGET_M5) + " / 60";
 
   $("m15Count").textContent =
-    m15.length + " / 40";
+    Math.min(m15.length,TARGET_M15) + " / 40";
 
-  $("historyBar").style.width =
-    Math.min(100,m1.length / REQUIRED_M1 * 100) + "%";
+  $("totalM1").textContent = m1.length;
+
+  const ready =
+    m1.length >= TARGET_M1 &&
+    m5.length >= TARGET_M5 &&
+    m15.length >= TARGET_M15;
 
   $("historyStatus").textContent =
-    m1.length >= REQUIRED_M1 &&
-    m5.length >= 20 &&
-    m15.length >= 10
-      ? "CONTEXTO DISPONIBLE"
-      : "HISTORIAL INCOMPLETO";
+    ready ? "CONTEXTO COMPLETO" : "HISTORIAL INCOMPLETO";
+
+  $("historyBar").style.width =
+    Math.min(100,m1.length/TARGET_M1*100) + "%";
+
+  $("historyMessage").textContent =
+    ready
+      ? "Historial oficial recibido y validado. M1, M5 y M15 disponibles."
+      : "Historial consecutivo: " + m1.length +
+        " M1. M5: " + m5.length +
+        ". M15: " + m15.length +
+        ". Se necesitan 120, 60 y 40 respectivamente.";
 
   $("snapshotTime").textContent =
     clock(response.snapshotAt);
 
   renderTable("m1Rows",m1);
-
   renderTable("m5Rows",m5);
-
   renderTable("m15Rows",m15);
 
+  // Diagnostico
   $("diagnostic").textContent =
     JSON.stringify({
 
@@ -868,11 +904,17 @@ function render(response) {
 
       price:m.price,
 
-      candleStart:candle.from * 1000,
+      candleStart:candle.from*1000,
 
-      candleEnd:candle.to * 1000,
+      candleEnd:candle.to*1000,
 
       quoteCount:quotes.length,
+
+      historySource:response.status?.historySource,
+
+      historyVerified:response.status?.historyVerified,
+
+      consecutiveM1:response.status?.consecutiveM1,
 
       m1:m1.length,
 
@@ -886,48 +928,52 @@ function render(response) {
 
     },null,2);
 
-  lastCandleStart = candle.from;
-
-  lastSnapshot = response.snapshotAt;
-
-  lastData = {
-    response,
-    m1,
-    m5,
-    m15,
-    remainingSeconds:seconds
-  };
+  lastResponse = response;
 
 }
 
 
-// ================================================
-// ERROR
-// ================================================
+// ==================================================
+// ERRORES
+// ==================================================
 
 function showError(error) {
 
-  $("connectionBadge").textContent =
-    "SIN DATOS";
-
-  $("connectionBadge").className =
-    "badge";
+  $("connectionBadge").textContent = "SIN DATOS";
 
   $("status").innerHTML =
     '<span class="red">● ' +
     String(error.message || error) +
     '</span>';
 
+  $("historyMessage").textContent =
+    "No se pudo completar la lectura histórica: " +
+    String(error.message || error);
+
+  $("diagnostic").textContent =
+    JSON.stringify({
+
+      connection:"ERROR",
+
+      error:String(error.message || error),
+
+      time:new Date().toISOString(),
+
+      lastSuccessfulSnapshot:
+        lastResponse?.snapshotAt || null
+
+    },null,2);
+
 }
 
 
-// ================================================
-// ACTUALIZACION CONTINUA
-// ================================================
+// ==================================================
+// ACTUALIZACION
+// ==================================================
 
 async function poll() {
 
-  if (busy) return;
+  if (busy || document.hidden) return;
 
   busy = true;
 
@@ -935,8 +981,7 @@ async function poll() {
 
   try {
 
-    const response =
-      await requestSnapshot(asset);
+    const response = await requestSnapshot(asset);
 
     if (!response?.ok) {
       throw new Error(
@@ -956,8 +1001,6 @@ async function poll() {
 
     render(response);
 
-    currentAsset = asset;
-
   } catch(error) {
 
     showError(error);
@@ -971,18 +1014,19 @@ async function poll() {
 }
 
 
-// ================================================
-// INICIAR / DETENER
-// ================================================
+// ==================================================
+// CICLO DE ACTUALIZACION
+// ==================================================
 
 function stop() {
 
-  if (timer) {
+  if (timer !== null) {
     clearTimeout(timer);
     timer = null;
   }
 
 }
+
 
 function start() {
 
@@ -997,19 +1041,12 @@ function start() {
 
     await poll();
 
-    if (timer !== null || document.hidden) {
-      return;
-    }
+    if (document.hidden) return;
 
-    timer = setTimeout(async () => {
-
+    timer = setTimeout(() => {
       timer = null;
-
-      if (!document.hidden) {
-        await loop();
-      }
-
-    },POLL_MS);
+      loop();
+    },1000);
 
   }
 
@@ -1018,46 +1055,31 @@ function start() {
 }
 
 
-// ================================================
+// ==================================================
 // EVENTOS
-// ================================================
+// ==================================================
 
-$("connect").addEventListener(
-  "click",
-  start
-);
+$("connect").addEventListener("click",start);
 
-$("asset").addEventListener(
-  "change",
-  start
-);
+$("asset").addEventListener("change",start);
 
 document.addEventListener(
   "visibilitychange",
   () => {
-
     if (document.hidden) {
-
       stop();
-
     } else {
-
       start();
-
     }
-
   }
 );
 
-window.addEventListener(
-  "beforeunload",
-  stop
-);
+window.addEventListener("beforeunload",stop);
 
 
-// ================================================
+// ==================================================
 // INICIO
-// ================================================
+// ==================================================
 
 start();
 
