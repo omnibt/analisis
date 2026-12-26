@@ -1,0 +1,2589 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>OMNIBT V5.2 - Horizonte 60 segundos</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #11161b;
+  --card: #1b222a;
+  --line: #303d49;
+  --muted: #a9bbc7;
+  --gold: #e8c25b;
+  --green: #83d5ab;
+  --red: #f28d98;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #edf3f6;
+  font: 14px system-ui, sans-serif;
+}
+
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 21px;
+  color: var(--gold);
+  margin: 0;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+a { color: var(--gold); }
+
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+p {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.muted, small {
+  color: var(--muted);
+}
+
+label {
+  display: block;
+  margin: 10px 0 6px;
+  color: var(--muted);
+}
+
+select, button {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 11px;
+  background: #26323d;
+  color: inherit;
+}
+
+select {
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+button { cursor: pointer; }
+
+button:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+.primary {
+  background: var(--gold);
+  color: #14191e;
+  border: 0;
+  font-weight: 700;
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+}
+
+.metric {
+  padding: 12px;
+  background: #111920;
+  border-radius: 8px;
+}
+
+.metric strong {
+  font-size: 24px;
+  color: var(--gold);
+  display: block;
+}
+
+.signal {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.up { color: var(--green); }
+.down { color: var(--red); }
+.neutral { color: var(--gold); }
+
+.scroll { overflow: auto; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  min-width: 450px;
+}
+
+th, td {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 9px 5px;
+  vertical-align: top;
+}
+
+th { color: var(--muted); }
+
+#status {
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.chartgrid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+
+.chartpanel {
+  min-width: 0;
+  background: #111920;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.chartpanel:first-child {
+  grid-column: 1/-1;
+}
+
+.chartpanel h3 {
+  font-size: 14px;
+  margin: 3px 0;
+}
+
+.chartpanel canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+}
+
+.chartpanel:first-child canvas {
+  height: 230px;
+}
+
+.legend {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+
+.ema20 { color: #e8c25b; }
+.ema50 { color: #61aeda; }
+
+.enginegrid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+
+.engine {
+  background: #111920;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.engine h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.engine .signal {
+  margin: 14px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.engine p {
+  overflow-wrap: anywhere;
+}
+
+.engine small {
+  display: block;
+}
+
+#stats td, #stats th {
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar select {
+  width: auto;
+  margin: 0;
+}
+
+.toolbar label { margin: 0; }
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.compact { font-size: 12px; }
+
+#night {
+  font-variant-numeric: tabular-nums;
+}
+
+@media(max-width: 700px) {
+  .enginegrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 650px) {
+  .chartgrid {
+    grid-template-columns: 1fr;
+  }
+
+  .chartpanel:first-child {
+    grid-column: auto;
+  }
+}
+
+@media(max-width: 420px) {
+  main { padding: 10px; }
+  section { padding: 12px; }
+  .metric strong { font-size: 22px; }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+
+  <h1>OMNIBT V5.2</h1>
+
+  <nav>
+    <a href="lab51.html">Laboratorio V5.1</a>
+    ·
+    <a href="lab4.html">Laboratorio V4</a>
+    ·
+    <a href="index.html">Bot principal</a>
+  </nav>
+
+</header>
+
+<p class="muted">
+  Investigación demo. Predicción del precio
+  60 segundos después del clic.
+  No ejecuta órdenes.
+</p>
+
+<section>
+
+  <label for="asset">Mercado conectado</label>
+
+  <select id="asset">
+    <option value="">Esperando mercados...</option>
+  </select>
+
+  <label for="route">Motor FreeAI</label>
+
+  <select id="route">
+
+    <option value="auto/chat:free">
+      FreeAI · Respuesta rápida
+    </option>
+
+    <option value="auto/reasoning:free">
+      FreeAI · Razonamiento
+    </option>
+
+  </select>
+
+  <p id="feed" class="muted">
+    Esperando datos de IQ Option...
+  </p>
+
+  <div class="grid">
+
+    <div class="metric">
+      <small>Desde el clic</small>
+      <strong id="left">—</strong>
+      <small id="entry"></small>
+    </div>
+
+    <div class="metric">
+      <small>Horizonte fijo</small>
+      <strong id="horizon">60 s</strong>
+      <small id="expiry"></small>
+    </div>
+
+  </div>
+
+  <p>
+    <button class="primary" id="analyze">
+      Analizar próximos 60 segundos (demo)
+    </button>
+  </p>
+
+  <p id="status" role="status" aria-live="polite">
+    Inicia sesión en el bot principal.
+  </p>
+
+</section>
+
+<section>
+
+  <h2>Gráficos del mercado</h2>
+
+  <p id="contextStatus" class="muted">
+    Esperando historial...
+  </p>
+
+  <div class="chartgrid">
+
+    <div class="chartpanel">
+      <h3>M1 · 120 cerradas + parcial</h3>
+      <canvas id="chartM1"></canvas>
+    </div>
+
+    <div class="chartpanel">
+      <h3>M5 · 60 cerradas</h3>
+      <canvas id="chartM5"></canvas>
+    </div>
+
+    <div class="chartpanel">
+      <h3>M15 · 40 cerradas</h3>
+      <canvas id="chartM15"></canvas>
+    </div>
+
+  </div>
+
+  <p class="legend">
+
+    <span class="ema20">━ EMA 20</span>
+
+    ·
+
+    <span class="ema50">━ EMA 50</span>
+
+    · Contorno amarillo: M1 en formación.
+
+  </p>
+
+</section>
+
+<section>
+
+  <h2>Última comparación registrada</h2>
+
+  <p id="comparison" class="muted">
+    Aún no hay evaluaciones para este mercado y ruta.
+  </p>
+
+  <div class="enginegrid">
+
+    <article class="engine">
+
+      <h3>A · Reglas V4.2.2 adaptadas</h3>
+      <small>Reglas técnicas + IA · 72 velas OHLC</small>
+      <div id="signalA" class="signal">—</div>
+      <small id="infoA"></small>
+      <p id="reasonA"></p>
+
+    </article>
+
+    <article class="engine">
+
+      <h3>B · FreeAI Direct</h3>
+      <small>220 velas originales + parcial</small>
+      <div id="signalB" class="signal">—</div>
+      <small id="infoB"></small>
+      <p id="reasonB"></p>
+
+    </article>
+
+    <article class="engine">
+
+      <h3>C · FreeAI híbrido</h3>
+      <small>220 velas + indicadores + parcial</small>
+      <div id="signalC" class="signal">—</div>
+      <small id="infoC"></small>
+      <p id="reasonC"></p>
+
+    </article>
+
+  </div>
+
+  <p class="muted compact">
+    Las hipótesis son experimentales.
+    No constituyen órdenes de compra o venta.
+    Se registra el precio de referencia anterior al clic.
+  </p>
+
+</section>
+
+<section>
+
+  <h2>Investigación automática · hasta 8 horas</h2>
+
+  <p id="night">Desactivada.</p>
+
+  <div class="toolbar">
+
+    <label for="interval">Frecuencia</label>
+
+    <select id="interval">
+
+      <option value="1">
+        Cada minuto (3 solicitudes/min)
+      </option>
+
+      <option value="2">
+        Cada 2 minutos
+      </option>
+
+      <option value="5">
+        Cada 5 minutos
+      </option>
+
+      <option value="10">
+        Cada 10 minutos
+      </option>
+
+    </select>
+
+    <button id="start">
+      Iniciar investigación
+    </button>
+
+    <button id="stop" disabled>
+      Detener
+    </button>
+
+  </div>
+
+  <p id="quota" class="muted"></p>
+
+  <p class="muted compact">
+    Mantén esta página, IQ Option y la extensión activos.
+    El vencimiento se calcula 60 segundos después de cada solicitud.
+    Los límites de FreeAI pueden interrumpir la investigación.
+  </p>
+
+</section>
+
+<section>
+
+  <h2>Evaluación prospectiva</h2>
+
+  <p id="sampleInfo" class="muted">
+    Esperando registros V5.2.
+  </p>
+
+  <div class="scroll">
+
+    <table id="stats">
+
+      <thead>
+        <tr>
+          <th>Motor</th>
+          <th>Aciertos</th>
+          <th>Errores</th>
+          <th>Acierto</th>
+          <th>IC Wilson 95%</th>
+          <th>Cobertura</th>
+          <th>Espera</th>
+          <th>Empates</th>
+          <th>Pendientes</th>
+          <th>Sin verificar</th>
+          <th>No disponibles</th>
+          <th>Latencia media</th>
+        </tr>
+      </thead>
+
+      <tbody id="metrics"></tbody>
+
+    </table>
+
+  </div>
+
+  <p class="muted compact">
+    Acierto = aciertos / (aciertos + errores).
+    Cobertura = hipótesis direccionales congeladas a tiempo
+    sobre ventanas de la muestra.
+    Una abstención, empate o error de API no cuenta como pérdida.
+    El intervalo de confianza es orientativo.
+  </p>
+
+  <h2>Comparación en ventanas comunes</h2>
+
+  <p id="pairedInfo" class="muted"></p>
+
+  <div class="scroll">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Motor</th>
+          <th>Aciertos</th>
+          <th>Errores</th>
+          <th>Acierto</th>
+        </tr>
+      </thead>
+
+      <tbody id="paired"></tbody>
+    </table>
+
+  </div>
+
+  <h2>Resultados recientes</h2>
+
+  <div class="scroll">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Clic</th>
+          <th>Origen</th>
+          <th>Motor A</th>
+          <th>Motor B</th>
+          <th>Motor C</th>
+          <th>Movimiento real</th>
+        </tr>
+      </thead>
+
+      <tbody id="history"></tbody>
+
+    </table>
+
+  </div>
+
+  <p>
+    <button id="export">
+      Exportar registros completos JSON
+    </button>
+  </p>
+
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const URL_P =
+  "https://mqljvgyzpsxcchghlqnk.supabase.co";
+
+const PK =
+  "sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
+
+const MIN = 60000;
+const HIST = 1e12;
+const VERSION = "lab52-click60-1";
+
+const ENGINES = ["A", "B", "C"];
+
+const $ = id =>
+  document.getElementById(id);
+
+const txt = (id, s) => {
+  $(id).textContent = s;
+};
+
+const time = t =>
+  new Date(t).toLocaleTimeString(
+    "es-SV",
+    {
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    }
+  );
+
+const percent = (a, b) =>
+  typeof a === "number" &&
+  Number.isFinite(a) &&
+  b
+    ? (100 * a / b).toFixed(1) + "%"
+    : "—";
+
+const label = d =>
+  d === "UP"
+    ? "SUBE"
+    : d === "DOWN"
+      ? "BAJA"
+      : "ESPERA";
+
+const cls = d =>
+  d === "UP"
+    ? "up"
+    : d === "DOWN"
+      ? "down"
+      : "neutral";
+
+let current = [];
+let rows = new Map();
+let cursor = "";
+let scope = "";
+let busy = false;
+let night = null;
+let coolUntil = 0;
+let refreshing = false;
+let reading = false;
+let settling = false;
+
+let context = null;
+let contextAsset = 0;
+let contextBusy = false;
+let contextTry = 0;
+
+let sessionFlight = null;
+
+let selected =
+  Number(localStorage.getItem("lab52_asset")) || 0;
+
+try {
+
+  const prev = JSON.parse(
+    localStorage.getItem("co_activo") || "null"
+  );
+
+  if (!selected && Number.isSafeInteger(prev)) {
+    selected = prev;
+  }
+
+} catch {}
+
+const route = () => $("route").value;
+
+const targetNow = () =>
+  Math.floor(Date.now() / MIN) * MIN + MIN;
+
+const asset = () =>
+  Number($("asset").value) || 0;
+
+function notice(s) {
+  txt("status", s);
+}
+
+// =====================================================
+// SESIÓN SUPABASE
+// =====================================================
+
+function readSession() {
+
+  try {
+
+    return JSON.parse(
+      localStorage.getItem("co_sesion") || "null"
+    );
+
+  } catch {
+
+    return null;
+
+  }
+
+}
+
+async function session() {
+
+  let s = readSession();
+
+  if (!s?.a) {
+    throw Error("Inicia sesión en el bot principal.");
+  }
+
+  if (Number(s.exp) > Date.now() + 60000) {
+    return s.a;
+  }
+
+  if (!sessionFlight) {
+
+    sessionFlight = (async () => {
+
+      s = readSession();
+
+      if (Number(s?.exp) > Date.now() + 60000) {
+        return s.a;
+      }
+
+      const r = await fetch(
+
+        URL_P + "/auth/v1/token?grant_type=refresh_token",
+
+        {
+          method: "POST",
+
+          headers: {
+            apikey: PK,
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            refresh_token: s?.r
+          }),
+
+          signal: AbortSignal.timeout(10000)
+        }
+
+      );
+
+      if (!r.ok) {
+
+        const latest = readSession();
+
+        if (Number(latest?.exp) > Date.now() + 60000) {
+          return latest.a;
+        }
+
+        throw Error("Renueva tu sesión en el bot principal.");
+
+      }
+
+      const t = await r.json();
+
+      const next = {
+        a: t.access_token,
+        r: t.refresh_token,
+        exp: Date.now() + (t.expires_in || 3600) * 1000,
+        correo: t.user?.email || s?.correo
+      };
+
+      localStorage.setItem(
+        "co_sesion",
+        JSON.stringify(next)
+      );
+
+      return next.a;
+
+    })().finally(() => {
+      sessionFlight = null;
+    });
+
+  }
+
+  return sessionFlight;
+
+}
+
+async function request(path, body) {
+
+  const token = await session();
+
+  const r = await fetch(
+
+    URL_P + path,
+
+    {
+
+      method:
+        body === undefined ? "GET" : "POST",
+
+      headers: {
+        apikey: PK,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json"
+      },
+
+      body:
+        body === undefined
+          ? undefined
+          : JSON.stringify(body),
+
+      signal: AbortSignal.timeout(
+        body === undefined
+          ? 12000
+          : body.mode === "analyze"
+            ? 75000
+            : 55000
+      )
+
+    }
+
+  );
+
+  const j = await r.json().catch(() => ({}));
+
+  if (!r.ok || j.ok === false) {
+
+    const e = Error(
+      j.error || j.message || "HTTP " + r.status
+    );
+
+    e.status = r.status;
+    e.data = j;
+
+    throw e;
+
+  }
+
+  return j;
+
+}
+
+const edge = body =>
+  request("/functions/v1/omnibt-v52", body);
+
+// =====================================================
+// MERCADOS
+// =====================================================
+
+function live() {
+
+  const m = current.find(
+    x => Number(x.asset) === asset()
+  );
+
+  const now = Date.now();
+
+  return m &&
+
+    Math.abs(now - Number(m.server_time)) <= 10000 &&
+
+    Number(
+      Array.isArray(m.open_candle)
+        ? m.open_candle[0]
+        : m.open_candle?.timestamp
+    ) === targetNow() - MIN
+
+      ? m
+
+      : null;
+
+}
+
+async function markets() {
+
+  if (refreshing) return;
+
+  refreshing = true;
+
+  try {
+
+    current = await request(
+
+      "/rest/v1/oracle_feed" +
+
+      "?select=asset,name,server_time,open_candle" +
+
+      "&asset=lt." + HIST +
+
+      "&order=name"
+
+    );
+
+    const sel = $("asset");
+
+    const old = asset() || selected;
+
+    const options =
+      current.filter(x => Number(x.asset) > 0);
+
+    const signature = JSON.stringify(
+      options.map(x => [x.asset, x.name])
+    );
+
+    if (sel.dataset.signature !== signature) {
+
+      sel.replaceChildren();
+
+      if (!options.length) {
+        sel.add(new Option("Sin mercados conectados", ""));
+      }
+
+      for (const x of options) {
+        sel.add(new Option(x.name, String(x.asset)));
+      }
+
+      if (options.some(x => Number(x.asset) === old)) {
+
+        sel.value = String(old);
+
+      } else if ((night || busy) && old) {
+
+        sel.add(new Option(
+          "Mercado en espera de datos",
+          String(old)
+        ));
+
+        sel.value = String(old);
+
+      }
+
+      sel.dataset.signature = signature;
+
+      if (asset() !== old) changed();
+
+    }
+
+    txt(
+      "feed",
+      live()
+        ? "Datos recientes"
+        : "Esperando cotizaciones recientes de M1. Abre el gráfico en IQ Option."
+    );
+
+    renderCharts();
+
+    void refreshContext();
+
+  } catch (e) {
+
+    txt("feed", e.message);
+
+  } finally {
+
+    refreshing = false;
+
+  }
+
+}
+
+// =====================================================
+// GRÁFICOS
+// =====================================================
+
+function validBar(c) {
+
+  return Array.isArray(c) &&
+
+    c.length >= 5 &&
+
+    c.slice(0, 5).every(
+      v => typeof v === "number" && Number.isFinite(v)
+    ) &&
+
+    c[2] >= Math.max(c[1], c[4]) &&
+
+    c[3] <= Math.min(c[1], c[4]);
+
+}
+
+function partialBar(m) {
+
+  const o = m?.open_candle;
+
+  if (!o) return null;
+
+  const c = (
+
+    Array.isArray(o)
+
+      ? o.slice(0, 5)
+
+      : [o.timestamp, o.open, o.high, o.low, o.close]
+
+  ).map(Number);
+
+  return validBar(c) ? c : null;
+
+}
+
+function drawChart(id, bars, overlay, partial) {
+
+  const cv = $(id);
+
+  const w = Math.max(100, cv.clientWidth);
+  const h = Math.max(100, cv.clientHeight);
+
+  const dpr = Math.min(
+    2,
+    window.devicePixelRatio || 1
+  );
+
+  if (
+    cv.width !== Math.round(w * dpr) ||
+    cv.height !== Math.round(h * dpr)
+  ) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+
+  const g = cv.getContext("2d");
+
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+
+  const list = (bars || []).filter(validBar);
+
+  if (partial && validBar(partial)) {
+    list.push(partial);
+  }
+
+  g.font = "10px system-ui";
+  g.fillStyle = "#9eb1bf";
+
+  if (!list.length) {
+    g.fillText("Sin historial disponible", 10, 20);
+    return;
+  }
+
+  const extra = [
+    ...(overlay?.ema20 || []),
+    ...(overlay?.ema50 || [])
+  ].filter(Number.isFinite);
+
+  let lo = Math.min(...list.map(a => a[3]), ...extra);
+  let hi = Math.max(...list.map(a => a[2]), ...extra);
+
+  const pad = (hi - lo || Math.abs(hi) * .00001 || 1) * .07;
+
+  lo -= pad;
+  hi += pad;
+
+  const left = 6;
+  const right = w - 65;
+  const top = 10;
+  const bottom = h - 22;
+
+  const step = (right - left) / list.length;
+
+  const y = v => top + (hi - v) / (hi - lo) * (bottom - top);
+
+  const x = i => left + (i + .5) * step;
+
+  const digits = Math.min(
+    8,
+    Math.max(
+      2,
+      Math.ceil(-Math.log10((hi - lo) / 5)) + 1
+    )
+  );
+
+  g.lineWidth = 1;
+
+  for (let i = 0; i < 5; i++) {
+
+    const yy = top + (bottom - top) * i / 4;
+
+    g.strokeStyle = "#26323d";
+
+    g.beginPath();
+    g.moveTo(left, yy);
+    g.lineTo(right, yy);
+    g.stroke();
+
+    g.fillStyle = "#99adbb";
+
+    g.fillText(
+      (hi - (hi - lo) * i / 4).toFixed(digits),
+      right + 4,
+      yy + 3
+    );
+
+  }
+
+  list.forEach((c, i) => {
+
+    const color = c[4] >= c[1]
+      ? "#53bd91"
+      : "#e66d79";
+
+    const xx = x(i);
+    const bw = Math.max(1, step * .65);
+
+    g.strokeStyle = color;
+    g.fillStyle = color;
+
+    g.beginPath();
+    g.moveTo(xx, y(c[2]));
+    g.lineTo(xx, y(c[3]));
+    g.stroke();
+
+    const yy = Math.min(y(c[1]), y(c[4]));
+
+    const bh = Math.max(
+      1,
+      Math.abs(y(c[1]) - y(c[4]))
+    );
+
+    g.fillRect(xx - bw / 2, yy, bw, bh);
+
+    if (partial && i === list.length - 1) {
+
+      g.strokeStyle = "#e8c25b";
+
+      g.strokeRect(
+        xx - step / 2,
+        top,
+        step,
+        bottom - top
+      );
+
+    }
+
+  });
+
+  for (const [k, color] of [
+    ["ema20", "#e8c25b"],
+    ["ema50", "#61aeda"]
+  ]) {
+
+    g.strokeStyle = color;
+    g.lineWidth = 1.2;
+    g.beginPath();
+
+    let started = false;
+
+    (overlay?.[k] || []).forEach((v, i) => {
+
+      if (!Number.isFinite(v)) {
+
+        started = false;
+        return;
+
+      }
+
+      if (!started) {
+
+        g.moveTo(x(i), y(v));
+        started = true;
+
+      } else {
+
+        g.lineTo(x(i), y(v));
+
+      }
+
+    });
+
+    g.stroke();
+
+  }
+
+  g.fillStyle = "#99adbb";
+
+  g.fillText(
+    time(list[0][0]).slice(0, 5),
+    left,
+    h - 5
+  );
+
+  const end = time(list.at(-1)[0]).slice(0, 5);
+
+  g.fillText(
+    end,
+    Math.max(left, right - g.measureText(end).width),
+    h - 5
+  );
+
+}
+
+function renderCharts() {
+
+  const c = contextAsset === asset()
+    ? context
+    : null;
+
+  const m = live();
+
+  const same = c?.targetStart === targetNow();
+
+  const p = same ? partialBar(m) : null;
+
+  drawChart(
+    "chartM1",
+    c?.frames?.m1,
+    c?.overlays?.m1,
+    p
+  );
+
+  drawChart(
+    "chartM5",
+    c?.frames?.m5,
+    c?.overlays?.m5,
+    null
+  );
+
+  drawChart(
+    "chartM15",
+    c?.frames?.m15,
+    c?.overlays?.m15,
+    null
+  );
+
+  if (c) {
+
+    txt(
+      "contextStatus",
+
+      (same && m
+        ? "Datos recientes"
+        : "Gráfico anterior · actualizando") +
+
+      " · Historial consecutivo " +
+      c.closedCount + "/1200" +
+
+      " · M1 " + c.counts.m1 + "/120" +
+
+      " · M5 " + c.counts.m5 + "/60" +
+
+      " · M15 " + c.counts.m15 + "/40" +
+
+      (c.ready
+        ? " · Contexto completo"
+        : " · Contexto incompleto")
+
+    );
+
+  }
+
+}
+
+async function refreshContext(force = false) {
+
+  const a = asset();
+
+  if (!a || !live() || contextBusy) return;
+
+  if (
+    !force &&
+    contextAsset === a &&
+    context?.targetStart === targetNow() &&
+    context.ready
+  ) return;
+
+  if (!force && Date.now() - contextTry < 12000) {
+    return;
+  }
+
+  contextBusy = true;
+  contextTry = Date.now();
+
+  try {
+
+    const j = await edge({
+      mode: "context",
+      asset: a,
+      route: route()
+    });
+
+    if (a === asset()) {
+
+      context = j.context;
+      contextAsset = a;
+
+      renderCharts();
+
+    }
+
+  } catch (e) {
+
+    if (a === asset()) {
+      txt("contextStatus", e.message);
+    }
+
+  } finally {
+
+    contextBusy = false;
+
+  }
+
+}
+
+// =====================================================
+// REGISTROS Y ESTADÍSTICAS
+// =====================================================
+
+const valid = r =>
+
+  r?.status === "ready" &&
+
+  ["UP", "DOWN", "NEUTRAL"].includes(
+    r.result?.direction
+  ) &&
+
+  Number.isFinite(Date.parse(r.frozen_at)) &&
+
+  Date.parse(r.frozen_at) < Number(r.target_end);
+
+const isDirection = r =>
+  valid(r) &&
+  ["UP", "DOWN"].includes(r.result.direction);
+
+const statusLabel = r =>
+
+  !r
+    ? "FALTA"
+    : r.status === "pending"
+      ? "PENDIENTE"
+      : r.status === "unavailable"
+        ? "NO DISPONIBLE"
+        : valid(r)
+          ? label(r.result.direction)
+          : "NO VÁLIDA";
+
+function keyScope() {
+  return asset() + "|" + route();
+}
+
+function rowQuery(full = false) {
+
+  return "/rest/v1/oracle_lab52" +
+
+    "?asset=eq." + asset() +
+
+    "&route=eq." + encodeURIComponent(route()) +
+
+    "&input-%3E%3Eexperiment=eq." + VERSION +
+
+    "&select=" +
+
+    (
+
+      full
+
+        ? "*"
+
+        : "id,comparison_id,engine,asset,route,name,source,target_start,target_end,actual_open,actual_open_at,actual_close,actual_close_at,status,outcome,result,reported_model,error,latency_ms,created_at,updated_at,frozen_at"
+
+    );
+
+}
+
+async function pages(path) {
+
+  const all = [];
+
+  for (let offset = 0; ; offset += 500) {
+
+    const p = await request(
+
+      path +
+
+      "&order=updated_at.asc,id.asc" +
+
+      "&limit=500" +
+
+      "&offset=" + offset
+
+    );
+
+    if (!Array.isArray(p)) {
+
+      throw Error(
+        "Respuesta inesperada de almacenamiento"
+      );
+
+    }
+
+    all.push(...p);
+
+    if (p.length < 500) break;
+
+  }
+
+  return all;
+
+}
+
+async function refreshRows() {
+
+  if (!asset() || reading) return;
+
+  reading = true;
+
+  const key = keyScope();
+
+  const since = scope === key ? cursor : "";
+
+  const path = rowQuery();
+
+  try {
+
+    const data = await pages(
+
+      path +
+
+      (
+
+        since
+
+          ? "&updated_at=gte." +
+            encodeURIComponent(since)
+
+          : ""
+
+      )
+
+    );
+
+    if (key !== keyScope()) return;
+
+    if (scope !== key) {
+
+      rows = new Map();
+
+      cursor = "";
+
+      scope = key;
+
+    }
+
+    for (const r of data) {
+
+      rows.set(r.id, r);
+
+      if (r.updated_at > cursor) {
+
+        cursor = r.updated_at;
+
+      }
+
+    }
+
+    render();
+
+  } catch (e) {
+
+    notice(e.message);
+
+  } finally {
+
+    reading = false;
+
+  }
+
+}
+
+function changed() {
+
+  selected = asset();
+
+  localStorage.setItem(
+    "lab52_asset",
+    String(selected)
+  );
+
+  rows = new Map();
+  cursor = "";
+  scope = "";
+
+  context = null;
+  contextAsset = 0;
+  contextTry = 0;
+
+  txt("contextStatus", "Actualizando historial...");
+
+  render();
+  renderCharts();
+
+  void refreshRows();
+  void refreshContext(true);
+
+}
+
+function groups(data) {
+
+  const g = new Map();
+
+  for (const r of data) {
+
+    if (
+      !r.comparison_id ||
+      !ENGINES.includes(r.engine)
+    ) continue;
+
+    let x = g.get(r.comparison_id);
+
+    if (!x) {
+
+      x = {
+
+        id: r.comparison_id,
+
+        target: Number(r.target_start),
+
+        source: r.source,
+
+        created: r.created_at,
+
+        items: {}
+
+      };
+
+      g.set(x.id, x);
+
+    }
+
+    if (r.created_at < x.created) {
+      x.created = r.created_at;
+    }
+
+    x.items[r.engine] = r;
+
+  }
+
+  return [...g.values()].sort(
+
+    (a, b) =>
+
+      a.target - b.target ||
+
+      String(a.created).localeCompare(String(b.created)) ||
+
+      a.id.localeCompare(b.id)
+
+  );
+
+}
+
+function primary(g) {
+
+  const windows = new Map();
+
+  for (const x of g) {
+
+    if (!windows.has(x.target)) {
+
+      windows.set(x.target, x);
+
+    }
+
+  }
+
+  return [...windows.values()];
+
+}
+
+function cells(tbody, values) {
+
+  const tr = document.createElement("tr");
+
+  for (const v of values) {
+
+    const td = document.createElement("td");
+
+    td.textContent = String(v ?? "—");
+
+    tr.append(td);
+
+  }
+
+  tbody.append(tr);
+
+}
+
+function metric(list) {
+
+  let win = 0;
+  let loss = 0;
+  let tie = 0;
+  let neutral = 0;
+  let pending = 0;
+  let unverified = 0;
+  let unavailable = 0;
+  let directional = 0;
+  let lat = 0;
+  let ln = 0;
+
+  for (const r of list) {
+
+    if (
+
+      typeof r?.latency_ms === "number" &&
+
+      r.latency_ms >= 0
+
+    ) {
+
+      lat += r.latency_ms;
+      ln++;
+
+    }
+
+    if (!r || r.status === "unavailable") {
+
+      unavailable++;
+
+      continue;
+
+    }
+
+    if (r.status === "pending") {
+
+      pending++;
+
+      continue;
+
+    }
+
+    if (!valid(r)) {
+
+      unavailable++;
+
+      continue;
+
+    }
+
+    if (isDirection(r)) directional++;
+    else neutral++;
+
+    if (r.outcome === "PENDING") {
+
+      pending++;
+
+      continue;
+
+    }
+
+    if (r.outcome === "UNVERIFIED") {
+
+      unverified++;
+
+      continue;
+
+    }
+
+    if (!isDirection(r)) continue;
+
+    if (r.outcome === "TIE") {
+
+      tie++;
+
+    } else if (["UP", "DOWN"].includes(r.outcome)) {
+
+      if (r.result.direction === r.outcome) win++;
+
+      else loss++;
+
+    }
+
+  }
+
+  return {
+
+    win,
+    loss,
+    tie,
+    neutral,
+    pending,
+    unverified,
+    unavailable,
+    directional,
+
+    n: win + loss,
+
+    latency: ln
+      ? (lat / ln / 1000).toFixed(2) + " s"
+      : "—"
+
+  };
+
+}
+
+function wilson(w, n) {
+
+  if (!n) return "—";
+
+  const p = w / n;
+  const z = 1.96;
+  const d = 1 + z * z / n;
+
+  const c = (p + z * z / (2 * n)) / d;
+
+  const h = z * Math.sqrt(
+
+    p * (1 - p) / n +
+
+    z * z / (4 * n * n)
+
+  ) / d;
+
+  return (
+
+    100 * Math.max(0, c - h)
+
+  ).toFixed(1) +
+
+    "–" +
+
+    (100 * Math.min(1, c + h)).toFixed(1) +
+
+    "%";
+
+}
+
+function real(g) {
+
+  const outcomes = [...new Set(
+
+    Object.values(g.items)
+
+      .map(x => x.outcome)
+
+      .filter(x => ["UP", "DOWN", "TIE"].includes(x))
+
+  )];
+
+  return outcomes.length === 1
+
+    ? outcomes[0]
+
+    : outcomes.length > 1
+
+      ? "CONFLICTO"
+
+      : null;
+
+}
+
+function render() {
+
+  const g = groups([...rows.values()]);
+
+  const main = primary(g);
+
+  const latest = g.at(-1);
+
+  txt(
+
+    "comparison",
+
+    latest
+
+      ? "Clic " + time(latest.target) +
+
+        " · Fin " + time(latest.target + MIN) +
+
+        " · " +
+
+        (
+
+          Date.now() < latest.target + MIN
+
+            ? "Horizonte en curso"
+
+            : "Horizonte finalizado"
+
+        ) +
+
+        " · " +
+
+        (latest.source === "night" ? "Automática" : "Manual") +
+
+        " · Referencia: " +
+
+        (
+
+          latest.items.A?.actual_open ??
+
+          latest.items.B?.actual_open ??
+
+          "—"
+
+        ) +
+
+        " · Final: " +
+
+        (
+
+          latest.items.A?.actual_close ??
+
+          latest.items.B?.actual_close ??
+
+          latest.items.C?.actual_close ??
+
+          "—"
+
+        )
+
+      : "Aún no hay evaluaciones para este mercado y ruta."
+
+  );
+
+  for (const k of ENGINES) {
+
+    const r = latest?.items[k];
+
+    txt(
+      "signal" + k,
+      latest ? statusLabel(r) : "—"
+    );
+
+    $("signal" + k).className =
+
+      "signal " +
+
+      (valid(r) ? cls(r.result.direction) : "neutral");
+
+    txt(
+
+      "info" + k,
+
+      r
+
+        ? (r.reported_model || "Modelo no informado") +
+
+          (
+
+            r.latency_ms != null
+
+              ? " · " +
+
+                (r.latency_ms / 1000).toFixed(2) +
+
+                " s"
+
+              : ""
+
+          )
+
+        : ""
+
+    );
+
+    txt(
+
+      "reason" + k,
+
+      valid(r)
+
+        ? r.result.reason
+
+        : r?.error ||
+
+          (r?.status === "pending"
+            ? "Esperando respuesta"
+            : "")
+
+    );
+
+  }
+
+  txt(
+
+    "sampleInfo",
+
+    main.length + " ventanas únicas · " +
+
+    g.length + " comparaciones · " +
+
+    rows.size + " registros · " +
+
+    (g.length - main.length) +
+
+    " reanálisis excluidos. Muestra experimental."
+
+  );
+
+  const table = $("metrics");
+
+  table.replaceChildren();
+
+  for (const e of ENGINES) {
+
+    const m = metric(
+      main.map(x => x.items[e])
+    );
+
+    cells(table, [
+
+      e,
+
+      m.win,
+
+      m.loss,
+
+      percent(m.win, m.n),
+
+      wilson(m.win, m.n),
+
+      percent(m.directional, main.length),
+
+      m.neutral,
+
+      m.tie,
+
+      m.pending,
+
+      m.unverified,
+
+      m.unavailable,
+
+      m.latency
+
+    ]);
+
+  }
+
+  const common = main.filter(
+
+    x => ENGINES.every(
+
+      e => isDirection(x.items[e]) &&
+
+        ["UP", "DOWN"].includes(x.items[e].outcome) &&
+
+        x.items[e].outcome === x.items.A.outcome
+
+    )
+
+  );
+
+  txt(
+
+    "pairedInfo",
+
+    common.length + " ventanas comunes verificadas."
+
+  );
+
+  $("paired").replaceChildren();
+
+  for (const e of ENGINES) {
+
+    const m = metric(
+      common.map(x => x.items[e])
+    );
+
+    cells($("paired"), [
+
+      e,
+
+      m.win,
+
+      m.loss,
+
+      percent(m.win, m.n)
+
+    ]);
+
+  }
+
+  $("history").replaceChildren();
+
+  for (const x of g.slice(-25).reverse()) {
+
+    const o = real(x);
+
+    cells($("history"), [
+
+      new Date(x.target).toLocaleString("es-SV"),
+
+      x.source === "night" ? "Auto" : "Manual",
+
+      ...ENGINES.map(e => statusLabel(x.items[e])),
+
+      o === "TIE"
+
+        ? "EMPATE"
+
+        : o === "CONFLICTO"
+
+          ? "CONFLICTO"
+
+          : o
+
+            ? label(o)
+
+            : "—"
+
+    ]);
+
+  }
+
+}
+
+// =====================================================
+// CONTROLES
+// =====================================================
+
+function controls() {
+
+  const locked = busy || !!night;
+
+  $("asset").disabled = locked;
+  $("route").disabled = locked;
+  $("interval").disabled = locked;
+
+  $("analyze").disabled = busy;
+
+  $("start").disabled = locked;
+
+  $("stop").disabled = !night;
+
+}
+
+function stopNight(
+
+  message = "Investigación detenida. Los registros se conservan."
+
+) {
+
+  night = null;
+
+  txt("night", message);
+
+  controls();
+
+}
+
+function quota() {
+
+  txt(
+
+    "quota",
+
+    "Hasta " +
+
+    Math.ceil(480 / Number($("interval").value)) * 3 +
+
+    " solicitudes en 8 horas si no hay interrupciones."
+
+  );
+
+}
+
+// =====================================================
+// ANÁLISIS DE 60 SEGUNDOS
+// =====================================================
+
+async function analyze(source = "manual") {
+
+  if (busy) {
+
+    notice("Hay una comparación en curso.");
+
+    return;
+
+  }
+
+  if (Date.now() < coolUntil) {
+
+    notice(
+
+      "Pausa por límite de FreeAI hasta " +
+
+      time(coolUntil)
+
+    );
+
+    return;
+
+  }
+
+  const a = asset();
+
+  // Marca temporal exacta de la solicitud.
+  const t = Date.now();
+
+  const r = route();
+
+  if (!a || !live()) {
+
+    notice(
+      "Sin cotizaciones recientes. Mantén el gráfico M1 abierto."
+    );
+
+    return;
+
+  }
+
+  busy = true;
+
+  controls();
+
+  notice(
+
+    "Consultando los tres motores · vence a " +
+
+    time(t + MIN) +
+
+    "..."
+
+  );
+
+  try {
+
+    const j = await edge({
+
+      mode: "analyze",
+
+      asset: a,
+
+      route: r,
+
+      source,
+
+      target: t
+
+    });
+
+    if (
+
+      j.experiment !== VERSION ||
+
+      !Array.isArray(j.results)
+
+    ) {
+
+      throw Error(
+        "Respuesta inesperada de omnibt-v52."
+      );
+
+    }
+
+    const n = j.results.filter(
+
+      x => x.status === "ready"
+
+    ).length;
+
+    const limited = j.results.some(
+
+      x => /HTTP 429/.test(x.error || "")
+
+    );
+
+    if (limited) {
+
+      coolUntil = Date.now() + 5 * MIN;
+
+    }
+
+    notice(
+
+      n + "/3 hipótesis registradas · " +
+
+      (
+
+        Date.now() < t + MIN
+
+          ? "antes del vencimiento"
+
+          : "vencimiento alcanzado; consulta el historial"
+
+      ) +
+
+      (
+
+        limited
+
+          ? " · Pausa de 5 minutos por límite de API."
+
+          : ""
+
+      )
+
+    );
+
+    if (
+
+      j.results.some(
+
+        x => /HTTP (401|403)/.test(x.error || "")
+
+      ) &&
+
+      night
+
+    ) {
+
+      stopNight(
+        "Detenida por error de autorización FreeAI."
+      );
+
+    }
+
+    await refreshRows();
+
+  } catch (e) {
+
+    if (e.status === 429) {
+
+      coolUntil = Date.now() + 5 * MIN;
+
+      notice(
+        "Límite de API. Pausa de 5 minutos."
+      );
+
+    } else {
+
+      notice(e.message);
+
+      if (night && [401, 403].includes(e.status)) {
+
+        stopNight(
+          "Detenida por autorización."
+        );
+
+      }
+
+    }
+
+    await refreshRows();
+
+  } finally {
+
+    busy = false;
+
+    controls();
+
+  }
+
+}
+
+// =====================================================
+// ACTUALIZACIÓN DE RESULTADOS
+// =====================================================
+
+let settleAt = 0;
+
+async function settle() {
+
+  if (settling || !asset()) return;
+
+  const now = Date.now();
+
+  const due = [...rows.values()].some(
+
+    r =>
+
+      (
+
+        r.status === "pending" &&
+
+        Number(r.target_end) <= now
+
+      )
+
+      ||
+
+      (
+
+        r.status === "ready" &&
+
+        r.outcome === "PENDING" &&
+
+        Number(r.target_end) <= now
+
+      )
+
+  );
+
+  if (!due && now - settleAt < 60000) return;
+
+  settling = true;
+
+  settleAt = now;
+
+  try {
+
+    await edge({
+
+      mode: "settle",
+
+      asset: asset(),
+
+      route: route()
+
+    });
+
+    await refreshRows();
+
+  } catch (e) {
+
+    notice(e.message);
+
+  } finally {
+
+    settling = false;
+
+  }
+
+}
+
+// =====================================================
+// INVESTIGACIÓN AUTOMÁTICA
+// =====================================================
+
+function tick() {
+
+  const now = Date.now();
+
+  const t = targetNow();
+
+  const left = Math.ceil((t - now) / 1000);
+
+  txt("left", "Ahora");
+
+  txt("horizon", "60 s");
+
+  txt("entry", "Referencia al presionar Analizar");
+
+  txt("expiry", "Ejemplo de fin: " + time(now + MIN));
+
+  if (!night) return;
+
+  if (now >= night.end) {
+
+    stopNight(
+      "Finalizó la investigación de 8 horas."
+    );
+
+    return;
+
+  }
+
+  if (t !== night.window) {
+
+    night.window = t;
+
+    night.attempted = false;
+
+  }
+
+  txt(
+
+    "night",
+
+    "Activa hasta " + time(night.end) +
+
+    " · " +
+
+    night.attempts + " comparaciones iniciadas" +
+
+    (
+
+      now < coolUntil
+
+        ? " · Pausa hasta " + time(coolUntil)
+
+        : ""
+
+    )
+
+  );
+
+  const eligible =
+
+    Math.round((t - night.first) / MIN) %
+
+    night.interval === 0;
+
+  if (
+
+    eligible &&
+
+    !night.attempted &&
+
+    !busy &&
+
+    now >= coolUntil &&
+
+    live() &&
+
+    left <= 48 &&
+
+    left >= 10
+
+  ) {
+
+    night.attempted = true;
+
+    night.attempts++;
+
+    void analyze("night");
+
+  }
+
+}
+
+$("asset").onchange = changed;
+
+$("route").onchange = changed;
+
+$("interval").onchange = quota;
+
+$("analyze").onclick = () => analyze();
+
+$("start").onclick = () => {
+
+  if (!asset() || !live()) {
+
+    notice(
+      "Selecciona un mercado con datos recientes."
+    );
+
+    return;
+
+  }
+
+  night = {
+
+    end: Date.now() + 8 * 3600000,
+
+    window: targetNow(),
+
+    first: targetNow(),
+
+    interval: Number($("interval").value),
+
+    attempted: false,
+
+    attempts: 0
+
+  };
+
+  controls();
+
+  tick();
+
+};
+
+$("stop").onclick = () => stopNight();
+
+// =====================================================
+// EXPORTACIÓN DE INVESTIGACIÓN
+// =====================================================
+
+$("export").onclick = async () => {
+
+  if (!asset()) return;
+
+  const a = asset();
+
+  const r = route();
+
+  const btn = $("export");
+
+  btn.disabled = true;
+
+  try {
+
+    const data = await pages(rowQuery(true));
+
+    const ids = new Set(
+
+      primary(groups(data)).map(x => x.id)
+
+    );
+
+    const payload = {
+
+      version: VERSION,
+
+      asset: a,
+
+      route: r,
+
+      exportedAt: new Date().toISOString(),
+
+      predictions: data.map(x => ({
+
+        ...x,
+
+        evaluationPrimary: ids.has(x.comparison_id)
+
+      }))
+
+    };
+
+    const blob = new Blob(
+
+      [JSON.stringify(payload, null, 2)],
+
+      { type: "application/json" }
+
+    );
+
+    const u = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = u;
+
+    link.download =
+
+      "lab52-" + a + "-" + Date.now() + ".json";
+
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+
+  } catch (e) {
+
+    notice(e.message);
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+
+};
+
+// =====================================================
+// INICIALIZACIÓN
+// =====================================================
+
+(async () => {
+
+  await markets();
+
+  await refreshRows();
+
+  if (asset()) {
+
+    notice("Selecciona un mercado y compara los tres motores.");
+
+  }
+
+})();
+
+window.addEventListener("resize", renderCharts);
+
+setInterval(tick, 500);
+
+setInterval(() => void markets(), 3500);
+
+setInterval(() => void refreshRows(), 10000);
+
+setInterval(() => void settle(), 12000);
+
+quota();
+
+controls();
+
+tick();
+
+</script>
+
+</body>
+</html>
