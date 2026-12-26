@@ -2,8 +2,8 @@
 "use strict";
 
 // ======================================================
-// CANDLE ORACLE CONECTOR V4.2.1
-// OMNIBT V5.3 - DIRECT FEED + HISTORIAL IQ OPTION
+// CANDLE ORACLE V4.2.1
+// OMNIBT V5.3 - DIRECT FEED + HISTORIAL OFICIAL
 // ======================================================
 
 const URL_P = "https://mqljvgyzpsxcchghlqnk.supabase.co";
@@ -14,7 +14,7 @@ const OMNIBT_PATH = "/analisis/lab53.html";
 const OMNIBT_MESSAGE = "OMNIBT_GET_SNAPSHOT_V1";
 
 const MINUTE = 60000;
-const REQUIRED = 360;
+const REQUIRED = 600;
 const KEEP = 1200;
 const HIST = 1e12;
 
@@ -25,7 +25,6 @@ let recentLoading = false;
 let iqTab = null;
 let feedSession = null;
 let generation = 0;
-
 let omnibtRequests = [];
 
 const recent = new Map();
@@ -33,7 +32,7 @@ const lastBackfill = new Map();
 
 
 // ======================================================
-// REINICIO
+// RESET
 // ======================================================
 
 function resetFeed() {
@@ -45,7 +44,7 @@ function resetFeed() {
 
 
 // ======================================================
-// VALIDACION DE VELAS
+// VALIDACION OHLC
 // ======================================================
 
 function validRow(r) {
@@ -63,6 +62,10 @@ function validRow(r) {
     );
 }
 
+
+// ======================================================
+// ALMACENAMIENTO LOCAL DE VELAS
+// ======================================================
 
 function addRecent(asset, rows, cutoff, official = false) {
 
@@ -114,7 +117,9 @@ function addRecent(asset, rows, cutoff, official = false) {
         batch.set(r[0], clean);
     }
 
-    for (const t of conflicts) batch.delete(t);
+    for (const t of conflicts) {
+        batch.delete(t);
+    }
 
     for (const [t, row] of batch) {
 
@@ -134,13 +139,15 @@ function addRecent(asset, rows, cutoff, official = false) {
             .sort((a, b) => a - b)
             .slice(0, map.size - KEEP);
 
-        for (const t of remove) map.delete(t);
+        for (const t of remove) {
+            map.delete(t);
+        }
     }
 }
 
 
 // ======================================================
-// HISTORIAL CONSECUTIVO
+// HISTORIAL ESTRICTAMENTE CONSECUTIVO
 // ======================================================
 
 function continuous(asset, cutoff) {
@@ -155,15 +162,15 @@ function continuous(asset, cutoff) {
 
     for (
         let t = cutoff - MINUTE;
-        rows.length < 600;
+        rows.length < KEEP;
         t -= MINUTE
     ) {
 
-        const r = map.get(t);
+        const item = map.get(t);
 
-        if (!r) break;
+        if (!item) break;
 
-        rows.push(r.row);
+        rows.push(item.row);
     }
 
     return rows.reverse();
@@ -198,32 +205,43 @@ function ingest(snap, s) {
 
 
 // ======================================================
-// SOLICITUD DE HISTORIAL A IQ OPTION
-// REUTILIZA GET_HISTORY EXISTENTE
+// SOLICITUD OFICIAL GET_HISTORY
 // ======================================================
 
-async function fetchOfficialHistory(asset, cutoff) {
+async function requestHistoryBlock(asset, to, expectedGeneration) {
 
     if (!iqTab) {
         throw Error("PESTANA_IQ_NO_DISPONIBLE");
     }
 
     const tab = iqTab;
-    const g = generation;
 
-    const result = await chrome.tabs.sendMessage(
-        tab,
-        {
-            type: "GET_HISTORY",
-            asset,
-            to: Math.floor(cutoff / 1000)
-        },
-        {
-            frameId: 0
-        }
-    );
+    const result = await Promise.race([
 
-    if (g !== generation) {
+        chrome.tabs.sendMessage(
+            tab,
+            {
+                type: "GET_HISTORY",
+                asset,
+                to
+            },
+            {
+                frameId: 0
+            }
+        ),
+
+        new Promise((_, reject) => {
+            setTimeout(
+                () => reject(
+                    Error("TIMEOUT_GET_HISTORY")
+                ),
+                11000
+            );
+        })
+
+    ]);
+
+    if (expectedGeneration !== generation) {
         throw Error("SESION_IQ_CAMBIADA");
     }
 
@@ -231,59 +249,78 @@ async function fetchOfficialHistory(asset, cutoff) {
         throw Error("HISTORIAL_IQ_NO_RECIBIDO");
     }
 
-    addRecent(
-        asset,
-        result.rows,
-        cutoff,
-        true
-    );
-
-    return continuous(asset, cutoff);
+    return result.rows;
 }
 
 
 // ======================================================
-// ASEGURAR HISTORIAL PARA OMNIBT
+// RECUPERACION HISTORICA
+// HASTA 4 BLOQUES DE 1000 VELAS
 // ======================================================
 
-async function ensureMarketHistory(s) {
+async function recoverHistory(asset, cutoff) {
 
-    const cutoff = feedCutoff(s);
+    const g = generation;
 
-    if (
-        !Number.isSafeInteger(cutoff) ||
-        cutoff % MINUTE !== 0
-    ) {
-        throw Error("CORTE_M1_INVALIDO");
+    let rows = continuous(asset, cutoff);
+
+    if (rows.length >= REQUIRED) {
+        return rows;
     }
 
-    let rows = continuous(s.asset, cutoff);
+    const now = Date.now();
+    const previous = lastBackfill.get(asset) || 0;
 
-    // Recuperación si faltan velas.
-    if (rows.length < REQUIRED) {
-
-        const now = Date.now();
-
-        const previous = lastBackfill.get(s.asset) || 0;
-
-        if (now - previous < 5000) {
-
-            throw Error(
-                "HISTORIAL_INSUFICIENTE_" + rows.length
-            );
-
-        }
-
-        lastBackfill.set(s.asset, now);
-
-        rows = await fetchOfficialHistory(
-            s.asset,
-            cutoff
+    if (now - previous < 3000) {
+        throw Error(
+            "ESPERANDO_HISTORIAL_" + rows.length
         );
     }
 
-    if (rows.length < REQUIRED) {
+    lastBackfill.set(asset, now);
 
+    let to = Math.floor(cutoff / 1000);
+
+    for (let block = 0; block < 4; block++) {
+
+        const batch = await requestHistoryBlock(
+            asset,
+            to,
+            g
+        );
+
+        addRecent(
+            asset,
+            batch,
+            cutoff,
+            true
+        );
+
+        rows = continuous(asset, cutoff);
+
+        if (rows.length >= REQUIRED) {
+            return rows;
+        }
+
+        const valid = batch
+            .filter(validRow)
+            .filter(r => r[0] + MINUTE <= cutoff)
+            .sort((a, b) => a[0] - b[0]);
+
+        if (!valid.length) break;
+
+        const oldest = valid[0][0];
+
+        const nextTo = Math.floor(oldest / 1000) - 1;
+
+        if (nextTo >= to) break;
+
+        to = nextTo;
+    }
+
+    rows = continuous(asset, cutoff);
+
+    if (rows.length < REQUIRED) {
         throw Error(
             "HISTORIAL_INSUFICIENTE_" +
             rows.length +
@@ -292,22 +329,12 @@ async function ensureMarketHistory(s) {
         );
     }
 
-    // Verificar continuidad completa.
-    for (let i = 1; i < rows.length; i++) {
-
-        if (
-            rows[i][0] - rows[i - 1][0] !== MINUTE
-        ) {
-            throw Error("HUECO_EN_HISTORIAL");
-        }
-    }
-
     return rows;
 }
 
 
 // ======================================================
-// BACKFILL AUTOMATICO ORIGINAL
+// BACKFILL AUTOMATICO PARA EL CONECTOR
 // ======================================================
 
 function scheduleRecent(snap) {
@@ -329,9 +356,8 @@ function scheduleRecent(snap) {
 
     if (!s) return false;
 
-    const tab = iqTab;
-    const g = generation;
     const cutoff = feedCutoff(s);
+    const g = generation;
 
     lastBackfill.set(s.asset, now);
     recentLoading = true;
@@ -340,35 +366,29 @@ function scheduleRecent(snap) {
 
         try {
 
-            const r = await chrome.tabs.sendMessage(
-                tab,
-                {
-                    type: "GET_HISTORY",
-                    asset: s.asset,
-                    to: Math.floor(cutoff / 1000)
-                },
-                {
-                    frameId: 0
-                }
+            const rows = await requestHistoryBlock(
+                s.asset,
+                Math.floor(cutoff / 1000),
+                g
             );
 
-            if (
-                g === generation &&
-                Array.isArray(r?.rows)
-            ) {
+            addRecent(
+                s.asset,
+                rows,
+                cutoff,
+                true
+            );
 
-                addRecent(
-                    s.asset,
-                    r.rows,
-                    cutoff,
-                    true
-                );
-            }
+            console.log(
+                "[CANDLE ORACLE] Historial recuperado:",
+                s.asset,
+                continuous(s.asset, cutoff).length
+            );
 
         } catch (e) {
 
             console.warn(
-                "Historial reciente:",
+                "[CANDLE ORACLE] Backfill:",
                 e.message
             );
 
@@ -385,7 +405,7 @@ function scheduleRecent(snap) {
 
 
 // ======================================================
-// SUPABASE
+// SUPABASE - SESION
 // ======================================================
 
 async function request(
@@ -405,7 +425,9 @@ async function request(
         headers.Authorization = "Bearer " + token;
     }
 
-    if (prefer) headers.Prefer = prefer;
+    if (prefer) {
+        headers.Prefer = prefer;
+    }
 
     const r = await fetch(URL_P + path, {
         method: "POST",
@@ -418,10 +440,9 @@ async function request(
     const t = await r.text();
 
     if (!r.ok) {
-
-        const e = Error("Supabase " + r.status);
-        e.status = r.status;
-        throw e;
+        throw Error(
+            "Supabase " + r.status + ": " + t.slice(0, 500)
+        );
     }
 
     return t ? JSON.parse(t) : null;
@@ -517,12 +538,12 @@ async function readIQ() {
                     }
                 ),
 
-                new Promise(
-                    resolve => setTimeout(
+                new Promise(resolve => {
+                    setTimeout(
                         () => resolve(null),
                         3000
-                    )
-                )
+                    );
+                })
 
             ]);
 
@@ -533,8 +554,15 @@ async function readIQ() {
                 return r.snapshot;
             }
 
-        } catch {}
+        } catch (e) {
 
+            console.warn(
+                "[CANDLE ORACLE] Lectura pestaña:",
+                tab.id,
+                e.message
+            );
+
+        }
     }
 
     return null;
@@ -542,7 +570,7 @@ async function readIQ() {
 
 
 // ======================================================
-// CONVERTIR VELAS PARA OMNIBT
+// CONVERSION DE VELAS
 // ======================================================
 
 function convertCandles(rows) {
@@ -630,22 +658,32 @@ async function publish(snap) {
         if (prev.signature !== signature) {
 
             row.candle_ts = series.at(-1)?.[0] || 0;
-
             row.candles = series;
 
         }
 
-        await request(
-            "/rest/v1/oracle_feed?on_conflict=owner,asset",
-            row,
-            jwt,
-            "resolution=merge-duplicates,return=minimal"
-        );
+        try {
 
-        sent.set(s.asset, {
-            seen: s.seen,
-            signature
-        });
+            await request(
+                "/rest/v1/oracle_feed?on_conflict=owner,asset",
+                row,
+                jwt,
+                "resolution=merge-duplicates,return=minimal"
+            );
+
+            sent.set(s.asset, {
+                seen: s.seen,
+                signature
+            });
+
+        } catch (e) {
+
+            console.warn(
+                "[CANDLE ORACLE] Supabase feed:",
+                e.message
+            );
+
+        }
 
     }
 
@@ -709,12 +747,15 @@ async function history(snap) {
                         feedCutoff(s),
                         true
                     );
+
                 }
 
                 const before = rows.size;
 
                 for (const v of r.rows) {
-                    if (validRow(v)) rows.set(v[0], v);
+                    if (validRow(v)) {
+                        rows.set(v[0], v);
+                    }
                 }
 
                 if (rows.size === before) break;
@@ -741,38 +782,52 @@ async function history(snap) {
                 continue;
             }
 
-            await request(
-                "/rest/v1/oracle_feed?on_conflict=owner,asset",
-                {
-                    asset: HIST + s.asset,
-                    name: String(
-                        snap.names?.[s.asset] ||
-                        "Activo " + s.asset
-                    ).slice(0, 120),
-                    price: 0,
-                    quotes: [],
-                    candles,
-                    candle_ts: candles.at(-1)[0]
-                },
-                await accessToken(),
-                "resolution=merge-duplicates,return=minimal",
-                120000
-            );
+            try {
 
-            done[s.asset] = {
-                at: Date.now(),
-                n: candles.length
-            };
+                await request(
+                    "/rest/v1/oracle_feed?on_conflict=owner,asset",
+                    {
+                        asset: HIST + s.asset,
+                        name: String(
+                            snap.names?.[s.asset] ||
+                            "Activo " + s.asset
+                        ).slice(0, 120),
+                        price: 0,
+                        quotes: [],
+                        candles,
+                        candle_ts: candles.at(-1)[0]
+                    },
+                    await accessToken(),
+                    "resolution=merge-duplicates,return=minimal",
+                    120000
+                );
 
-            await chrome.storage.local.set({
-                hist2: done
-            });
+                done[s.asset] = {
+                    at: Date.now(),
+                    n: candles.length
+                };
+
+                await chrome.storage.local.set({
+                    hist2: done
+                });
+
+            } catch (e) {
+
+                console.warn(
+                    "[CANDLE ORACLE] Histórico entrenamiento:",
+                    e.message
+                );
+
+            }
 
         }
 
     } catch (e) {
 
-        console.warn("Historial:", e.message);
+        console.warn(
+            "[CANDLE ORACLE] Historial:",
+            e.message
+        );
 
     } finally {
 
@@ -783,7 +838,7 @@ async function history(snap) {
 
 
 // ======================================================
-// ESTADO
+// ESTADO DEL CONECTOR
 // ======================================================
 
 async function status(text, ok) {
@@ -807,7 +862,7 @@ async function status(text, ok) {
 
 
 // ======================================================
-// CICLO ORIGINAL
+// CICLO DEL CONECTOR
 // ======================================================
 
 async function tick() {
@@ -824,6 +879,7 @@ async function tick() {
                 "Falta iniciar sesión.",
                 false
             );
+
         }
 
         const snap = await readIQ();
@@ -834,12 +890,14 @@ async function tick() {
                 "Abre o recarga IQ Option.",
                 false
             );
+
         }
 
         if (feedSession !== snap.session) {
 
             resetFeed();
             feedSession = snap.session;
+
         }
 
         const { count, maxClosed } = await publish(snap);
@@ -868,7 +926,192 @@ async function tick() {
 
 
 // ======================================================
-// SEGURIDAD DE COMUNICACION EXTERNA
+// SNAPSHOT DIRECTO OMNIBT
+// ======================================================
+
+async function omnibtSnapshot(asset) {
+
+    let snap = await readIQ();
+
+    if (!snap) {
+        throw Error("IQ_OPTION_NO_CONECTADO");
+    }
+
+    if (feedSession !== snap.session) {
+
+        resetFeed();
+        feedSession = snap.session;
+
+    }
+
+    let market = (snap.list || []).find(s =>
+        s.asset === asset &&
+        s.size === 60
+    );
+
+    if (!market || !market.openCandle) {
+        throw Error("MERCADO_NO_DISPONIBLE");
+    }
+
+    if (
+        !Number.isFinite(market.seen) ||
+        Date.now() - market.seen > 5000
+    ) {
+        throw Error("COTIZACION_DESACTUALIZADA");
+    }
+
+    // Incorporar historial que ya tiene el interceptor.
+    let rows = ingest(snap, market);
+
+    // Recuperar historial oficial si hace falta.
+    if (rows.length < REQUIRED) {
+
+        rows = await recoverHistory(
+            asset,
+            feedCutoff(market)
+        );
+
+    }
+
+    // Releer el snapshot para detectar cambio de vela.
+    snap = await readIQ();
+
+    if (!snap) {
+        throw Error("IQ_OPTION_NO_CONECTADO");
+    }
+
+    if (feedSession !== snap.session) {
+
+        resetFeed();
+        throw Error("SESION_IQ_CAMBIADA");
+
+    }
+
+    market = (snap.list || []).find(s =>
+        s.asset === asset &&
+        s.size === 60
+    );
+
+    if (!market || !market.openCandle) {
+        throw Error("MERCADO_NO_DISPONIBLE");
+    }
+
+    if (Date.now() - market.seen > 5000) {
+        throw Error("COTIZACION_DESACTUALIZADA");
+    }
+
+    // La vela puede haber cambiado mientras se descargaba.
+    // Se reutiliza el historial y se incorpora el nuevo corte.
+    const cutoff = feedCutoff(market);
+
+    rows = continuous(asset, cutoff);
+
+    if (rows.length < REQUIRED) {
+
+        rows = await recoverHistory(asset, cutoff);
+
+        const verify = await readIQ();
+
+        if (!verify) {
+            throw Error("IQ_OPTION_NO_CONECTADO");
+        }
+
+        const latest = (verify.list || []).find(s =>
+            s.asset === asset &&
+            s.size === 60
+        );
+
+        if (
+            !latest ||
+            !latest.openCandle ||
+            latest.openCandle.timestamp !== cutoff
+        ) {
+            throw Error("CAMBIO_DE_VELA_DURANTE_CARGA");
+        }
+
+        snap = verify;
+        market = latest;
+        rows = continuous(asset, cutoff);
+    }
+
+    if (rows.length < REQUIRED) {
+        throw Error("HISTORIAL_INSUFICIENTE");
+    }
+
+    // Validar todas las velas del tramo entregado.
+    for (let i = 0; i < rows.length; i++) {
+
+        if (!validRow(rows[i])) {
+            throw Error("VELA_OHLC_INVALIDA");
+        }
+
+        if (
+            i > 0 &&
+            rows[i][0] - rows[i - 1][0] !== MINUTE
+        ) {
+            throw Error("HUECO_EN_HISTORIAL");
+        }
+    }
+
+    const closedCandles = convertCandles(rows);
+
+    return {
+
+        ok: true,
+
+        protocol: "OMNIBT_DIRECT_V1",
+
+        extensionVersion: "4.2.1",
+
+        asset,
+
+        name: String(
+            snap.names?.[asset] ||
+            "Activo " + asset
+        ),
+
+        snapshotAt: Date.now(),
+
+        market: {
+
+            key: market.key,
+
+            size: 60,
+
+            seen: market.seen,
+
+            serverTime: market.serverTime,
+
+            price: market.price,
+
+            openCandle: market.openCandle,
+
+            quotes: (market.quotes || []).slice(-1200),
+
+            closedCandles
+
+        },
+
+        status: {
+
+            connected: true,
+
+            frames: snap.status?.frames || 0,
+
+            historySource: "IQ_OPTION_GET_HISTORY",
+
+            historyVerified: true,
+
+            consecutiveM1: closedCandles.length
+
+        }
+
+    };
+}
+
+
+// ======================================================
+// SEGURIDAD DEL CANAL EXTERNO
 // ======================================================
 
 function senderAllowed(sender) {
@@ -898,155 +1141,13 @@ function rateAllowed() {
         t => now - t < 1000
     );
 
-    if (omnibtRequests.length >= 5) return false;
+    if (omnibtRequests.length >= 3) {
+        return false;
+    }
 
     omnibtRequests.push(now);
 
     return true;
-}
-
-
-// ======================================================
-// SNAPSHOT DIRECTO CON HISTORIAL RECUPERADO
-// ======================================================
-
-async function omnibtSnapshot(asset) {
-
-    const snap = await readIQ();
-
-    if (!snap) {
-        throw Error("IQ_OPTION_NO_CONECTADO");
-    }
-
-    if (feedSession !== snap.session) {
-
-        resetFeed();
-        feedSession = snap.session;
-    }
-
-    const s = (snap.list || []).find(x =>
-        x.asset === asset &&
-        x.size === 60
-    );
-
-    if (!s || !s.openCandle) {
-        throw Error("MERCADO_NO_DISPONIBLE");
-    }
-
-    const now = Date.now();
-
-    if (
-        !Number.isFinite(s.seen) ||
-        now - s.seen > 5000 ||
-        now < s.seen - 1000
-    ) {
-        throw Error("COTIZACION_DESACTUALIZADA");
-    }
-
-    // Primero incorporar el historial que ya posee el interceptor.
-    let rows = ingest(snap, s);
-
-    // Recuperar desde IQ Option si el tramo local está incompleto.
-    if (rows.length < REQUIRED) {
-
-        rows = await ensureMarketHistory(s);
-    }
-
-    if (rows.length < REQUIRED) {
-        throw Error("HISTORIAL_INSUFICIENTE");
-    }
-
-    // Confirmar que el snapshot sigue siendo reciente.
-    const latest = await readIQ();
-
-    if (!latest) {
-        throw Error("LECTOR_IQ_DESCONECTADO");
-    }
-
-    const current = (latest.list || []).find(x =>
-        x.asset === asset &&
-        x.size === 60
-    );
-
-    if (
-        !current ||
-        !current.openCandle ||
-        Date.now() - current.seen > 5000
-    ) {
-        throw Error("SNAPSHOT_DESACTUALIZADO");
-    }
-
-    // Si cambió la vela durante la recuperación, no mezclar contextos.
-    if (
-        current.openCandle.timestamp !==
-        s.openCandle.timestamp
-    ) {
-        throw Error("CAMBIO_DE_VELA_DURANTE_CARGA");
-    }
-
-    // Usar el historial recuperado, no snap.series vacío.
-    rows = continuous(asset, feedCutoff(current));
-
-    if (rows.length < REQUIRED) {
-        throw Error("HISTORIAL_NO_CONSECUTIVO");
-    }
-
-    const closedCandles = convertCandles(rows);
-
-    const result = {
-
-        ok: true,
-
-        protocol: "OMNIBT_DIRECT_V1",
-
-        extensionVersion: "4.2.1",
-
-        asset,
-
-        name: String(
-            latest.names?.[asset] ||
-            "Activo " + asset
-        ),
-
-        snapshotAt: Date.now(),
-
-        market: {
-
-            key: current.key,
-
-            size: 60,
-
-            seen: current.seen,
-
-            serverTime: current.serverTime,
-
-            price: current.price,
-
-            openCandle: current.openCandle,
-
-            quotes: (current.quotes || []).slice(-1200),
-
-            closedCandles
-
-        },
-
-        status: {
-
-            connected: true,
-
-            frames: latest.status?.frames || 0,
-
-            historySource: "IQ_OPTION_GET_HISTORY",
-
-            historyVerified: true,
-
-            consecutiveM1: closedCandles.length
-
-        }
-
-    };
-
-    return result;
 }
 
 
@@ -1127,7 +1228,7 @@ chrome.runtime.onMessageExternal.addListener(
 
 
 // ======================================================
-// RELOJ
+// RELOJ OFFSCREEN
 // ======================================================
 
 async function ensureClock() {
@@ -1142,7 +1243,7 @@ async function ensureClock() {
             url: "clock.html",
             reasons: ["WORKERS"],
             justification:
-                "Reloj para mantener la captura de datos."
+                "Reloj que mantiene el envío de datos."
         }).catch(() => {});
 
     }
@@ -1150,7 +1251,7 @@ async function ensureClock() {
 
 
 // ======================================================
-// EVENTOS DE LA EXTENSION
+// EVENTOS DE EXTENSION
 // ======================================================
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -1246,5 +1347,5 @@ chrome.runtime.onMessage.addListener(
 ensureClock();
 
 console.log(
-    "[CANDLE ORACLE] V4.2.1 + OMNIBT V5.3 + HISTORIAL IQ ACTIVADO"
+    "[CANDLE ORACLE] V4.2.1 + OMNIBT V5.3 + HISTORIAL OFICIAL ACTIVO"
 );
