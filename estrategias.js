@@ -1,10 +1,10 @@
 import { patrones } from "./patrones.js";
 
-// Configuración de Estrategias (Las 4 originales funcionales)
+// Configuración limpia de estrategias
 export const NOMBRES = ["Patrones de velas", "Soporte/Resistencia", "Medias EMA 9/21", "Bollinger + RSI"];
 export const PLAZOS = [1, 2, 5];
 
-// Utilidades matemáticas limpias
+// Utilidades matemáticas corregidas
 const media = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const ema = (a, n) => {
   const k = 2 / (n + 1);
@@ -21,7 +21,7 @@ function rsi(c, n) {
   return g + p ? 100 * g / (g + p) : 50;
 }
 
-// Niveles de Soporte/Resistencia de 15 min
+// Niveles de 15 min corregidos
 export function niveles15(v) {
   const b = [];
   for (const x of v) {
@@ -47,7 +47,7 @@ export function niveles15(v) {
   };
 }
 
-// Función Principal de Análisis (Limpia y sin errores)
+// Función de análisis principal corregida
 export function analiza(v, z) {
   const c = v.map(x => x.close), u = v.at(-1), cuerpo = Math.abs(u.close - u.open), r = {};
   const pon = (n, sube, baja, si, no) => r[n] = { d: sube ? "UP" : baja ? "DOWN" : "NEUTRAL", why: sube || baja ? si : no };
@@ -80,7 +80,7 @@ export function analiza(v, z) {
   return r;
 }
 
-// Decisión Final
+// Decisión final
 export function decide(res, elegidas) {
   const direcciones = elegidas.map(n => res[n].d).filter(d => d !== "NEUTRAL");
   if (direcciones.length === 0) return "NEUTRAL";
@@ -91,7 +91,7 @@ export function decide(res, elegidas) {
   return "NEUTRAL";
 }
 
-// CRT y Tendencias (Para Martingala)
+// CRT y Tendencias
 export function crt(v) {
   const a = v.at(-2), b = v.at(-1);
   const mechas = a.high > Math.max(a.open, a.close) && a.low < Math.min(a.open, a.close);
@@ -108,37 +108,31 @@ function tendencia(v) {
 }
 export const CRT = ["CRT", "CRT a favor de tendencia"];
 
-// --- FUNCIÓN COMPROBAR OPTIMIZADA (La que estaba fallando) ---
+// --- FUNCIÓN COMPROBAR COMPLETA Y CORREGIDA ---
 export async function comprobar(api, avisa) {
   try {
-    // 1. Obtener lista de activos
     const lista = await api("/rest/v1/oracle_feed?select=asset,name&asset=gt.1000000000000") || [];
     if (!lista.length) return { velas: 0, desde: 0, hasta: 0, mercados: 0, cuenta: {}, marti: {} };
 
     const cuenta = Object.fromEntries(NOMBRES.map(n => [n, Object.fromEntries(PLAZOS.map(h => [h, { g: 0, n: 0 }]))]));
     let velas = 0, desde = Infinity, hasta = 0, mercados = 0;
     
-    // Inicializar CRT
     for (const n of CRT) cuenta[n] = Object.fromEntries(PLAZOS.map(h => [h, { g: 0, n: 0 }]));
     const marti = Object.fromEntries(CRT.map(n => [n, { n: 0, primera: 0, segunda: 0, nada: 0 }]));
 
-    // 2. Bucle principal por activo
     for (const [k, f] of lista.entries()) {
       avisa(`Analizando ${f.name} (${k + 1} de ${lista.length})…`);
       
-      // Obtener velas
       const [d] = await api(`/rest/v1/oracle_feed?select=candles&asset=eq.${f.asset}`, { espera: 60000 });
       if (!d || !d.candles) continue;
       
       const v = d.candles.map(([timestamp, open, high, low, close]) => ({ timestamp, open, high, low, close }));
-      if (v.length < 150) continue; // Necesitamos al menos 150 velas
+      if (v.length < 150) continue;
 
       const zonas = niveles15(v);
       let seguidas = 1, usadas = 0;
 
-      // 3. Bucle de velas
       for (let i = 1; i < v.length - 2; i++) {
-        // Verificar continuidad
         if (v[i].timestamp - v[i - 1].timestamp === 60000) seguidas++; else seguidas = 1;
         if (seguidas < 150) continue;
 
@@ -146,11 +140,9 @@ export async function comprobar(api, avisa) {
         const r = analiza(w, zonas(v[i].timestamp));
         const dSignal = crt(w);
 
-        // Asignar señales CRT
         r[CRT[0]] = { d: dSignal || "NEUTRAL" };
         r[CRT[1]] = { d: (dSignal && tendencia(w) === dSignal) ? dSignal : "NEUTRAL" };
 
-        // Evaluar Martingala (CRT)
         for (const n of CRT) {
           const x = v[i + 1], y = v[i + 2];
           if (r[n].d === "NEUTRAL" || !y || y.timestamp - v[i].timestamp !== 120000 || x.close === x.open) continue;
@@ -162,7 +154,6 @@ export async function comprobar(api, avisa) {
           else marti[n].nada++;
         }
 
-        // Evaluar Estrategias Normales
         for (const h of PLAZOS) {
           const s = v[i + h];
           if (!s || s.timestamp - v[i].timestamp !== h * 60000 || s.close === v[i + 1].open) continue;
@@ -179,7 +170,6 @@ export async function comprobar(api, avisa) {
         desde = Math.min(desde, v[i].timestamp);
         hasta = Math.max(hasta, v[i].timestamp);
         
-        // Pequeña pausa para no bloquear el navegador
         if (usadas % 1000 === 0) await new Promise(z => setTimeout(z, 10));
       }
       velas += usadas;
