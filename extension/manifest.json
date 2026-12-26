@@ -14,11 +14,11 @@
     "https://*.iqoption.com/*",
     "https://mqljvgyzpsxcchghlqnk.supabase.co/*"
   ],
-  "externally_connectable": {
-    "matches": [
-      "https://omnibt.github.io/*"
-    ]
-  },
+ "externally_connectable": {
+  "matches": [
+    "https://omnibt.github.io/analisis/*"
+  ]
+},
   "content_scripts": [
     {
       "matches": [
