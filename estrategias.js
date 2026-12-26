@@ -4,7 +4,7 @@ import { volatility } from "./market.mjs";
 export const NIVELES = ["Baja", "Normal", "Alta", "Extrema"];
 
 // Configuración limpia de estrategias
-export const NOMBRES = ["Patrones de velas", "Soporte/Resistencia", "Medias EMA 9/21", "Bollinger + RSI"];
+export const NOMBRES = ["Patrones de velas", "Soporte/Resistencia", "Medias EMA 9/21", "Bollinger + RSI", "Bollinger+RSI ajustado", "Bollinger+RSI estricto", "Bollinger+RSI confirmado"];
 export const PLAZOS = [1, 2, 5];
 
 // Utilidades matemáticas corregidas
@@ -77,9 +77,22 @@ export function analiza(v, z) {
     dif(-1) < -0.2 * atr && cruce(-1) && u.high >= e9.at(-1) && u.close < e21.at(-1) && u.close < u.open,
     "Retroceso tras cruce medias", "Sin retroceso válido");
 
-  // 3. Bollinger + RSI
+  // 3. Bollinger + RSI (original, y variantes a prueba para buscar una mejor)
   const u20 = c.slice(-20), m = media(u20), ds = Math.sqrt(media(u20.map(x => (x - m) ** 2))), r14 = rsi(c, 14);
   pon(NOMBRES[3], u.close < m - 2 * ds && r14 < 30, u.close > m + 2 * ds && r14 > 70, "Fuera banda + RSI extremo", "Dentro bandas o RSI neutro");
+
+  // 3a. Bandas más angostas (1.5σ) y RSI menos extremo (25/75): más señales, reacciona antes.
+  pon(NOMBRES[4], u.close < m - 1.5 * ds && r14 < 25, u.close > m + 1.5 * ds && r14 > 75, "Banda 1.5σ + RSI 25/75", "Sin condición");
+
+  // 3b. Bandas iguales (2σ) pero RSI más exigente (20/80): menos señales, busca solo extremos fuertes.
+  pon(NOMBRES[5], u.close < m - 2 * ds && r14 < 20, u.close > m + 2 * ds && r14 > 80, "Banda 2σ + RSI 20/80", "Sin condición");
+
+  // 3c. Exige que la vela anterior ya estuviera fuera de banda y que la actual confirme el giro
+  //     (cierre en sentido contrario a la vela previa), para filtrar falsas señales.
+  const prev = v.at(-2);
+  const confSube = prev && prev.low < m - 2 * ds && u.close < m - 1.5 * ds && r14 < 35 && u.close > u.open && prev.close <= prev.open;
+  const confBaja = prev && prev.high > m + 2 * ds && u.close > m + 1.5 * ds && r14 > 65 && u.close < u.open && prev.close >= prev.open;
+  pon(NOMBRES[6], confSube, confBaja, "Giro confirmado tras banda", "Sin giro confirmado");
 
   return r;
 }
