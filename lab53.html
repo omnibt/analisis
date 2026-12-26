@@ -4,122 +4,1064 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OMNIBT V5.3 - Conexión directa</title>
+<title>OMNIBT V5.3 - Direct Feed</title>
+
 <style>
+:root {
+  color-scheme: dark;
+  --bg:#10151b;
+  --panel:#1b242d;
+  --panel2:#111920;
+  --border:#34414d;
+  --text:#edf2f7;
+  --muted:#9aa9b7;
+  --gold:#e9c75c;
+  --green:#48cf91;
+  --red:#ef7782;
+  --yellow:#f2c65b;
+}
+
+* { box-sizing:border-box; }
+
 body {
-  background: #11161b;
-  color: #edf3f6;
-  font-family: Arial, sans-serif;
-  padding: 25px;
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
+
 main {
-  max-width: 700px;
-  margin: auto;
+  width:100%;
+  max-width:1100px;
+  margin:auto;
 }
-section {
-  background: #1b222a;
-  border: 1px solid #303d49;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 15px;
+
+h1 { margin:0 0 8px; }
+h2 { font-size:19px; }
+h3 { font-size:15px; }
+
+.subtitle {
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:20px;
 }
-button, select {
-  padding: 12px;
-  border-radius: 7px;
-  border: 1px solid #455361;
-  background: #26323d;
-  color: white;
-  width: 100%;
-  margin-top: 10px;
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+  margin-bottom:15px;
 }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.metric {
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:14px;
+  min-width:0;
+}
+
+.metric small {
+  display:block;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+
+.value {
+  font-size:23px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.price {
+  font-size:30px;
+  color:var(--gold);
+  font-weight:bold;
+}
+
+select,button {
+  width:100%;
+  padding:13px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:#25323e;
+  color:white;
+  font-size:14px;
+  margin-top:9px;
+}
+
 button {
-  background: #e8c25b;
-  color: #11161b;
-  font-weight: bold;
-  cursor: pointer;
+  background:var(--gold);
+  color:#15191e;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
 }
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.status {
+  padding:10px;
+  background:var(--panel2);
+  border-radius:8px;
+  font-size:13px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+
+.green { color:var(--green); }
+.red { color:var(--red); }
+.yellow { color:var(--yellow); }
+.muted { color:var(--muted); }
+
+.bar {
+  width:100%;
+  height:9px;
+  background:#34414d;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.bar-inner {
+  height:100%;
+  width:0;
+  background:var(--green);
+  transition:width .3s;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+
+th,td {
+  padding:9px 6px;
+  text-align:right;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+
+th:first-child,td:first-child {
+  text-align:left;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
 pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: #83d5ab;
+  background:var(--panel2);
+  padding:12px;
+  border-radius:8px;
+  overflow:auto;
+  font-size:11px;
+  color:#9fe2bd;
+  max-height:300px;
+}
+
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.badge {
+  font-size:11px;
+  padding:6px 9px;
+  border-radius:20px;
+  background:#263b32;
+  color:var(--green);
+}
+
+.footer {
+  color:var(--muted);
+  font-size:11px;
+  text-align:center;
+  padding:15px;
+}
+
+@media(max-width:650px) {
+  body { padding:12px; }
+  .grid { grid-template-columns:1fr 1fr; }
+  .value { font-size:19px; }
+  .price { font-size:25px; }
+  .panel { padding:13px; }
 }
 </style>
 </head>
+
 <body>
 <main>
-<h1>OMNIBT V5.3</h1>
-<p>Conexión directa con IQ Option.</p>
 
-<section>
-<h3>Mercado</h3>
+<header>
+  <h1>OMNIBT V5.3</h1>
+  <div class="subtitle">
+    Conexión directa IQ Option · Laboratorio de datos en vivo
+  </div>
+</header>
 
-<select id="asset">
-<option value="2276">ONDOUSD (OTC)</option>
-<option value="1978">SOLUSD (OTC)</option>
-<option value="76">EUR/USD (OTC)</option>
-<option value="2301">PEN/USD (OTC)</option>
-<option value="1857">XAUUSD (OTC)</option>
-</select>
+<!-- CONEXION -->
 
-<button id="connect">PROBAR CONEXIÓN DIRECTA</button>
+<section class="panel">
 
-<p id="status">Esperando conexión...</p>
+  <div class="section-title">
+    <h2>Conexión de mercado</h2>
+    <span id="connectionBadge" class="badge">
+      DESCONECTADO
+    </span>
+  </div>
 
-<pre id="output"></pre>
+  <label for="asset" class="muted">
+    Mercado conectado
+  </label>
+
+  <select id="asset">
+    <option value="1857">XAUUSD (OTC)</option>
+    <option value="1978" selected>SOLUSD (OTC)</option>
+    <option value="2276">ONDOUSD (OTC)</option>
+    <option value="2301">PEN/USD (OTC)</option>
+    <option value="76">EUR/USD (OTC)</option>
+    <option value="2093">GER30/UK100 (OTC)</option>
+    <option value="78">USD/CHF (OTC)</option>
+  </select>
+
+  <button id="connect">
+    CONECTAR CON IQ OPTION
+  </button>
+
+  <div id="status" class="status">
+    Esperando conexión...
+  </div>
+
 </section>
+
+<!-- PRECIO -->
+
+<section class="panel">
+
+  <h2>Precio del mercado</h2>
+
+  <div class="metric">
+    <small id="marketName">Mercado no seleccionado</small>
+    <div id="price" class="price">---</div>
+    <small id="priceTime" class="muted">
+      Esperando cotización
+    </small>
+  </div>
+
+  <div class="grid" style="margin-top:12px">
+
+    <div class="metric">
+      <small>Tiempo restante M1</small>
+      <div id="remaining" class="value yellow">-- s</div>
+    </div>
+
+    <div class="metric">
+      <small>Antigüedad del dato</small>
+      <div id="age" class="value">--</div>
+    </div>
+
+    <div class="metric">
+      <small>Cotizaciones recibidas</small>
+      <div id="quoteCount" class="value">0</div>
+    </div>
+
+    <div class="metric">
+      <small>Actualizaciones</small>
+      <div id="updates" class="value">0</div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- VELA ACTUAL -->
+
+<section class="panel">
+
+  <h2>Vela M1 en formación</h2>
+
+  <div class="grid">
+
+    <div class="metric">
+      <small>Apertura</small>
+      <div id="cOpen" class="value">---</div>
+    </div>
+
+    <div class="metric">
+      <small>Máximo</small>
+      <div id="cHigh" class="value">---</div>
+    </div>
+
+    <div class="metric">
+      <small>Mínimo</small>
+      <div id="cLow" class="value">---</div>
+    </div>
+
+    <div class="metric">
+      <small>Último precio</small>
+      <div id="cClose" class="value">---</div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:15px">
+    <small class="muted">Desplazamiento de la vela</small>
+    <div id="candleChange" class="value">---</div>
+  </div>
+
+</section>
+
+<!-- HISTORIAL -->
+
+<section class="panel">
+
+  <div class="section-title">
+    <h2>Historial de mercado</h2>
+    <span id="historyStatus" class="badge">ESPERANDO</span>
+  </div>
+
+  <div class="grid">
+
+    <div class="metric">
+      <small>Velas M1</small>
+      <div id="m1Count" class="value">0</div>
+      <small>Objetivo: 120</small>
+    </div>
+
+    <div class="metric">
+      <small>Velas M5</small>
+      <div id="m5Count" class="value">0</div>
+      <small>Objetivo: 60</small>
+    </div>
+
+    <div class="metric">
+      <small>Velas M15</small>
+      <div id="m15Count" class="value">0</div>
+      <small>Objetivo: 40</small>
+    </div>
+
+    <div class="metric">
+      <small>Último snapshot</small>
+      <div id="snapshotTime" class="value">---</div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:15px">
+    <small class="muted">Disponibilidad del contexto M1</small>
+    <div class="bar">
+      <div id="historyBar" class="bar-inner"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- VELAS RECIENTES -->
+
+<section class="panel">
+
+  <h2>Últimas velas M1</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hora</th>
+          <th>Open</th>
+          <th>High</th>
+          <th>Low</th>
+          <th>Close</th>
+        </tr>
+      </thead>
+      <tbody id="m1Rows">
+        <tr><td colspan="5">Esperando datos...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- M5 -->
+
+<section class="panel">
+
+  <h2>Últimas velas M5</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hora</th>
+          <th>Open</th>
+          <th>High</th>
+          <th>Low</th>
+          <th>Close</th>
+        </tr>
+      </thead>
+      <tbody id="m5Rows">
+        <tr><td colspan="5">Esperando datos...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- M15 -->
+
+<section class="panel">
+
+  <h2>Últimas velas M15</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hora</th>
+          <th>Open</th>
+          <th>High</th>
+          <th>Low</th>
+          <th>Close</th>
+        </tr>
+      </thead>
+      <tbody id="m15Rows">
+        <tr><td colspan="5">Esperando datos...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- DIAGNOSTICO -->
+
+<section class="panel">
+
+  <h2>Diagnóstico de conexión</h2>
+
+  <pre id="diagnostic">Sin información.</pre>
+
+</section>
+
+<div class="footer">
+  OMNIBT V5.3 · Direct Feed · Solo lectura.
+  No ejecuta operaciones.
+</div>
+
 </main>
 
 <script>
 "use strict";
 
+// ================================================
+// CONFIGURACION
+// ================================================
+
 const EXTENSION_ID =
-"enkmijoollefehbehkgifcjofhocjnlk";
+  "enkmijoollefehbehkgifcjofhocjnlk";
+
+const MESSAGE_TYPE =
+  "OMNIBT_GET_SNAPSHOT_V1";
+
+const POLL_MS = 1000;
+
+const MAX_AGE_MS = 5000;
+
+const REQUIRED_M1 = 120;
 
 const $ = id => document.getElementById(id);
 
-$("connect").onclick = () => {
+let timer = null;
+let busy = false;
+let updateCount = 0;
+let currentAsset = null;
+let lastCandleStart = null;
+let lastSnapshot = null;
+let lastData = null;
 
-  $("status").textContent = "Solicitando datos a IQ Option...";
-  $("output").textContent = "";
+
+// ================================================
+// COMUNICACION CON LA EXTENSION
+// ================================================
+
+function requestSnapshot(asset) {
+
+  return new Promise((resolve,reject) => {
+
+    if (!globalThis.chrome?.runtime?.sendMessage) {
+      reject(new Error("API_EXTENSION_NO_DISPONIBLE"));
+      return;
+    }
+
+    chrome.runtime.sendMessage(
+      EXTENSION_ID,
+      {
+        type: MESSAGE_TYPE,
+        asset
+      },
+      response => {
+
+        if (chrome.runtime.lastError) {
+          reject(
+            new Error(chrome.runtime.lastError.message)
+          );
+          return;
+        }
+
+        resolve(response);
+
+      }
+    );
+
+  });
+
+}
+
+
+// ================================================
+// VALIDACION DE COTIZACIONES
+// ================================================
+
+function validQuote(q) {
+
+  return q &&
+    Number.isFinite(q.at) &&
+    Number.isFinite(q.seen) &&
+    Number.isFinite(q.price) &&
+    q.price > 0 &&
+    q.at > 0 &&
+    q.seen >= q.at &&
+    q.at <= Date.now() + 1000;
+
+}
+
+function validCandle(c) {
+
+  return c &&
+    Number.isSafeInteger(c.from) &&
+    Number.isSafeInteger(c.to) &&
+    c.to - c.from === 60000 &&
+    Number.isFinite(c.open) &&
+    Number.isFinite(c.high) &&
+    Number.isFinite(c.low) &&
+    Number.isFinite(c.close) &&
+    c.low > 0 &&
+    c.high >= Math.max(c.open,c.close) &&
+    c.low <= Math.min(c.open,c.close);
+
+}
+
+
+// ================================================
+// HISTORIAL M1
+// ================================================
+
+function cleanCandles(rows) {
+
+  const map = new Map();
+
+  for (const c of rows || []) {
+
+    if (!validCandle(c)) continue;
+
+    map.set(c.from,{
+      timestamp:c.from * 1000,
+      open:c.open,
+      high:c.high,
+      low:c.low,
+      close:c.close
+    });
+
+  }
+
+  return [...map.values()]
+    .sort((a,b)=>a.timestamp-b.timestamp);
+
+}
+
+
+// ================================================
+// AGREGACION M5 / M15
+// ================================================
+
+function aggregateCandles(rows,minutes) {
+
+  const duration = minutes * 60000;
+
+  const bins = new Map();
+
+  for (const c of rows) {
+
+    const start =
+      Math.floor(c.timestamp / duration) * duration;
+
+    if (!bins.has(start)) {
+      bins.set(start,[]);
+    }
+
+    bins.get(start).push(c);
+
+  }
+
+  const output = [];
+
+  for (const [start,bars] of bins) {
+
+    bars.sort(
+      (a,b)=>a.timestamp-b.timestamp
+    );
+
+    if (bars.length !== minutes) continue;
+
+    let complete = true;
+
+    for (let i=0;i<minutes;i++) {
+
+      if (bars[i].timestamp !== start+i*60000) {
+        complete = false;
+        break;
+      }
+
+    }
+
+    if (!complete) continue;
+
+    output.push({
+
+      timestamp:start,
+
+      open:bars[0].open,
+
+      high:Math.max(...bars.map(x=>x.high)),
+
+      low:Math.min(...bars.map(x=>x.low)),
+
+      close:bars[minutes-1].close
+
+    });
+
+  }
+
+  return output;
+
+}
+
+
+// ================================================
+// FORMATO
+// ================================================
+
+function fmt(value) {
+
+  if (!Number.isFinite(Number(value))) return "---";
+
+  return Number(value).toPrecision(10)
+    .replace(/0+$/,"")
+    .replace(/\.$/,"");
+
+}
+
+function clock(ms) {
+
+  return new Date(ms).toLocaleTimeString(
+    "es-SV",
+    {hour12:false}
+  );
+
+}
+
+function renderTable(id,rows) {
+
+  const tbody = $(id);
+
+  if (!rows.length) {
+
+    tbody.innerHTML =
+      '<tr><td colspan="5">Sin velas disponibles</td></tr>';
+
+    return;
+
+  }
+
+  tbody.innerHTML = rows.slice(-10).reverse().map(c=>`
+
+    <tr>
+      <td>${clock(c.timestamp)}</td>
+      <td>${fmt(c.open)}</td>
+      <td>${fmt(c.high)}</td>
+      <td>${fmt(c.low)}</td>
+      <td>${fmt(c.close)}</td>
+    </tr>
+
+  `).join("");
+
+}
+
+
+// ================================================
+// RENDERIZAR SNAPSHOT
+// ================================================
+
+function render(response) {
+
+  const m = response.market;
+
+  if (!m || !m.openCandle) {
+    throw new Error("VELA_NO_DISPONIBLE");
+  }
+
+  const now = Date.now();
+
+  const age = now - m.seen;
+
+  if (age < -1000 || age > MAX_AGE_MS) {
+    throw new Error("COTIZACION_DESACTUALIZADA");
+  }
+
+  const candle = m.openCandle;
+
+  if (
+    !Number.isFinite(candle.from) ||
+    !Number.isFinite(candle.to) ||
+    candle.to - candle.from !== 60
+  ) {
+    throw new Error("VELA_M1_INVALIDA");
+  }
+
+  const remaining = Math.max(
+    0,
+    Math.ceil(candle.to * 1000 - now) / 1000
+  );
+
+  const seconds = Math.ceil(remaining);
+
+  const quotes = (m.quotes || []).filter(validQuote);
+
+  const m1 = cleanCandles(m.closedCandles);
+
+  const m5 = aggregateCandles(m1,5);
+
+  const m15 = aggregateCandles(m1,15);
+
+  const movement =
+    candle.close - candle.open;
+
+  const movementPct =
+    candle.open
+      ? movement / candle.open * 100
+      : 0;
+
+  $("connectionBadge").textContent =
+    "CONECTADO";
+
+  $("connectionBadge").className =
+    "badge";
+
+  $("status").innerHTML =
+    '<span class="green">● DATOS EN VIVO</span> · ' +
+    response.name;
+
+  $("marketName").textContent =
+    response.name;
+
+  $("price").textContent =
+    fmt(m.price);
+
+  $("priceTime").textContent =
+    "Cotización recibida: " +
+    clock(m.seen);
+
+  $("remaining").textContent =
+    seconds + " s";
+
+  $("remaining").className =
+    "value " + (seconds <= 15 ? "red" : "yellow");
+
+  $("age").textContent =
+    (age / 1000).toFixed(2) + " s";
+
+  $("quoteCount").textContent =
+    quotes.length;
+
+  $("updates").textContent =
+    updateCount;
+
+  $("cOpen").textContent =
+    fmt(candle.open);
+
+  $("cHigh").textContent =
+    fmt(candle.high);
+
+  $("cLow").textContent =
+    fmt(candle.low);
+
+  $("cClose").textContent =
+    fmt(candle.close);
+
+  $("candleChange").textContent =
+    (movement >= 0 ? "+" : "") +
+    fmt(movement) + " (" +
+    movementPct.toFixed(5) + "%)";
+
+  $("candleChange").className =
+    "value " +
+    (movement > 0 ? "green" :
+      movement < 0 ? "red" : "");
+
+  $("m1Count").textContent =
+    m1.length + " / 120";
+
+  $("m5Count").textContent =
+    m5.length + " / 60";
+
+  $("m15Count").textContent =
+    m15.length + " / 40";
+
+  $("historyBar").style.width =
+    Math.min(100,m1.length / REQUIRED_M1 * 100) + "%";
+
+  $("historyStatus").textContent =
+    m1.length >= REQUIRED_M1 &&
+    m5.length >= 20 &&
+    m15.length >= 10
+      ? "CONTEXTO DISPONIBLE"
+      : "HISTORIAL INCOMPLETO";
+
+  $("snapshotTime").textContent =
+    clock(response.snapshotAt);
+
+  renderTable("m1Rows",m1);
+
+  renderTable("m5Rows",m5);
+
+  renderTable("m15Rows",m15);
+
+  $("diagnostic").textContent =
+    JSON.stringify({
+
+      protocol:response.protocol,
+
+      extensionVersion:response.extensionVersion,
+
+      asset:response.asset,
+
+      name:response.name,
+
+      snapshotAt:response.snapshotAt,
+
+      ageMs:age,
+
+      remainingSeconds:seconds,
+
+      price:m.price,
+
+      candleStart:candle.from * 1000,
+
+      candleEnd:candle.to * 1000,
+
+      quoteCount:quotes.length,
+
+      m1:m1.length,
+
+      m5:m5.length,
+
+      m15:m15.length,
+
+      lastQuote:quotes.at(-1) || null,
+
+      connection:"OK"
+
+    },null,2);
+
+  lastCandleStart = candle.from;
+
+  lastSnapshot = response.snapshotAt;
+
+  lastData = {
+    response,
+    m1,
+    m5,
+    m15,
+    remainingSeconds:seconds
+  };
+
+}
+
+
+// ================================================
+// ERROR
+// ================================================
+
+function showError(error) {
+
+  $("connectionBadge").textContent =
+    "SIN DATOS";
+
+  $("connectionBadge").className =
+    "badge";
+
+  $("status").innerHTML =
+    '<span class="red">● ' +
+    String(error.message || error) +
+    '</span>';
+
+}
+
+
+// ================================================
+// ACTUALIZACION CONTINUA
+// ================================================
+
+async function poll() {
+
+  if (busy) return;
+
+  busy = true;
 
   const asset = Number($("asset").value);
 
-  if (!chrome?.runtime?.sendMessage) {
-    $("status").textContent =
-      "API de extensiones no disponible en este navegador.";
-    return;
+  try {
+
+    const response =
+      await requestSnapshot(asset);
+
+    if (!response?.ok) {
+      throw new Error(
+        response?.error || "RESPUESTA_INVALIDA"
+      );
+    }
+
+    if (response.protocol !== "OMNIBT_DIRECT_V1") {
+      throw new Error("PROTOCOLO_INCORRECTO");
+    }
+
+    if (response.asset !== asset) {
+      throw new Error("MERCADO_NO_COINCIDE");
+    }
+
+    updateCount++;
+
+    render(response);
+
+    currentAsset = asset;
+
+  } catch(error) {
+
+    showError(error);
+
+  } finally {
+
+    busy = false;
+
   }
 
-  chrome.runtime.sendMessage(
-    EXTENSION_ID,
-    {
-      type: "OMNIBT_GET_SNAPSHOT_V1",
-      asset
-    },
-    response => {
+}
 
-      if (chrome.runtime.lastError) {
-        $("status").textContent =
-          chrome.runtime.lastError.message;
-        return;
+
+// ================================================
+// INICIAR / DETENER
+// ================================================
+
+function stop() {
+
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+
+}
+
+function start() {
+
+  stop();
+
+  updateCount = 0;
+
+  $("status").textContent =
+    "Conectando con Candle Oracle...";
+
+  async function loop() {
+
+    await poll();
+
+    if (timer !== null || document.hidden) {
+      return;
+    }
+
+    timer = setTimeout(async () => {
+
+      timer = null;
+
+      if (!document.hidden) {
+        await loop();
       }
 
-      if (!response?.ok) {
-        $("status").textContent =
-          response?.error || "Sin respuesta válida.";
-        return;
-      }
+    },POLL_MS);
 
-      $("status").textContent =
-        "CONEXIÓN DIRECTA ESTABLECIDA";
+  }
 
-      $("output").textContent =
-        JSON.stringify(response, null, 2);
+  loop();
+
+}
+
+
+// ================================================
+// EVENTOS
+// ================================================
+
+$("connect").addEventListener(
+  "click",
+  start
+);
+
+$("asset").addEventListener(
+  "change",
+  start
+);
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (document.hidden) {
+
+      stop();
+
+    } else {
+
+      start();
 
     }
-  );
 
-};
+  }
+);
+
+window.addEventListener(
+  "beforeunload",
+  stop
+);
+
+
+// ================================================
+// INICIO
+// ================================================
+
+start();
+
 </script>
+
 </body>
 </html>
