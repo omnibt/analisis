@@ -3,199 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OMNIBT · FreeAI V3.3</title>
-
+<title>OMNIBT · FreeAI V3.3.1</title>
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #11161b;
-  --card: #1b222a;
-  --line: #303d49;
-  --muted: #a9bbc7;
-  --gold: #e8c25b;
-  --green: #83d5ab;
-  --red: #f28d98;
+:root{
+  color-scheme:dark;
+  --bg:#11161b;
+  --card:#1b222a;
+  --line:#303d49;
+  --muted:#a9bbc7;
+  --gold:#e8c25b;
+  --green:#83d5ab;
+  --red:#f28d98
 }
-
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#edf3f6;
+  font:14px system-ui,sans-serif
 }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: #edf3f6;
-  font: 14px system-ui, sans-serif;
+main{max-width:900px;margin:auto;padding:16px}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap
 }
-
-main {
-  max-width: 900px;
-  margin: auto;
-  padding: 16px;
+h1{font-size:21px;color:var(--gold);margin:0}
+h2{font-size:16px;margin:0 0 12px}
+a{color:var(--gold)}
+section{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  margin-top:12px
 }
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+p{line-height:1.5;margin:8px 0}
+.muted,small{color:var(--muted)}
+label{
+  display:block;
+  margin:10px 0 6px;
+  color:var(--muted)
 }
-
-h1 {
-  font-size: 21px;
-  color: var(--gold);
-  margin: 0;
+select,button{
+  font:inherit;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:11px;
+  background:#26323d;
+  color:inherit
 }
-
-h2 {
-  font-size: 16px;
-  margin: 0 0 12px;
+select{width:100%;margin-bottom:9px}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+.primary{
+  background:var(--gold);
+  color:#14191e;
+  border:0;
+  font-weight:700;
+  width:100%
 }
-
-a {
-  color: var(--gold);
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px
 }
-
-section {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
-  margin-top: 12px;
+.metric{
+  padding:12px;
+  background:#111920;
+  border-radius:8px
 }
-
-p {
-  line-height: 1.5;
-  margin: 8px 0;
+.metric strong{
+  font-size:24px;
+  color:var(--gold);
+  display:block
 }
-
-.muted, small {
-  color: var(--muted);
+.signal{
+  font-size:25px;
+  font-weight:800;
+  color:var(--gold)
 }
-
-label {
-  display: block;
-  margin: 10px 0 6px;
-  color: var(--muted);
+.up{color:var(--green)}
+.down{color:var(--red)}
+.neutral{color:var(--gold)}
+.scroll{overflow:auto}
+table{
+  border-collapse:collapse;
+  width:100%;
+  font-size:12px;
+  min-width:450px
 }
-
-select, button {
-  font: inherit;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 11px;
-  background: #26323d;
-  color: inherit;
+th,td{
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  padding:9px 5px;
+  vertical-align:top
 }
-
-select {
-  width: 100%;
-  margin-bottom: 9px;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: default;
-  opacity: .5;
-}
-
-.primary {
-  background: var(--gold);
-  color: #14191e;
-  border: 0;
-  font-weight: 700;
-  width: 100%;
-}
-
-.row {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.metric {
-  padding: 12px;
-  background: #111920;
-  border-radius: 8px;
-}
-
-.metric strong {
-  font-size: 24px;
-  color: var(--gold);
-  display: block;
-}
-
-.signal {
-  font-size: 25px;
-  font-weight: 800;
-  color: var(--gold);
-}
-
-.up {
-  color: var(--green);
-}
-
-.down {
-  color: var(--red);
-}
-
-.neutral {
-  color: var(--gold);
-}
-
-.scroll {
-  overflow: auto;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 12px;
-  min-width: 450px;
-}
-
-th, td {
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  padding: 9px 5px;
-  vertical-align: top;
-}
-
-th {
-  color: var(--muted);
-}
-
-#status {
-  min-height: 20px;
-  overflow-wrap: anywhere;
-}
-
-#reason {
-  overflow-wrap: anywhere;
-}
-
-@media(max-width: 420px) {
-  main {
-    padding: 10px;
-  }
-
-  section {
-    padding: 12px;
-  }
-
-  .metric strong {
-    font-size: 22px;
-  }
+th{color:var(--muted)}
+#status{min-height:20px;overflow-wrap:anywhere}
+#reason{overflow-wrap:anywhere}
+@media(max-width:420px){
+  main{padding:10px}
+  section{padding:12px}
+  .metric strong{font-size:22px}
 }
 </style>
 </head>
@@ -205,8 +118,7 @@ th {
 <main>
 
 <header>
-  <h1>OMNIBT · FreeAI V3.3</h1>
-
+  <h1>OMNIBT · FreeAI V3.3.1</h1>
   <nav>
     <a href="lab32.html">Qwen V3.2</a>
     ·
@@ -230,6 +142,7 @@ th {
   <label for="route">Motor FreeAI</label>
 
   <select id="route">
+
     <option value="auto/reasoning:free">
       FreeAI · Razonamiento
     </option>
@@ -237,6 +150,7 @@ th {
     <option value="auto/chat:free">
       FreeAI · Respuesta rápida
     </option>
+
   </select>
 
   <p id="feed" class="muted">
@@ -275,9 +189,7 @@ th {
 
   <h2>Última hipótesis FreeAI</h2>
 
-  <div id="signal" class="signal">
-    ESPERA
-  </div>
+  <div id="signal" class="signal">ESPERA</div>
 
   <p id="model" class="muted"></p>
   <p id="reason"></p>
@@ -286,6 +198,7 @@ th {
   <div class="scroll">
 
     <table>
+
       <thead>
         <tr>
           <th>Estrategia</th>
@@ -296,6 +209,7 @@ th {
       </thead>
 
       <tbody id="strategies"></tbody>
+
     </table>
 
   </div>
@@ -321,12 +235,16 @@ th {
   </div>
 
   <p class="muted">
+
     Usa el mismo análisis manual.
     Intenta una consulta por cada vela actual,
     aproximadamente desde el segundo 12.
     Respeta límites y latencia.
     Mantén IQ Option, esta página y el equipo activos.
     No reentrena los pesos de la IA.
+    Las estadísticas de V3.3.1 son independientes
+    de la prueba anterior.
+
   </p>
 
 </section>
@@ -406,9 +324,7 @@ th {
     La memoria no calibra automáticamente las puntuaciones.
   </p>
 
-  <button id="export">
-    Exportar JSON completo
-  </button>
+  <button id="export">Exportar JSON completo</button>
 
 </section>
 
@@ -425,7 +341,7 @@ const PK =
 
 const MIN = 60000;
 const HIST = 1e12;
-const VERSION = "lab33-freeai-1";
+const VERSION = "lab33-freeai-2";
 
 const IDS = [
   "continuacion",
@@ -447,7 +363,7 @@ const NAMES = [
 
 const $ = id => document.getElementById(id);
 
-const txt = (id, s) => {
+const txt = (id,s) => {
   $(id).textContent = s;
 };
 
@@ -455,35 +371,33 @@ const time = t =>
   new Date(t).toLocaleTimeString(
     "es-SV",
     {
-      hour12: false,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
+      hour12:false,
+      hour:"2-digit",
+      minute:"2-digit",
+      second:"2-digit"
     }
   );
 
-const percent = (a, b) =>
-  b ? (100 * a / b).toFixed(1) + "%" : "—";
+const percent = (a,b) =>
+  b ? (100*a/b).toFixed(1)+"%" : "—";
 
 const label = d =>
-  d === "UP" ? "ALZA" :
-  d === "DOWN" ? "BAJA" :
+  d==="UP" ? "ALZA" :
+  d==="DOWN" ? "BAJA" :
   "ESPERA";
 
 const cls = d =>
-  d === "UP" ? "up" :
-  d === "DOWN" ? "down" :
+  d==="UP" ? "up" :
+  d==="DOWN" ? "down" :
   "neutral";
 
 let current = [];
 let rows = new Map();
 let cursor = "";
 let scope = "";
-
 let busy = false;
 let night = null;
 let coolUntil = 0;
-
 let refreshing = false;
 let reading = false;
 let settling = false;
@@ -492,93 +406,87 @@ let sessionFlight = null;
 let selected =
   Number(localStorage.getItem("lab33_asset")) || 0;
 
-try {
-
+try{
   const prev = JSON.parse(
     localStorage.getItem("co_activo") || "null"
   );
 
-  if (!selected && Number.isSafeInteger(prev)) {
+  if(!selected && Number.isSafeInteger(prev)){
     selected = prev;
   }
-
-} catch {}
+}catch{}
 
 const route = () => $("route").value;
 
 const targetNow = () =>
-  Math.floor(Date.now() / MIN) * MIN + MIN;
+  Math.floor(Date.now()/MIN)*MIN+MIN;
 
 const asset = () =>
-  Number($("asset").value) || 0;
+  Number($("asset").value)||0;
 
-function notice(s) {
-  txt("status", s);
+function notice(s){
+  txt("status",s);
 }
 
-// SESIÓN COMPARTIDA CON EL BOT PRINCIPAL
+// SESIÓN
 
-function readSession() {
-
-  try {
+function readSession(){
+  try{
     return JSON.parse(
-      localStorage.getItem("co_sesion") || "null"
+      localStorage.getItem("co_sesion")||"null"
     );
-
-  } catch {
+  }catch{
     return null;
   }
 }
 
-async function session() {
-
+async function session(){
   let s = readSession();
 
-  if (!s?.a) {
+  if(!s?.a){
     throw Error(
       "Inicia sesión en el bot principal."
     );
   }
 
-  if (Number(s.exp) > Date.now() + 60000) {
+  if(Number(s.exp)>Date.now()+60000){
     return s.a;
   }
 
-  if (!sessionFlight) {
+  if(!sessionFlight){
 
-    sessionFlight = (async () => {
+    sessionFlight = (async()=>{
 
       s = readSession();
 
-      if (Number(s?.exp) > Date.now() + 60000) {
+      if(Number(s?.exp)>Date.now()+60000){
         return s.a;
       }
 
       const r = await fetch(
 
-        URL_P + "/auth/v1/token?grant_type=refresh_token",
+        URL_P+"/auth/v1/token?grant_type=refresh_token",
 
         {
-          method: "POST",
+          method:"POST",
 
-          headers: {
-            apikey: PK,
-            "Content-Type": "application/json"
+          headers:{
+            apikey:PK,
+            "Content-Type":"application/json"
           },
 
-          body: JSON.stringify({
-            refresh_token: s?.r
+          body:JSON.stringify({
+            refresh_token:s?.r
           }),
 
-          signal: AbortSignal.timeout(10000)
+          signal:AbortSignal.timeout(10000)
         }
       );
 
-      if (!r.ok) {
-
+      if(!r.ok){
         const latest = readSession();
 
-        if (Number(latest?.exp) > Date.now() + 60000) {
+        if(Number(latest?.exp)>Date.now()+60000){
           return latest.a;
         }
 
@@ -590,14 +498,10 @@ async function session() {
       const t = await r.json();
 
       const next = {
-        a: t.access_token,
-        r: t.refresh_token,
-
-        exp:
-          Date.now() +
-          (t.expires_in || 3600) * 1000,
-
-        correo: t.user?.email || s?.correo
+        a:t.access_token,
+        r:t.refresh_token,
+        exp:Date.now()+(t.expires_in||3600)*1000,
+        correo:t.user?.email||s?.correo
       };
 
       localStorage.setItem(
@@ -607,43 +511,48 @@ async function session() {
 
       return next.a;
 
-    })().finally(() => sessionFlight = null);
+    })().finally(()=>sessionFlight=null);
   }
 
   return sessionFlight;
 }
 
-async function request(path, body) {
+async function request(path,body){
 
   const token = await session();
 
-  const r = await fetch(URL_P + path, {
+  // NUEVO TIEMPO DE ESPERA DEL NAVEGADOR.
 
-    method: body === undefined ? "GET" : "POST",
+  const timeout = body===undefined
+    ? 12000
+    : body.mode==="analyze"
+      ? 75000
+      : 55000;
 
-    headers: {
-      apikey: PK,
-      Authorization: "Bearer " + token,
-      "Content-Type": "application/json"
+  const r = await fetch(URL_P+path,{
+
+    method:body===undefined?"GET":"POST",
+
+    headers:{
+      apikey:PK,
+      Authorization:"Bearer "+token,
+      "Content-Type":"application/json"
     },
 
-    body: body === undefined
+    body:body===undefined
       ? undefined
       : JSON.stringify(body),
 
-    signal: AbortSignal.timeout(
-      body === undefined ? 12000 : 40000
-    )
+    signal:AbortSignal.timeout(timeout)
+
   });
 
-  const j = await r.json().catch(() => ({}));
+  const j = await r.json().catch(()=>({}));
 
-  if (!r.ok || j.ok === false) {
+  if(!r.ok||j.ok===false){
 
     const e = Error(
-      j.error ||
-      j.message ||
-      "HTTP " + r.status
+      j.error||j.message||"HTTP "+r.status
     );
 
     e.status = r.status;
@@ -661,57 +570,55 @@ const edge = body =>
     body
   );
 
-// MERCADOS Y COTIZACIONES
+// MERCADOS
 
-function live() {
+function live(){
 
   const m = current.find(
-    x => Number(x.asset) === asset()
+    x=>Number(x.asset)===asset()
   );
 
   const now = Date.now();
 
   return m &&
-    Math.abs(now - Number(m.server_time)) <= 10000 &&
-    Number(m.open_candle?.timestamp) === targetNow() - MIN
+    Math.abs(now-Number(m.server_time))<=10000 &&
+    Number(m.open_candle?.timestamp)===targetNow()-MIN
 
     ? m
-
     : null;
 }
 
-async function markets() {
+async function markets(){
 
-  if (refreshing) return;
+  if(refreshing)return;
 
-  refreshing = true;
+  refreshing=true;
 
-  try {
+  try{
 
     current = await request(
-
       "/rest/v1/oracle_feed" +
       "?select=asset,name,server_time,open_candle" +
-      "&asset=lt." + HIST +
+      "&asset=lt."+HIST +
       "&order=name"
     );
 
-    const sel = $("asset");
-    const old = asset() || selected;
+    const sel=$("asset");
+    const old=asset()||selected;
 
-    const options = current.filter(
-      x => Number(x.asset) > 0
+    const options=current.filter(
+      x=>Number(x.asset)>0
     );
 
-    const signature = JSON.stringify(
-      options.map(x => [x.asset, x.name])
+    const signature=JSON.stringify(
+      options.map(x=>[x.asset,x.name])
     );
 
-    if (sel.dataset.signature !== signature) {
+    if(sel.dataset.signature!==signature){
 
       sel.replaceChildren();
 
-      if (!options.length) {
+      if(!options.length){
 
         sel.add(
           new Option(
@@ -721,25 +628,18 @@ async function markets() {
         );
       }
 
-      for (const x of options) {
+      for(const x of options){
 
         sel.add(
-          new Option(
-            x.name,
-            String(x.asset)
-          )
+          new Option(x.name,String(x.asset))
         );
       }
 
-      if (
-        options.some(
-          x => Number(x.asset) === old
-        )
-      ) {
+      if(options.some(x=>Number(x.asset)===old)){
 
-        sel.value = String(old);
+        sel.value=String(old);
 
-      } else if (night && old) {
+      }else if(night&&old){
 
         sel.add(
           new Option(
@@ -748,12 +648,12 @@ async function markets() {
           )
         );
 
-        sel.value = String(old);
+        sel.value=String(old);
       }
 
-      sel.dataset.signature = signature;
+      sel.dataset.signature=signature;
 
-      if (asset() !== old) changed();
+      if(asset()!==old)changed();
     }
 
     txt(
@@ -764,57 +664,55 @@ async function markets() {
         : "Esperando cotizaciones recientes de M1. Abre el gráfico en IQ Option."
     );
 
-  } catch (e) {
+  }catch(e){
 
-    txt("feed", e.message);
+    txt("feed",e.message);
 
-  } finally {
+  }finally{
 
-    refreshing = false;
+    refreshing=false;
   }
 }
 
-// CONSULTAS DE HISTORIAL
+// HISTORIAL INDEPENDIENTE V3.3.1
 
-function keyScope() {
-  return asset() + "|" + route();
+function keyScope(){
+  return asset()+"|"+route();
 }
 
-function rowQuery(full = false) {
+function rowQuery(full=false){
 
-  return (
+  return "/rest/v1/oracle_lab33" +
 
-    "/rest/v1/oracle_lab33" +
-    "?asset=eq." + asset() +
-    "&route=eq." + encodeURIComponent(route()) +
+    "?asset=eq."+asset() +
 
-    "&select=" +
+    "&route=eq."+encodeURIComponent(route()) +
 
-    (
+    "&input-%3E%3Eprotocol=eq."+VERSION +
+
+    "&select="+(
+
       full
         ? "*"
         : "id,asset,route,name,source,target_start,status,outcome,result,reported_model,error,latency_ms,created_at,updated_at,frozen_at"
-    )
-  );
+    );
 }
 
-async function pages(path) {
+async function pages(path){
 
-  let all = [];
+  let all=[];
 
-  for (let offset = 0; ; offset += 500) {
+  for(let offset=0;;offset+=500){
 
     const page = await request(
 
-      path +
-
-      "&order=updated_at.asc,id.asc" +
-      "&limit=500" +
-      "&offset=" + offset
+      path+
+      "&order=updated_at.asc,id.asc"+
+      "&limit=500"+
+      "&offset="+offset
     );
 
-    if (!Array.isArray(page)) {
-
+    if(!Array.isArray(page)){
       throw Error(
         "Respuesta inesperada de almacenamiento"
       );
@@ -822,134 +720,142 @@ async function pages(path) {
 
     all.push(...page);
 
-    if (page.length < 500) break;
+    if(page.length<500)break;
   }
 
   return all;
 }
 
-async function refreshRows() {
+async function refreshRows(){
 
-  if (!asset() || reading) return;
+  if(!asset()||reading)return;
 
-  reading = true;
+  reading=true;
 
-  const key = keyScope();
-  const since = scope === key ? cursor : "";
+  const key=keyScope();
+  const since=scope===key?cursor:"";
 
-  try {
+  try{
 
-    const data = await pages(
+    const data=await pages(
 
-      rowQuery() +
+      rowQuery()+
 
       (
         since
-          ? "&updated_at=gte." +
+          ? "&updated_at=gte."+
             encodeURIComponent(since)
           : ""
       )
     );
 
-    if (key !== keyScope()) return;
+    if(key!==keyScope())return;
 
-    if (scope !== key) {
+    if(scope!==key){
 
-      rows = new Map();
-      cursor = "";
-      scope = key;
+      rows=new Map();
+      cursor="";
+      scope=key;
     }
 
-    for (const r of data) {
+    for(const r of data){
 
-      rows.set(r.id, r);
+      rows.set(r.id,r);
 
-      if (r.updated_at > cursor) {
-        cursor = r.updated_at;
+      if(r.updated_at>cursor){
+        cursor=r.updated_at;
       }
     }
 
     render();
 
-  } catch (e) {
+  }catch(e){
 
     notice(e.message);
 
-  } finally {
+  }finally{
 
-    reading = false;
+    reading=false;
   }
 }
 
-function changed() {
+function changed(){
 
-  selected = asset();
+  selected=asset();
 
   localStorage.setItem(
     "lab33_asset",
     String(selected)
   );
 
-  rows = new Map();
-  cursor = "";
-  scope = "";
+  rows=new Map();
+  cursor="";
+  scope="";
 
   render();
 
   void refreshRows();
 }
 
-// PRIMERA HIPÓTESIS VÁLIDA POR VENTANA
+// PRIMERA HIPÓTESIS VÁLIDA DE CADA VENTANA
 
-function primary(data) {
+function primary(data){
 
-  const g = new Map();
+  const g=new Map();
 
-  const sorted = [...data].sort(
+  const sorted=[...data].sort(
 
-    (a, b) =>
+    (a,b)=>
 
       String(a.created_at).localeCompare(
         String(b.created_at)
-      ) ||
+      )||
 
       String(a.id).localeCompare(
         String(b.id)
       )
   );
 
-  for (const r of sorted) {
+  for(const r of sorted){
 
-    const k =
-      r.asset + "|" +
-      r.route + "|" +
+    const k=
+      r.asset+"|"+
+      r.route+"|"+
       r.target_start;
 
-    const valid =
-      r.status === "ready" &&
-      r.frozen_at &&
-      Date.parse(r.frozen_at) < Number(r.target_start);
+    const valid=
 
-    const old = g.get(k);
+      r.status==="ready"&&
 
-    if (
+      r.frozen_at&&
 
-      !old ||
+      Date.parse(r.frozen_at)<
+        Number(r.target_start);
 
-      valid && !(
-        old.status === "ready" &&
-        old.frozen_at &&
-        Date.parse(old.frozen_at) <
+    const old=g.get(k);
+
+    if(
+
+      !old||
+
+      valid&&!(
+
+        old.status==="ready"&&
+
+        old.frozen_at&&
+
+        Date.parse(old.frozen_at)<
           Number(old.target_start)
-      ) ||
 
-      valid &&
-      old.frozen_at &&
-      r.frozen_at < old.frozen_at
+      )||
 
-    ) {
+      valid&&
+      old.frozen_at&&
+      r.frozen_at<old.frozen_at
 
-      g.set(k, r);
+    ){
+
+      g.set(k,r);
     }
   }
 
@@ -958,15 +864,15 @@ function primary(data) {
 
 // ESTADÍSTICAS
 
-function cells(tbody, values) {
+function cells(tbody,values){
 
-  const tr = document.createElement("tr");
+  const tr=document.createElement("tr");
 
-  for (const v of values) {
+  for(const v of values){
 
-    const td = document.createElement("td");
+    const td=document.createElement("td");
 
-    td.textContent = String(v ?? "—");
+    td.textContent=String(v??"—");
 
     tr.append(td);
   }
@@ -974,66 +880,59 @@ function cells(tbody, values) {
   tbody.append(tr);
 }
 
-function metric(list) {
+function metric(list){
 
-  let win = 0;
-  let loss = 0;
-  let tie = 0;
-  let neutral = 0;
-  let pending = 0;
-  let unverified = 0;
-  let unavailable = 0;
-  let se = 0;
+  let win=0;
+  let loss=0;
+  let tie=0;
+  let neutral=0;
+  let pending=0;
+  let unverified=0;
+  let unavailable=0;
+  let se=0;
 
-  for (const r of list) {
+  for(const r of list){
 
-    if (r.status === "unavailable") {
-
+    if(r.status==="unavailable"){
       unavailable++;
       continue;
     }
 
-    if (r.status !== "ready") {
-
+    if(r.status!=="ready"){
       pending++;
       continue;
     }
 
-    const d = r.result?.direction;
+    const d=r.result?.direction;
 
-    if (d === "NEUTRAL") {
+    if(d==="NEUTRAL"){
       neutral++;
-    } else if (d === "UP" || d === "DOWN") {
+    }else if(d==="UP"||d==="DOWN"){
       se++;
     }
 
-    if (r.outcome === "PENDING") {
+    if(r.outcome==="PENDING"){
       pending++;
       continue;
     }
 
-    if (r.outcome === "UNVERIFIED") {
+    if(r.outcome==="UNVERIFIED"){
       unverified++;
       continue;
     }
 
-    if (r.outcome === "TIE") {
-
-      if (d !== "NEUTRAL") tie++;
-
+    if(r.outcome==="TIE"){
+      if(d!=="NEUTRAL")tie++;
       continue;
     }
 
-    if (d === "UP" || d === "DOWN") {
+    if(d==="UP"||d==="DOWN"){
 
-      if (d === r.outcome) {
-
+      if(d===r.outcome){
         win++;
-
-      } else if (
-        ["UP", "DOWN"].includes(r.outcome)
-      ) {
-
+      }else if(
+        ["UP","DOWN"].includes(r.outcome)
+      ){
         loss++;
       }
     }
@@ -1048,218 +947,224 @@ function metric(list) {
     unverified,
     unavailable,
     se,
-    n: win + loss
+    n:win+loss
   };
 }
 
-function wilson(w, n) {
+function wilson(w,n){
 
-  if (!n) return "Sin muestra";
+  if(!n)return "Sin muestra";
 
-  const p = w / n;
-  const z = 1.96;
+  const p=w/n;
+  const z=1.96;
 
-  const d = 1 + z * z / n;
+  const d=1+z*z/n;
 
-  const c =
-    (p + z * z / (2 * n)) / d;
+  const c=(p+z*z/(2*n))/d;
 
-  const h =
-    z * Math.sqrt(
-      p * (1 - p) / n +
-      z * z / (4 * n * n)
-    ) / d;
+  const h=
+    z*Math.sqrt(
+      p*(1-p)/n+
+      z*z/(4*n*n)
+    )/d;
 
-  return (
-    "IC Wilson 95% orientativo: " +
-    (100 * (c - h)).toFixed(1) +
-    "% – " +
-    (100 * (c + h)).toFixed(1) +
-    "%"
-  );
+  return "IC Wilson 95% orientativo: "+
+
+    (100*(c-h)).toFixed(1)+
+
+    "% – "+
+
+    (100*(c+h)).toFixed(1)+
+
+    "%";
 }
 
-function render() {
+function render(){
 
-  const all = [...rows.values()];
-  const main = primary(all);
-  const m = metric(main);
+  const all=[...rows.values()];
+  const main=primary(all);
+  const m=metric(main);
 
-  txt("accuracy", percent(m.win, m.n));
-  txt("sample", m.n);
-  txt("ci", wilson(m.win, m.n));
+  txt("accuracy",percent(m.win,m.n));
+  txt("sample",m.n);
+  txt("ci",wilson(m.win,m.n));
 
   txt(
 
     "counts",
 
-    m.win + " aciertos / " +
-    m.loss + " errores · " +
-    main.length + " ventanas registradas · " +
-    all.length + " consultas · " +
-    (all.length - main.length) + " reanálisis · " +
-    m.neutral + " neutras · " +
-    m.tie + " empates · " +
-    m.pending + " pendientes · " +
-    m.unverified + " sin verificar · " +
-    m.unavailable + " no disponibles. " +
-    "Cobertura direccional: " +
-    percent(m.se, main.length)
+    m.win+" aciertos / "+
+    m.loss+" errores · "+
+    main.length+" ventanas registradas · "+
+    all.length+" consultas · "+
+    (all.length-main.length)+" reanálisis · "+
+    m.neutral+" neutras · "+
+    m.tie+" empates · "+
+    m.pending+" pendientes · "+
+    m.unverified+" sin verificar · "+
+    m.unavailable+" no disponibles. "+
+    "Cobertura direccional: "+
+    percent(m.se,main.length)
   );
 
   txt(
 
     "goal",
 
-    m.n < 100
+    m.n<100
 
       ? "Muestra insuficiente para evaluar el objetivo del 90%."
 
-      : m.win / m.n >= .9
+      : m.win/m.n>=.9
 
         ? "Objetivo puntual observado en esta muestra; falta validación independiente."
 
         : "No alcanza el 90% observado."
   );
 
-  const models = $("models");
-  const memory = $("memory");
-  const str = $("strategies");
+  const models=$("models");
+  const memory=$("memory");
+  const str=$("strategies");
 
   models.replaceChildren();
   memory.replaceChildren();
   str.replaceChildren();
 
-  // AGRUPACIÓN POR MODELO REAL INFORMADO
+  // ESTADÍSTICAS POR MODELO
 
-  const groups = new Map();
+  const groups=new Map();
 
-  for (const r of main.filter(x => x.status === "ready")) {
+  for(const r of main.filter(x=>x.status==="ready")){
 
-    const k =
-      r.reported_model || "No identificado";
+    const k=
+      r.reported_model||"No identificado";
 
-    if (!groups.has(k)) {
-
-      groups.set(k, []);
+    if(!groups.has(k)){
+      groups.set(k,[]);
     }
 
     groups.get(k).push(r);
   }
 
-  for (const [k, a] of groups) {
+  for(const [k,a] of groups){
 
-    const v = metric(a);
+    const v=metric(a);
 
-    cells(models, [
+    cells(models,[
       k,
       v.win,
       v.loss,
-      percent(v.win, v.n),
+      percent(v.win,v.n),
       a.length
     ]);
   }
 
-  // RESULTADOS POR ESTRATEGIA
+  // MEMORIA DE LAS SEIS ESTRATEGIAS
 
-  for (let i = 0; i < IDS.length; i++) {
+  for(let i=0;i<IDS.length;i++){
 
-    let w = 0;
-    let l = 0;
+    let w=0;
+    let l=0;
 
-    for (const r of main) {
+    for(const r of main){
 
-      if (
-        r.status !== "ready" ||
-        !["UP", "DOWN"].includes(r.outcome)
-      ) continue;
+      if(
 
-      const s = r.result?.strategies?.find(
-        x => x.id === IDS[i]
+        r.status!=="ready"||
+
+        !["UP","DOWN"].includes(r.outcome)
+
+      )continue;
+
+      const s=r.result?.strategies?.find(
+        x=>x.id===IDS[i]
       );
 
-      if (!s || s.direction === "NEUTRAL") {
-        continue;
-      }
+      if(!s||s.direction==="NEUTRAL")continue;
 
-      if (s.direction === r.outcome) {
+      if(s.direction===r.outcome){
         w++;
-      } else {
+      }else{
         l++;
       }
     }
 
-    cells(memory, [
+    cells(memory,[
       NAMES[i],
       w,
       l,
-      percent(w, w + l)
+      percent(w,w+l)
     ]);
   }
 
-  // MOSTRAR LA ÚLTIMA HIPÓTESIS
+  // ÚLTIMA HIPÓTESIS
 
-  const latest = all
+  const latest=all
+
     .filter(
-      r => r.status === "ready" && r.frozen_at
+      r=>r.status==="ready"&&r.frozen_at
     )
+
     .sort(
-      (a, b) =>
+      (a,b)=>
         String(b.frozen_at).localeCompare(
           String(a.frozen_at)
         )
     )[0];
 
-  if (!latest) {
+  if(!latest){
 
-    txt("signal", "ESPERA");
+    txt("signal","ESPERA");
 
-    $("signal").className = "signal neutral";
+    $("signal").className="signal neutral";
 
-    txt("model", "");
-    txt("reason", "");
-    txt("window", "");
+    txt("model","");
+    txt("reason","");
+    txt("window","");
 
     return;
   }
 
-  const p = latest.result;
-  const d = p.direction;
+  const p=latest.result;
+  const d=p.direction;
 
-  txt("signal", label(d));
+  txt("signal",label(d));
 
-  $("signal").className = "signal " + cls(d);
+  $("signal").className="signal "+cls(d);
 
   txt(
 
     "model",
 
-    "Modelo informado: " +
-    (latest.reported_model || "No identificado") +
+    "Modelo informado: "+
+    (latest.reported_model||"No identificado")+
 
-    " · " +
-    (latest.latency_ms ?? "—") +
-    " ms · Sesgo subjetivo al alza: " +
-    percent(p.scoreUp, 1) +
+    " · "+
+
+    (latest.latency_ms??"—")+
+
+    " ms · Sesgo subjetivo al alza: "+
+
+    percent(p.scoreUp,1)+
+
     " (no calibrado)"
   );
 
-  txt("reason", p.reason);
+  txt("reason",p.reason);
 
   txt(
 
     "window",
 
-    "Entrada " +
-    time(Number(latest.target_start)) +
+    "Entrada "+
+    time(Number(latest.target_start))+
 
-    " · Fin " +
-    time(Number(latest.target_start) + MIN) +
+    " · Fin "+
+    time(Number(latest.target_start)+MIN)+
 
-    " · " +
+    " · "+(
 
-    (
-      Date.now() >= Number(latest.target_start)
+      Date.now()>=Number(latest.target_start)
 
         ? "Ventana ya iniciada o terminada"
 
@@ -1267,12 +1172,12 @@ function render() {
     )
   );
 
-  for (const s of p.strategies || []) {
+  for(const s of p.strategies||[]){
 
-    cells(str, [
-      NAMES[IDS.indexOf(s.id)] || s.id,
+    cells(str,[
+      NAMES[IDS.indexOf(s.id)]||s.id,
       label(s.direction),
-      percent(s.strength, 1),
+      percent(s.strength,1),
       s.reason
     ]);
   }
@@ -1282,49 +1187,48 @@ function render() {
 
 function stopNight(
 
-  message = "Detenida. Las predicciones registradas se conservan."
+  message="Detenida. Las predicciones registradas se conservan."
 
-) {
+){
 
-  night = null;
+  night=null;
 
-  txt("night", message);
+  txt("night",message);
 
-  $("start").disabled = false;
-  $("stop").disabled = true;
-  $("asset").disabled = false;
-  $("route").disabled = false;
+  $("start").disabled=false;
+  $("stop").disabled=true;
+  $("asset").disabled=false;
+  $("route").disabled=false;
 }
 
-// ANÁLISIS MANUAL Y AUTOMÁTICO
+// ANÁLISIS
 
-async function analyze(source = "manual") {
+async function analyze(source="manual"){
 
-  if (busy) {
+  if(busy){
 
-    if (source === "manual") {
+    if(source==="manual"){
       notice("Hay una consulta en curso.");
     }
 
     return;
   }
 
-  if (Date.now() < coolUntil) {
+  if(Date.now()<coolUntil){
 
     notice(
-      "FreeAI temporalmente limitado. Reintenta después de " +
-      time(coolUntil) +
-      "."
+      "FreeAI temporalmente limitado. Reintenta después de "+
+      time(coolUntil)+"."
     );
 
     return;
   }
 
-  const a = asset();
-  const t = targetNow();
-  const r = route();
+  const a=asset();
+  const t=targetNow();
+  const r=route();
 
-  if (!a || !live()) {
+  if(!a||!live()){
 
     notice(
       "Sin cotizaciones recientes. Mantén el gráfico M1 abierto."
@@ -1333,7 +1237,7 @@ async function analyze(source = "manual") {
     return;
   }
 
-  if (t - Date.now() < 2500) {
+  if(t-Date.now()<2500){
 
     notice(
       "No queda tiempo para una respuesta válida antes de esta entrada."
@@ -1342,41 +1246,41 @@ async function analyze(source = "manual") {
     return;
   }
 
-  busy = true;
+  busy=true;
 
-  $("analyze").disabled = true;
+  $("analyze").disabled=true;
 
   notice(
-    "Consultando FreeAI para la entrada " +
-    time(t) +
-    "..."
+    "Consultando FreeAI para la entrada "+
+    time(t)+"..."
   );
 
-  try {
+  try{
 
-    const j = await edge({
+    const j=await edge({
 
-      mode: "analyze",
-      asset: a,
-      route: r,
+      mode:"analyze",
+      asset:a,
+      route:r,
       source,
-      target: t
+      target:t
+
     });
 
     notice(
 
-      Date.now() < t
+      Date.now()<t
 
         ? "Hipótesis registrada antes de la entrada."
 
         : "Hipótesis registrada; la ventana ya comenzó. No es una señal nueva."
     );
 
-    if (asset() === a && route() === r) {
+    if(asset()===a&&route()===r){
 
-      if (j.row?.id) {
+      if(j.row?.id){
 
-        rows.set(j.row.id, j.row);
+        rows.set(j.row.id,j.row);
 
         render();
       }
@@ -1384,47 +1288,50 @@ async function analyze(source = "manual") {
       await refreshRows();
     }
 
-  } catch (e) {
+  }catch(e){
 
-    const upstream = e.data?.upstreamStatus;
+    const upstream=e.data?.upstreamStatus;
 
-    if (e.status === 429) {
+    if(e.status===429){
 
-      const raw = e.data?.retryAfter;
-      const n = Number(raw);
+      const raw=e.data?.retryAfter;
+      const n=Number(raw);
 
-      const when = raw && Number.isFinite(n)
-        ? Date.now() + n * 1000
-        : Date.parse(raw || "");
+      const when=
 
-      coolUntil = Math.max(
+        raw&&Number.isFinite(n)
 
-        Date.now() + MIN,
+          ? Date.now()+n*1000
 
-        Number.isFinite(when) ? when : 0
+          : Date.parse(raw||"");
+
+      coolUntil=Math.max(
+
+        Date.now()+MIN,
+
+        Number.isFinite(when)?when:0
       );
 
       notice(
-        "FreeAI limitado. Pausa hasta " +
-        time(coolUntil) +
-        "."
+        "FreeAI limitado. Pausa hasta "+
+        time(coolUntil)+"."
       );
 
-    } else {
+    }else{
 
       notice(e.message);
 
-      if (
+      if(
 
-        night &&
+        night&&(
 
-        (
-          e.status === 401 ||
-          e.status === 403 ||
-          upstream === 401 ||
-          upstream === 403
+          e.status===401||
+          e.status===403||
+          upstream===401||
+          upstream===403
+
         )
-      ) {
+      ){
 
         stopNight(
           "Detenida por autorización."
@@ -1434,88 +1341,91 @@ async function analyze(source = "manual") {
 
     await refreshRows();
 
-  } finally {
+  }finally{
 
-    busy = false;
+    busy=false;
 
-    $("analyze").disabled = false;
+    $("analyze").disabled=false;
   }
 }
 
-// VERIFICACIÓN DE LA VELA OBJETIVO
+// VERIFICACIÓN DE RESULTADOS
 
-async function settle() {
+async function settle(){
 
-  if (settling || !asset()) return;
+  if(settling||!asset())return;
 
-  const now = Date.now();
+  const now=Date.now();
 
-  const due = [...rows.values()].some(
+  const due=[...rows.values()].some(
 
-    r =>
+    r=>
 
-      r.status === "pending" &&
-      Number(r.target_start) <= now
+      r.status==="pending"&&
+      Number(r.target_start)<=now
 
       ||
 
-      r.status === "ready" &&
-      r.outcome === "PENDING" &&
-      Number(r.target_start) + MIN <= now
+      r.status==="ready"&&
+      r.outcome==="PENDING"&&
+      Number(r.target_start)+MIN<=now
+
   );
 
-  if (!due) return;
+  if(!due)return;
 
-  settling = true;
+  settling=true;
 
-  try {
+  try{
 
     await edge({
 
-      mode: "settle",
-      asset: asset(),
-      route: route()
+      mode:"settle",
+      asset:asset(),
+      route:route()
+
     });
 
     await refreshRows();
 
-  } catch (e) {
+  }catch(e){
 
     notice(e.message);
 
-  } finally {
+  }finally{
 
-    settling = false;
+    settling=false;
   }
 }
 
-// RELOJ Y PROGRAMACIÓN AUTOMÁTICA
+// RELOJ
 
-function tick() {
+function tick(){
 
-  const now = Date.now();
-  const t = targetNow();
+  const now=Date.now();
+  const t=targetNow();
 
-  const left = Math.ceil(
-    (t - now) / 1000
+  const left=Math.ceil(
+    (t-now)/1000
   );
 
-  txt("left", left + " s");
-  txt("horizon", (left + 60) + " s");
+  txt("left",left+" s");
+
+  txt("horizon",(left+60)+" s");
 
   txt(
     "entry",
-    "Entrada: " + time(t)
+    "Entrada: "+time(t)
   );
 
   txt(
     "expiry",
-    "Vencimiento: " + time(t + MIN)
+    "Vencimiento: "+time(t+MIN)
   );
 
-  if (!night) return;
+  if(!night)return;
 
-  if (now >= night.end) {
+  if(now>=night.end){
 
     stopNight(
       "Finalizó la investigación de 8 horas."
@@ -1524,54 +1434,51 @@ function tick() {
     return;
   }
 
-  if (t !== night.window) {
+  if(t!==night.window){
 
-    if (!night.attempted) {
-
+    if(!night.attempted){
       night.skipped++;
     }
 
-    night.skipped += Math.max(
+    night.skipped+=Math.max(
 
       0,
 
       Math.floor(
-        (t - night.window) / MIN
-      ) - 1
+        (t-night.window)/MIN
+      )-1
+
     );
 
-    night.window = t;
-    night.attempted = false;
+    night.window=t;
+    night.attempted=false;
   }
 
   txt(
 
     "night",
 
-    "Activo hasta " +
-    time(night.end) +
+    "Activo hasta "+time(night.end)+
 
-    " · " +
-    night.attempts +
+    " · "+night.attempts+
 
-    " intentos · " +
-    night.skipped +
+    " intentos · "+night.skipped+
 
     " ventanas omitidas"
   );
 
-  if (
+  if(
 
-    !night.attempted &&
-    !busy &&
-    now >= coolUntil &&
-    live() &&
-    left <= 48 &&
-    left >= 10
+    !night.attempted&&
+    !busy&&
+    now>=coolUntil&&
+    live()&&
+    left<=48&&
+    left>=10
 
-  ) {
+  ){
 
-    night.attempted = true;
+    night.attempted=true;
     night.attempts++;
 
     void analyze("night");
@@ -1580,15 +1487,14 @@ function tick() {
 
 // BOTONES
 
-$("asset").onchange = changed;
-$("route").onchange = changed;
+$("asset").onchange=changed;
+$("route").onchange=changed;
 
-$("analyze").onclick = () =>
-  analyze();
+$("analyze").onclick=()=>analyze();
 
-$("start").onclick = () => {
+$("start").onclick=()=>{
 
-  if (!asset() || !live()) {
+  if(!asset()||!live()){
 
     notice(
       "Selecciona un mercado con datos recientes."
@@ -1597,103 +1503,100 @@ $("start").onclick = () => {
     return;
   }
 
-  night = {
+  night={
 
-    end: Date.now() + 8 * 3600000,
-    window: targetNow(),
-    attempted: false,
-    attempts: 0,
-    skipped: 0
+    end:Date.now()+8*3600000,
+    window:targetNow(),
+    attempted:false,
+    attempts:0,
+    skipped:0
   };
 
-  $("start").disabled = true;
-  $("stop").disabled = false;
-  $("asset").disabled = true;
-  $("route").disabled = true;
+  $("start").disabled=true;
+  $("stop").disabled=false;
+  $("asset").disabled=true;
+  $("route").disabled=true;
 
   tick();
 };
 
-$("stop").onclick = () =>
-  stopNight();
+$("stop").onclick=()=>stopNight();
 
-// EXPORTACIÓN JSON
+// EXPORTAR JSON
 
-$("export").onclick = async () => {
+$("export").onclick=async()=>{
 
-  if (!asset()) return;
+  if(!asset())return;
 
-  try {
+  try{
 
-    const a = asset();
-    const r = route();
+    const a=asset();
+    const r=route();
 
-    const data = await pages(
+    const data=await pages(
       rowQuery(true)
     );
 
-    const ids = new Set(
-      primary(data).map(x => x.id)
+    const ids=new Set(
+      primary(data).map(x=>x.id)
     );
 
-    const payload = {
+    const payload={
 
-      version: VERSION,
-      asset: a,
-      route: r,
+      version:VERSION,
+      asset:a,
+      route:r,
 
-      exportedAt:
-        new Date().toISOString(),
+      exportedAt:new Date().toISOString(),
 
-      predictions: data.map(x => ({
+      predictions:data.map(x=>({
 
         ...x,
 
-        evaluationPrimary:
-          ids.has(x.id)
+        evaluationPrimary:ids.has(x.id)
       }))
     };
 
-    const blob = new Blob(
+    const blob=new Blob(
 
-      [JSON.stringify(payload, null, 2)],
+      [JSON.stringify(payload,null,2)],
 
-      { type: "application/json" }
+      {type:"application/json"}
     );
 
-    const u = URL.createObjectURL(blob);
+    const u=URL.createObjectURL(blob);
 
-    const link = document.createElement("a");
+    const link=document.createElement("a");
 
-    link.href = u;
+    link.href=u;
 
-    link.download =
-      "lab33-" +
-      a + "-" +
-      Date.now() +
-      ".json";
+    link.download=
+
+      "lab33-"+a+"-"+Date.now()+".json";
 
     link.click();
 
     setTimeout(
-      () => URL.revokeObjectURL(u),
+      ()=>URL.revokeObjectURL(u),
       1000
     );
 
-  } catch (e) {
+  }catch(e){
 
     notice(e.message);
   }
 };
 
-// INICIAR APLICACIÓN
+// INICIO
 
-(async () => {
+(async()=>{
 
   await markets();
+
   await refreshRows();
 
-  if (asset()) {
+  if(asset()){
+
     notice(
       "Selecciona un mercado y pulsa Analizar."
     );
@@ -1701,20 +1604,20 @@ $("export").onclick = async () => {
 
 })();
 
-setInterval(tick, 500);
+setInterval(tick,500);
 
 setInterval(
-  () => void markets(),
+  ()=>void markets(),
   3500
 );
 
 setInterval(
-  () => void refreshRows(),
+  ()=>void refreshRows(),
   10000
 );
 
 setInterval(
-  () => void settle(),
+  ()=>void settle(),
   12000
 );
 
