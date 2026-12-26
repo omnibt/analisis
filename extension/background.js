@@ -827,3 +827,253 @@ chrome.runtime.onMessage.addListener(
 );
 
 ensureClock();
+
+
+// ======================================================
+// OMNIBT V5.3 - CONEXION DIRECTA DE SOLO LECTURA
+// Candle Oracle Conector V4.2.1
+// ======================================================
+
+const OMNIBT_ALLOWED_ORIGIN =
+    "https://omnibt.github.io";
+
+const OMNIBT_ALLOWED_PATH =
+    "/analisis/lab53.html";
+
+const OMNIBT_MESSAGE =
+    "OMNIBT_GET_SNAPSHOT_V1";
+
+let omnibtRequests = [];
+
+function omnibtSenderAllowed(sender) {
+
+    try {
+
+        const u = new URL(sender.url);
+
+        return (
+            u.origin === OMNIBT_ALLOWED_ORIGIN &&
+            u.pathname === OMNIBT_ALLOWED_PATH
+        );
+
+    } catch {
+
+        return false;
+
+    }
+
+}
+
+function omnibtRateAllowed() {
+
+    const now = Date.now();
+
+    omnibtRequests =
+        omnibtRequests.filter(
+            t => now - t < 1000
+        );
+
+    if (omnibtRequests.length >= 5) {
+        return false;
+    }
+
+    omnibtRequests.push(now);
+
+    return true;
+
+}
+
+
+// ======================================================
+// RECIBIR SOLICITUD DESDE LAB53.HTML
+// ======================================================
+
+chrome.runtime.onMessageExternal.addListener(
+
+    (message, sender, sendResponse) => {
+
+        if (!omnibtSenderAllowed(sender)) {
+
+            sendResponse({
+                ok: false,
+                error: "ORIGEN_NO_AUTORIZADO"
+            });
+
+            return false;
+
+        }
+
+        if (message?.type !== OMNIBT_MESSAGE) {
+
+            sendResponse({
+                ok: false,
+                error: "MENSAJE_NO_RECONOCIDO"
+            });
+
+            return false;
+
+        }
+
+        if (!omnibtRateAllowed()) {
+
+            sendResponse({
+                ok: false,
+                error: "LIMITE_DE_SOLICITUDES"
+            });
+
+            return false;
+
+        }
+
+        const requestedAsset =
+            Number(message.asset);
+
+        if (
+            !Number.isSafeInteger(requestedAsset) ||
+            requestedAsset <= 0 ||
+            requestedAsset >= HIST
+        ) {
+
+            sendResponse({
+                ok: false,
+                error: "MERCADO_INVALIDO"
+            });
+
+            return false;
+
+        }
+
+        (async () => {
+
+            try {
+
+                // Leer directamente el snapshot de IQ Option.
+                const snap = await readIQ();
+
+                if (
+                    !snap ||
+                    !snap.status?.connected
+                ) {
+
+                    throw Error(
+                        "IQ_OPTION_NO_CONECTADO"
+                    );
+
+                }
+
+                // Localizar exclusivamente el mercado solicitado.
+                const market = (
+                    snap.list || []
+                ).find(s =>
+                    s.asset === requestedAsset &&
+                    s.size === 60
+                );
+
+                if (!market) {
+
+                    throw Error(
+                        "MERCADO_NO_DISPONIBLE"
+                    );
+
+                }
+
+                const now = Date.now();
+
+                if (
+                    !Number.isFinite(market.seen) ||
+                    now - market.seen > 5000 ||
+                    now < market.seen - 1000
+                ) {
+
+                    throw Error(
+                        "COTIZACION_DESACTUALIZADA"
+                    );
+
+                }
+
+                if (!market.openCandle) {
+
+                    throw Error(
+                        "VELA_ACTUAL_NO_DISPONIBLE"
+                    );
+
+                }
+
+                const series =
+                    snap.series?.[market.key] || [];
+
+                const name =
+                    snap.names?.[requestedAsset] ||
+                    "Activo " + requestedAsset;
+
+                // Entregar únicamente el mercado solicitado.
+                sendResponse({
+
+                    ok: true,
+
+                    protocol: "OMNIBT_DIRECT_V1",
+
+                    extensionVersion: "4.2.1",
+
+                    asset: requestedAsset,
+
+                    name,
+
+                    snapshotAt: snap.snapshotAt,
+
+                    market: {
+
+                        key: market.key,
+
+                        size: market.size,
+
+                        seen: market.seen,
+
+                        serverTime: market.serverTime,
+
+                        price: market.price,
+
+                        openCandle: market.openCandle,
+
+                        quotes: market.quotes || [],
+
+                        closedCandles: series
+
+                    },
+
+                    status: {
+
+                        connected: true,
+
+                        frames: snap.status?.frames || 0
+
+                    }
+
+                });
+
+            } catch (e) {
+
+                sendResponse({
+
+                    ok: false,
+
+                    error: String(
+                        e?.message || "ERROR_DE_LECTURA"
+                    ).slice(0, 200)
+
+                });
+
+            }
+
+        })();
+
+        return true;
+
+    }
+
+);
+
+console.log(
+    "[CANDLE ORACLE] OMNIBT V5.3 externo habilitado."
+);
+
