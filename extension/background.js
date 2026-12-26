@@ -49,8 +49,9 @@ async function publish(snap){
     count++;
     const series=snap.series?.[s.key]||[], ts=series.at(-1)?.timestamp||0, prev=sent.get(s.asset)||{};
     if(prev.seen===s.seen&&prev.ts===ts&&prev.n===series.length)continue;
+    // Ventana de 45s en quotes para evitar operaciones "sin verificar" por microcortes
     const row={asset:s.asset,name:String(snap.names?.[s.asset]||"Activo "+s.asset).slice(0,120),price:s.price,
-      server_time:s.serverTime||null,open_candle:s.openCandle,quotes:(s.quotes||[]).filter(q=>q.seen>=now-15000)};
+      server_time:s.serverTime||null,open_candle:s.openCandle,quotes:(s.quotes||[]).filter(q=>q.seen>=now-45000)};
     if(prev.ts!==ts||prev.n!==series.length){row.candle_ts=ts;row.candles=series.map(c=>[c.timestamp,c.open,c.high,c.low,c.close,c.volume])}
     await request("/rest/v1/oracle_feed?on_conflict=owner,asset",row,jwt,"resolution=merge-duplicates,return=minimal");
     sent.set(s.asset,{seen:s.seen,ts,n:series.length});
@@ -75,8 +76,14 @@ async function history(snap){
       // si IQ no respondió, se reintenta en 5 minutos
       if(rows.size<1000){done[s.asset]={at:Date.now()-12*3600000+300000,n:rows.size};await chrome.storage.local.set({hist2:done});continue}
       const candles=[...rows.values()].sort((a,b)=>a[0]-b[0]);
-      await request("/rest/v1/oracle_feed?on_conflict=owner,asset",{asset:HIST+s.asset,name:String(snap.names?.[s.asset]||"Activo "+s.asset).slice(0,120),
-        quotes:[],candles,candle_ts:candles.at(-1)[0]},await accessToken(),"resolution=merge-duplicates,return=minimal",120000);
+      await request("/rest/v1/oracle_feed?on_conflict=owner,asset",{
+        asset:HIST+s.asset,
+        name:String(snap.names?.[s.asset]||"Activo "+s.asset).slice(0,120),
+        price:0,
+        quotes:[],
+        candles,
+        candle_ts:candles.at(-1)[0]
+      },await accessToken(),"resolution=merge-duplicates,return=minimal",120000);
       done[s.asset]={at:Date.now(),n:candles.length};await chrome.storage.local.set({hist2:done});
     }
   }catch(e){console.warn("historial",e.message)}
@@ -108,7 +115,7 @@ chrome.runtime.onStartup.addListener(ensureClock);
 chrome.action.onClicked.addListener(()=>{ensureClock();chrome.runtime.openOptionsPage()});
 chrome.runtime.onMessage.addListener((m,s,reply)=>{
   if(s.id!==chrome.runtime.id)return;
-  if(m?.type==="TICK"||m?.source==="CANDLE_TICK"){tick();return}
+  if(m?.type==="TICK"||m?.type==="ORACLE_FEED_TICK"||m?.source==="CANDLE_TICK"){tick();return}
   if(s.url!==chrome.runtime.getURL("options.html"))return;
   if(m?.type==="LOGIN"){login(m.email,m.password).then(async()=>{await ensureClock();reply({ok:true})},e=>reply({error:e.status===400?"Correo o contraseña incorrectos.":e.message}));return true}
   if(m?.type==="LOGOUT"){chrome.storage.local.remove(["session","hist2"]).then(()=>reply({ok:true}));return true}
