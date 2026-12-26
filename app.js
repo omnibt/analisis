@@ -1,26 +1,20 @@
 import { activeMarkets, volatility } from "./market.mjs";
 
 import {
-    NOMBRES,
-    PLAZOS,
-    niveles15,
-    analiza as evalua,
-    decide,
-    comprobar,
-    CRT,
-    NIVELES
+    NOMBRES, PLAZOS, niveles15, analiza as evalua,
+    decide, comprobar, CRT, NIVELES
 } from "./estrategias.js";
 
 import {
-    LAB_VERSION,
-    LOOKBACK,
-    GOAL,
-    MINIMUM,
-    validateHistory,
-    liveHypothesis,
-    forwardStats,
-    closedVolatility
+    LAB_VERSION, LOOKBACK, GOAL, MINIMUM,
+    validateHistory, liveHypothesis,
+    forwardStats, closedVolatility
 } from "./lab.js";
+
+import {
+    OMNIBT_VERSION, LEAD_MS,
+    queryQwen, buildEngines, hybridStats
+} from "./omnibt.js";
 
 const URL_P = "https://mqljvgyzpsxcchghlqnk.supabase.co";
 const PK = "sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
@@ -57,76 +51,58 @@ if (!cfg.patrones) {
     pon("co_cfg3", cfg);
 }
 
-let labModels = {};
-let labDiagnostics = {};
-let labAsset = null;
-let labWorking = false;
-let labProgress = "";
-let labNotice = "";
+let labModels = {},
+    labDiagnostics = {},
+    labAsset = null,
+    labWorking = false,
+    labProgress = "",
+    labNotice = "";
 
-let vista = "mercado";
-let mercados = [];
-let activo = lee("co_activo", null);
-let filtro = "Todos";
-let busca = "";
-let evals = [];
-let prueba = lee("co_prueba", null);
-let avance = "";
-let resultado = null;
-let aviso = "";
-let desfase = null;
-let visto = 0;
-let ultimoST = 0;
-let ocupado = false;
-let nivelFiltro = lee("co_nivel", "Todas");
-
-// UTILIDADES DE INTERFAZ
+let vista = "mercado",
+    mercados = [],
+    activo = lee("co_activo", null),
+    filtro = "Todos",
+    busca = "",
+    evals = [],
+    prueba = lee("co_prueba", null),
+    avance = "",
+    resultado = null,
+    aviso = "",
+    desfase = null,
+    visto = 0,
+    ultimoST = 0,
+    ocupado = false,
+    nivelFiltro = lee("co_nivel", "Todas");
 
 function el(tag, texto, clase, al) {
     const e = document.createElement(tag);
-
     if (texto != null) e.textContent = texto;
     if (clase) e.className = clase;
     if (al) e.onclick = al;
-
     return e;
 }
 
 const par = (t, s, v) => {
     const f = el("div", null, "fila");
-
-    f.append(
-        el("span", t),
-        el("span", v, s)
-    );
-
+    f.append(el("span", t), el("span", v, s));
     return f;
 };
 
 const flecha = d =>
-    d === "UP"
-        ? "▲ SUBE"
-        : d === "DOWN"
-            ? "▼ BAJA"
-            : "— NEUTRAL";
+    d === "UP" ? "▲ SUBE" :
+    d === "DOWN" ? "▼ BAJA" : "— NEUTRAL";
 
 const color = d =>
-    d === "UP"
-        ? "u"
-        : d === "DOWN"
-            ? "d"
-            : "n";
+    d === "UP" ? "u" :
+    d === "DOWN" ? "d" : "n";
 
-// CONEXIÓN SUPABASE
+// ======================================================
+// SUPABASE
+// ======================================================
 
 async function pide(
     ruta,
-    {
-        method = "GET",
-        body,
-        prefer,
-        espera = 8000
-    } = {},
+    { method = "GET", body, prefer, espera = 8000 } = {},
     token
 ) {
     const h = {
@@ -134,20 +110,13 @@ async function pide(
         "Content-Type": "application/json"
     };
 
-    if (token) {
-        h.Authorization = "Bearer " + token;
-    }
-
-    if (prefer) {
-        h.Prefer = prefer;
-    }
+    if (token) h.Authorization = "Bearer " + token;
+    if (prefer) h.Prefer = prefer;
 
     const r = await fetch(URL_P + ruta, {
         method,
         headers: h,
-        body: body
-            ? JSON.stringify(body)
-            : undefined,
+        body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(espera)
     });
 
@@ -163,13 +132,11 @@ async function pide(
         })();
 
         const e = Error(
-            "Supabase " +
-            r.status +
+            "Supabase " + r.status +
             (detail ? " · " + detail : "")
         );
 
         e.status = r.status;
-
         throw e;
     }
 
@@ -180,12 +147,8 @@ function adopta(t) {
     sesion = {
         a: t.access_token,
         r: t.refresh_token,
-        exp:
-            Date.now() +
-            (t.expires_in || 3600) * 1000,
-        correo:
-            t.user?.email ||
-            sesion?.correo
+        exp: Date.now() + (t.expires_in || 3600) * 1000,
+        correo: t.user?.email || sesion?.correo
     };
 
     pon("co_sesion", sesion);
@@ -198,10 +161,7 @@ async function api(ruta, op) {
 
     const guardada = lee("co_sesion", null);
 
-    if (
-        guardada &&
-        guardada.exp > sesion.exp
-    ) {
+    if (guardada && guardada.exp > sesion.exp) {
         sesion = guardada;
     }
 
@@ -217,18 +177,12 @@ async function api(ruta, op) {
         )
         .then(adopta)
         .catch(e => {
-            if (
-                e.status === 400 ||
-                e.status === 401
-            ) {
+            if (e.status === 400 || e.status === 401) {
                 salir();
             }
-
             throw e;
         })
-        .finally(() => {
-            renovando = null;
-        });
+        .finally(() => renovando = null);
 
         await renovando;
     }
@@ -249,22 +203,20 @@ function salir() {
 
     mercados = [];
     evals = [];
-
     pinta();
 }
 
+// ======================================================
 // DATOS EN VIVO
+// ======================================================
 
-const ahora = () =>
-    Date.now() + (desfase ?? 0);
+const ahora = () => Date.now() + (desfase ?? 0);
 
 const vivo = () =>
     !!actual() &&
     desfase != null &&
     Date.now() - visto < 6000 &&
-    Math.abs(
-        Date.now() - actual().server_time
-    ) < 15000;
+    Math.abs(Date.now() - actual().server_time) < 15000;
 
 const actual = () =>
     mercados.find(m => m.asset === activo);
@@ -285,15 +237,11 @@ async function refresca() {
 
     const m = actual();
 
-    if (
-        m?.server_time &&
-        m.server_time !== ultimoST
-    ) {
+    if (m?.server_time && m.server_time !== ultimoST) {
         if (ultimoST) {
             visto = Date.now();
 
-            const d =
-                m.server_time - Date.now();
+            const d = m.server_time - Date.now();
 
             desfase =
                 desfase == null ||
@@ -308,8 +256,6 @@ async function refresca() {
 
     await resuelve();
 }
-
-// HISTORIAL DE VELAS
 
 let cache = null;
 
@@ -327,28 +273,15 @@ async function velasDe(m, required = 150) {
             `/rest/v1/oracle_feed?select=candles,candle_ts&asset=eq.${m.asset}`
         );
 
-        if (
-            !f ||
-            !Array.isArray(f.candles)
-        ) {
-            throw Error(
-                "Aún no hay velas históricas del activo."
-            );
+        if (!f || !Array.isArray(f.candles)) {
+            throw Error("Aún no hay velas históricas del activo.");
         }
 
         cache = {
             asset: m.asset,
             ts: f.candle_ts,
-
             hist: f.candles.map(
-                ([
-                    timestamp,
-                    open,
-                    high,
-                    low,
-                    close,
-                    volume
-                ]) => ({
+                ([timestamp, open, high, low, close, volume]) => ({
                     timestamp,
                     open,
                     high,
@@ -361,10 +294,7 @@ async function velasDe(m, required = 150) {
     }
 
     const o = m.open_candle;
-
-    const hist = cache.hist.filter(
-        c => c.timestamp < o.timestamp
-    );
+    const hist = cache.hist.filter(c => c.timestamp < o.timestamp);
 
     let n = 0;
 
@@ -382,13 +312,8 @@ async function velasDe(m, required = 150) {
         );
     }
 
-    return [
-        ...hist.slice(-n),
-        o
-    ];
+    return [...hist.slice(-n), o];
 }
-
-// VOLATILIDAD EN VIVO
 
 async function enVivo() {
     const caja = $("envivo");
@@ -402,14 +327,9 @@ async function enVivo() {
     }
 
     try {
-        const vol = volatility(
-            await velasDe(m)
-        );
+        const vol = volatility(await velasDe(m));
 
-        if (
-            activo !== m.asset ||
-            !caja.isConnected
-        ) return;
+        if (activo !== m.asset || !caja.isConnected) return;
 
         caja.textContent = "";
 
@@ -419,31 +339,25 @@ async function enVivo() {
                     "p",
                     `Volatilidad ${vol.level} · rango relativo ${vol.ratio.toFixed(2)}×`,
                     "c " +
-                    (
-                        ["Alta", "Extrema"].includes(
-                            vol.level
-                        )
-                            ? "d"
-                            : "n"
-                    )
+                    (["Alta", "Extrema"].includes(vol.level) ? "d" : "n")
                 )
             );
         }
-
     } catch (e) {
         caja.textContent = e.message;
     }
 }
 
-// ALMACENAMIENTO DE EVALUACIONES
+// ======================================================
+// ALMACENAMIENTO CORREGIDO
+// ======================================================
 
 async function guarda(r) {
     await api(
-        "/rest/v1/oracle_web_eval?on_conflict=id",
+        "/rest/v1/oracle_web_eval?on_conflict=owner,id",
         {
             method: "POST",
-            prefer:
-                "resolution=merge-duplicates,return=minimal",
+            prefer: "resolution=merge-duplicates,missing=default,return=minimal",
             body: {
                 id: r.id,
                 created: r.created,
@@ -453,92 +367,78 @@ async function guarda(r) {
     );
 }
 
-// RESOLUCIÓN DE PREDICCIONES
+// ======================================================
+// VERIFICACIÓN DE RESULTADOS
+// ======================================================
 
 async function resuelve() {
     for (const r of evals) {
         if (r.estado !== "pendiente") continue;
 
+        const n = { ...r };
+
         const q = (
-            mercados.find(
-                m => m.asset === r.asset
-            )?.quotes || []
-        ).slice().sort(
-            (a, b) => a.at - b.at
-        );
+            mercados.find(m => m.asset === r.asset)?.quotes || []
+        ).slice().sort((a, b) => a.at - b.at);
 
         let cambio = false;
 
-        if (!r.entrada) {
+        if (!n.entrada) {
             const v = q.find(
-                x =>
-                    x.at >= r.inicio &&
-                    x.at <= r.inicio + 3000
+                x => x.at >= n.inicio && x.at <= n.inicio + 3000
             );
 
             if (v) {
-                r.entrada = v;
+                n.entrada = v;
                 cambio = true;
             }
         }
 
-        if (
-            r.entrada &&
-            q.some(x => x.at > r.fin)
-        ) {
+        if (n.entrada && q.some(x => x.at > n.fin)) {
             const v = q.filter(
-                x =>
-                    x.at <= r.fin &&
-                    x.at >= r.fin - 3000
+                x => x.at <= n.fin && x.at >= n.fin - 3000
             ).at(-1);
 
             if (v) {
-                r.salida = v;
+                n.salida = v;
 
-                r.real =
-                    v.price > r.entrada.price
-                        ? "UP"
-                        : v.price < r.entrada.price
-                            ? "DOWN"
-                            : "TIE";
+                n.real =
+                    v.price > n.entrada.price ? "UP" :
+                    v.price < n.entrada.price ? "DOWN" : "TIE";
 
-                r.estado =
-                    r.direccion === "NEUTRAL"
-                        ? "neutral"
-                        : r.real === "TIE"
-                            ? "empate"
-                            : r.real === r.direccion
-                                ? "acierto"
-                                : "error";
+                n.estado =
+                    n.direccion === "NEUTRAL" ? "neutral" :
+                    n.real === "TIE" ? "empate" :
+                    n.real === n.direccion ? "acierto" : "error";
 
                 cambio = true;
             }
         }
 
         if (
-            r.estado === "pendiente" &&
+            n.estado === "pendiente" &&
             (
-                r.lab
-                    ? Date.now() > r.fin + 60000
-                    : desfase != null &&
-                      ahora() > r.fin + 12000
+                n.lab
+                    ? Date.now() > n.fin + 60000
+                    : desfase != null && ahora() > n.fin + 12000
             )
         ) {
-            r.estado = "sin verificar";
+            n.estado = "sin verificar";
             cambio = true;
         }
 
         if (cambio) {
-            await guarda(r);
+            await guarda(n);
+            Object.assign(r, n);
 
-            if (vista !== "mercado") {
-                pinta();
-            }
+            if (vista !== "mercado") pinta();
         }
     }
 }
 
+// ======================================================
 // ANÁLISIS TRADICIONAL
+// ======================================================
 
 async function analiza() {
     if (ocupado) return;
@@ -549,9 +449,7 @@ async function analiza() {
     try {
         const m = actual();
 
-        if (!m) {
-            throw Error("Elige un mercado.");
-        }
+        if (!m) throw Error("Elige un mercado.");
 
         if (!vivo()) {
             throw Error(
@@ -560,9 +458,7 @@ async function analiza() {
         }
 
         if (!cfg.estr.length) {
-            throw Error(
-                "Elige al menos una estrategia."
-            );
+            throw Error("Elige al menos una estrategia.");
         }
 
         vista = "analizando";
@@ -577,39 +473,28 @@ async function analiza() {
             actualizado.asset !== m.asset ||
             !vivo()
         ) {
-            throw Error(
-                "El mercado cambió o perdió conexión."
-            );
+            throw Error("El mercado cambió o perdió conexión.");
         }
 
         const velas = await velasDe(actualizado);
-
         const cerradas = velas.slice(0, -1);
 
         const res = evalua(
             cerradas.slice(-150),
-            niveles15(cerradas)(
-                cerradas.at(-1).timestamp
-            )
+            niveles15(cerradas)(cerradas.at(-1).timestamp)
         );
 
         const vol = closedVolatility(cerradas);
-
         const t = ahora();
 
-        let inicio;
-        let fin;
+        let inicio, fin;
 
         if (cfg.modo === "p80") {
             inicio = t + 20000;
             fin = t + 80000;
         } else {
             inicio = t;
-
-            fin =
-                Math.ceil(
-                    (t + 30000) / 60000
-                ) * 60000 +
+            fin = Math.ceil((t + 30000) / 60000) * 60000 +
                 (cfg.min - 1) * 60000;
         }
 
@@ -622,15 +507,10 @@ async function analiza() {
             min: cfg.min,
             pago: cfg.pago,
             volatilidad: vol,
-            direccion: decide(
-                res,
-                cfg.estr,
-                vol
-            ),
+            direccion: decide(res, cfg.estr, vol),
             inicio,
             fin,
             estado: "pendiente",
-
             estrategias: cfg.estr.map(n => ({
                 n,
                 d: res[n].d,
@@ -641,7 +521,6 @@ async function analiza() {
         await guarda(resultado);
 
         evals.unshift(resultado);
-
         vista = "resultado";
 
     } catch (e) {
@@ -654,37 +533,23 @@ async function analiza() {
     }
 }
 
-// REGISTRO MANUAL DE OPERACIONES DEMO
-
 async function opere(dir) {
     const r = resultado;
-
-    const m = mercados.find(
-        x => x.asset === r.asset
-    );
-
+    const m = mercados.find(x => x.asset === r.asset);
     const monto = Number(cfg.monto);
 
-    if (
-        !vivo() ||
-        !m ||
-        !(monto > 0)
-    ) return;
+    if (!vivo() || !m || !(monto > 0)) return;
 
     if (
         r.modo === "binaria" &&
         ahora() > r.fin - 30000
     ) {
-        aviso =
-            "Ya cerró la hora de compra de este vencimiento.";
-
+        aviso = "Ya cerró la hora de compra de este vencimiento.";
         return pinta();
     }
 
     try {
-        if (!tablas.length) {
-            await nuevaTabla();
-        }
+        if (!tablas.length) await nuevaTabla();
 
         r.operacion = {
             dir,
@@ -696,15 +561,11 @@ async function opere(dir) {
         };
 
         await guarda(r);
-
         aviso = "";
 
     } catch (e) {
         delete r.operacion;
-
-        aviso =
-            "No se guardó la operación: " +
-            e.message;
+        aviso = "No se guardó la operación: " + e.message;
     }
 
     pinta();
@@ -713,12 +574,9 @@ async function opere(dir) {
 function ganancia(r) {
     const o = r.operacion;
 
-    if (!o || !r.salida) {
-        return null;
-    }
+    if (!o || !r.salida) return null;
 
-    const d =
-        r.salida.price - o.precio;
+    const d = r.salida.price - o.precio;
 
     return d === 0
         ? 0
@@ -727,7 +585,9 @@ function ganancia(r) {
             : -o.monto;
 }
 
+// ======================================================
 // TABLAS DE OPERACIONES
+// ======================================================
 
 let tablas = [];
 
@@ -736,7 +596,6 @@ async function cargaTablas() {
         api(
             "/rest/v1/oracle_web_eval?select=data&data->>sesion=eq.true&order=created.desc&limit=200"
         ),
-
         api(
             "/rest/v1/oracle_web_eval?select=data&data->operacion=not.is.null&order=created.desc&limit=1000"
         )
@@ -745,16 +604,10 @@ async function cargaTablas() {
     tablas = (t || []).map(x => x.data);
 
     for (const { data: r } of o || []) {
-        if (
-            !evals.some(x => x.id === r.id)
-        ) {
-            evals.push(r);
-        }
+        if (!evals.some(x => x.id === r.id)) evals.push(r);
     }
 
-    evals.sort(
-        (a, b) => b.created - a.created
-    );
+    evals.sort((a, b) => b.created - a.created);
 }
 
 async function nuevaTabla() {
@@ -765,22 +618,17 @@ async function nuevaTabla() {
     };
 
     await guarda(t);
-
     tablas.unshift(t);
 
     return t;
 }
 
 const nombreEstr = r => {
-    const n = r.estrategias.map(
-        s => s.n
-    );
+    const n = r.estrategias.map(s => s.n);
 
-    return n.length > 4
-        ? "Las 8 (anteriores)"
-        : n.length === 4
-            ? "Las 4"
-            : n.sort().join(", ");
+    return n.length > 4 ? "Las 8 (anteriores)" :
+        n.length === 4 ? "Las 4" :
+        n.sort().join(", ");
 };
 
 function operaciones(v) {
@@ -788,18 +636,14 @@ function operaciones(v) {
         "button",
         "NUEVAS OPERACIONES",
         "ancho principal",
-
         async () => {
             b.disabled = true;
 
             try {
                 await nuevaTabla();
                 aviso = "";
-
             } catch (e) {
-                aviso =
-                    "No se guardó: " +
-                    e.message;
+                aviso = "No se guardó: " + e.message;
             }
 
             pinta();
@@ -824,19 +668,11 @@ function operaciones(v) {
         );
 
         const filas = new Map();
-
-        const total = {
-            a: 0,
-            p: 0,
-            o: 0,
-            g: 0
-        };
+        const total = { a: 0, p: 0, o: 0, g: 0 };
 
         for (const r of ops) {
             const e = nombreEstr(r);
-
-            const clave =
-                r.mercado + "|" + e;
+            const clave = r.mercado + "|" + e;
 
             if (!filas.has(clave)) {
                 filas.set(clave, {
@@ -851,20 +687,11 @@ function operaciones(v) {
 
             const g = ganancia(r);
 
-            for (
-                const x of [
-                    filas.get(clave),
-                    total
-                ]
-            ) {
+            for (const x of [filas.get(clave), total]) {
                 if (g == null || g === 0) {
                     x.o++;
-
                 } else {
-                    g > 0
-                        ? x.a++
-                        : x.p++;
-
+                    g > 0 ? x.a++ : x.p++;
                     x.g += g;
                 }
             }
@@ -879,34 +706,21 @@ function operaciones(v) {
         );
 
         const caja = el("div", null, "tabla");
-
         const tb = el("table");
 
         const fila = (celdas, th) => {
             const tr = el("tr");
 
-            celdas.forEach(([txt, c]) => {
-                tr.append(
-                    el(
-                        th ? "th" : "td",
-                        txt,
-                        c
-                    )
-                );
-            });
+            celdas.forEach(([txt, c]) =>
+                tr.append(el(th ? "th" : "td", txt, c))
+            );
 
             tb.append(tr);
         };
 
         const dinero = g => [
-            (g < 0 ? "−$" : "$") +
-                Math.abs(g).toFixed(2),
-
-            g < 0
-                ? "d"
-                : g > 0
-                    ? "u"
-                    : "n"
+            (g < 0 ? "−$" : "$") + Math.abs(g).toFixed(2),
+            g < 0 ? "d" : g > 0 ? "u" : "n"
         ];
 
         fila([
@@ -936,7 +750,6 @@ function operaciones(v) {
         ], true);
 
         caja.append(tb);
-
         v.append(caja);
 
         if (total.o) {
@@ -951,7 +764,9 @@ function operaciones(v) {
     });
 }
 
-// NAVEGACIÓN PRINCIPAL
+// ======================================================
+// INTERFAZ PRINCIPAL
+// ======================================================
 
 function pinta() {
     const v = $("v");
@@ -961,9 +776,7 @@ function pinta() {
     nav.textContent = "";
     nav.hidden = !sesion;
 
-    if (!sesion) {
-        return login(v);
-    }
+    if (!sesion) return login(v);
 
     for (const [k, t] of [
         ["mercado", "Mercado"],
@@ -978,11 +791,9 @@ function pinta() {
                 "button",
                 t,
                 vista === k ? "sel" : "",
-
                 () => {
                     vista = k;
                     aviso = "";
-
                     pinta();
 
                     if (k === "operaciones") {
@@ -1000,9 +811,7 @@ function pinta() {
     }
 
     if (aviso) {
-        v.append(
-            el("p", aviso, "d c")
-        );
+        v.append(el("p", aviso, "d c"));
     }
 
     ({
@@ -1018,8 +827,6 @@ function pinta() {
     })[vista](v);
 }
 
-// INICIO DE SESIÓN
-
 function login(v) {
     const c = el("input");
     const p = el("input");
@@ -1029,19 +836,16 @@ function login(v) {
     c.autocomplete = "username";
 
     p.type = "password";
-    p.placeholder =
-        "Contraseña del LAB (no la de IQ Option)";
+    p.placeholder = "Contraseña del LAB (no la de IQ Option)";
     p.autocomplete = "current-password";
 
     v.append(
         c,
         p,
-
         el(
             "button",
             "Entrar",
             "ancho principal",
-
             async () => {
                 try {
                     adopta(
@@ -1060,10 +864,9 @@ function login(v) {
                     await arranca();
 
                 } catch (e) {
-                    aviso =
-                        e.status === 400
-                            ? "Correo o contraseña incorrectos."
-                            : e.message;
+                    aviso = e.status === 400
+                        ? "Correo o contraseña incorrectos."
+                        : e.message;
 
                     pinta();
                 }
@@ -1071,28 +874,19 @@ function login(v) {
         )
     );
 
-    if (aviso) {
-        v.append(
-            el("p", aviso, "d c")
-        );
-    }
+    if (aviso) v.append(el("p", aviso, "d c"));
 }
-
-// PANTALLA DE MERCADOS
 
 function mercado(v) {
     v.append(
         el(
             "button",
-
             `Estrategia: ${cfg.estr.length} · ${
                 cfg.modo === "p80"
                     ? "Predictive 80"
                     : "Vencimiento " + cfg.min + " min"
             } ›`,
-
             "ancho",
-
             () => {
                 vista = "ajustes";
                 v.textContent = "";
@@ -1116,17 +910,12 @@ function mercado(v) {
 
     const f = el("div", null, "chips");
 
-    for (const t of [
-        "Todos",
-        "OTC",
-        "Real"
-    ]) {
+    for (const t of ["Todos", "OTC", "Real"]) {
         f.append(
             el(
                 "button",
                 t,
                 filtro === t ? "sel" : "",
-
                 () => {
                     filtro = t;
                     pinta();
@@ -1170,20 +959,12 @@ function lista() {
             filtro === "Todos" ||
             (filtro === "OTC") === /OTC/.test(m.name)
         ) &&
-
-        m.name.toLowerCase().includes(
-            busca.toLowerCase()
-        )
+        m.name.toLowerCase().includes(busca.toLowerCase())
     );
 
-    const clave = ms.map(
-        m => m.asset
-    ).join();
+    const clave = ms.map(m => m.asset).join();
 
-    if (
-        l.dataset.clave !== clave ||
-        !l.children.length
-    ) {
+    if (l.dataset.clave !== clave || !l.children.length) {
         l.textContent = "";
         l.dataset.clave = clave;
 
@@ -1192,25 +973,17 @@ function lista() {
                 "button",
                 null,
                 "fila",
-
                 () => {
                     activo = m.asset;
-
                     pon("co_activo", activo);
-
                     ultimoST = 0;
                     visto = 0;
                     desfase = null;
-
                     lista();
                 }
             );
 
-            b.append(
-                el("span", m.name),
-                el("span")
-            );
-
+            b.append(el("span", m.name), el("span"));
             l.append(b);
         }
 
@@ -1230,37 +1003,30 @@ function lista() {
     ms.forEach((m, k) => {
         const b = l.children[k];
 
-        b.classList.toggle(
-            "sel",
-            m.asset === activo
-        );
-
-        b.lastChild.textContent =
-            String(m.price);
+        b.classList.toggle("sel", m.asset === activo);
+        b.lastChild.textContent = String(m.price);
     });
 
     const m = actual();
 
-    $("estado").textContent =
-        !m
-            ? "Elige un mercado"
-            : vivo()
-                ? "● En vivo"
-                : "○ Esperando precios nuevos";
+    $("estado").textContent = !m
+        ? "Elige un mercado"
+        : vivo()
+            ? "● En vivo"
+            : "○ Esperando precios nuevos";
 
     $("analiza").textContent =
         "Analizar " + (m?.name || "");
 
-    $("analiza").disabled =
-        !m || !vivo();
+    $("analiza").disabled = !m || !vivo();
 }
 
-// CONFIGURACIÓN DE ESTRATEGIAS
+// ======================================================
+// AJUSTES
+// ======================================================
 
 function ajustes(v) {
-    v.append(
-        el("h2", "Estrategias")
-    );
+    v.append(el("h2", "Estrategias"));
 
     const e = el("div", null, "chips");
 
@@ -1269,32 +1035,20 @@ function ajustes(v) {
             el(
                 "button",
                 n,
-                cfg.estr.includes(n)
-                    ? "sel"
-                    : "",
-
+                cfg.estr.includes(n) ? "sel" : "",
                 ev => {
-                    cfg.estr =
-                        cfg.estr.includes(n)
-                            ? cfg.estr.filter(
-                                x => x !== n
-                            )
-                            : [...cfg.estr, n];
+                    cfg.estr = cfg.estr.includes(n)
+                        ? cfg.estr.filter(x => x !== n)
+                        : [...cfg.estr, n];
 
-                    ev.target.classList.toggle(
-                        "sel"
-                    );
-
+                    ev.target.classList.toggle("sel");
                     pon("co_cfg3", cfg);
                 }
             )
         );
     }
 
-    v.append(
-        e,
-        el("h2", "Vencimiento")
-    );
+    v.append(e, el("h2", "Vencimiento"));
 
     const t = el("div", null, "chips");
 
@@ -1308,12 +1062,9 @@ function ajustes(v) {
             el(
                 "button",
                 txt,
-
-                cfg.modo === modo &&
-                cfg.min === min
+                cfg.modo === modo && cfg.min === min
                     ? "sel"
                     : "",
-
                 () => {
                     cfg.modo = modo;
                     cfg.min = min;
@@ -1321,7 +1072,6 @@ function ajustes(v) {
                     pon("co_cfg3", cfg);
 
                     v.textContent = "";
-
                     ajustes(v);
                 }
             )
@@ -1330,12 +1080,10 @@ function ajustes(v) {
 
     v.append(
         t,
-
         el(
             "button",
             "Usar",
             "ancho principal",
-
             () => {
                 vista = "mercado";
                 pinta();
@@ -1344,19 +1092,19 @@ function ajustes(v) {
     );
 }
 
-// BACKTEST EXPLORATORIO
+// ======================================================
+// BACKTEST
+// ======================================================
 
 const cifra = (n, h, nv) => {
-    const c =
-        nv && nv !== "Todas"
-            ? prueba?.cuentaVol?.[n]?.[h]?.[nv]
-            : prueba?.cuenta?.[n]?.[h];
+    const c = nv && nv !== "Todas"
+        ? prueba?.cuentaVol?.[n]?.[h]?.[nv]
+        : prueba?.cuenta?.[n]?.[h];
 
     return c?.n
         ? {
             p: c.g / c.n,
             n: c.n,
-
             m: 1.96 * Math.sqrt(
                 c.g / c.n *
                 (1 - c.g / c.n) /
@@ -1369,33 +1117,20 @@ const cifra = (n, h, nv) => {
 function analisis(v) {
     const b = el(
         "button",
-
-        avance
-            ? "Analizando… "
-            : "Analizar datos históricos",
-
+        avance ? "Analizando…" : "Analizar datos históricos",
         "ancho principal",
-
         async () => {
             if (avance) return;
 
-            avance = "Cargando… ";
+            avance = "Cargando…";
             aviso = "";
-
             pinta();
 
             try {
-                prueba = await comprobar(
-                    api,
-
-                    t => {
-                        avance = t;
-
-                        if (vista === "analisis") {
-                            pinta();
-                        }
-                    }
-                );
+                prueba = await comprobar(api, t => {
+                    avance = t;
+                    if (vista === "analisis") pinta();
+                });
 
                 pon("co_prueba", prueba);
 
@@ -1406,20 +1141,15 @@ function analisis(v) {
 
             avance = "";
 
-            if (vista === "analisis") {
-                pinta();
-            }
+            if (vista === "analisis") pinta();
         }
     );
 
     b.disabled = !!avance;
-
     v.append(b);
 
     if (avance) {
-        return v.append(
-            el("p", avance, "n c")
-        );
+        return v.append(el("p", avance, "n c"));
     }
 
     if (!prueba) {
@@ -1443,9 +1173,7 @@ function analisis(v) {
     }
 
     const nec = 1 / (1 + cfg.pago / 100);
-
-    const dia = t =>
-        new Date(t).toLocaleDateString();
+    const dia = t => new Date(t).toLocaleDateString();
 
     v.append(
         el(
@@ -1457,23 +1185,15 @@ function analisis(v) {
     if (prueba.cuentaVol) {
         const f = el("div", null, "chips");
 
-        for (const nv of [
-            "Todas",
-            ...NIVELES
-        ]) {
+        for (const nv of ["Todas", ...NIVELES]) {
             f.append(
                 el(
                     "button",
                     nv,
-                    nivelFiltro === nv
-                        ? "sel"
-                        : "",
-
+                    nivelFiltro === nv ? "sel" : "",
                     () => {
                         nivelFiltro = nv;
-
                         pon("co_nivel", nivelFiltro);
-
                         pinta();
                     }
                 )
@@ -1482,7 +1202,6 @@ function analisis(v) {
 
         v.append(
             f,
-
             el(
                 "p",
                 "Filtra las señales por la volatilidad del mercado en el momento de analizar.",
@@ -1491,25 +1210,14 @@ function analisis(v) {
         );
     }
 
-    const caja = el(
-        "div",
-        null,
-        "tabla"
-    );
-
+    const caja = el("div", null, "tabla");
     const tb = el("table");
 
     const fila = (c, th) => {
         const tr = el("tr");
 
         for (const [x, cl] of c) {
-            tr.append(
-                el(
-                    th ? "th" : "td",
-                    x,
-                    cl
-                )
-            );
+            tr.append(el(th ? "th" : "td", x, cl));
         }
 
         tb.append(tr);
@@ -1520,26 +1228,15 @@ function analisis(v) {
         ...PLAZOS.map(h => [h + " min"])
     ], true);
 
-    for (const n of [
-        ...NOMBRES,
-        ...CRT
-    ]) {
+    for (const n of [...NOMBRES, ...CRT]) {
         fila([
             [n],
-
             ...PLAZOS.map(h => {
-                const c = cifra(
-                    n,
-                    h,
-                    nivelFiltro
-                );
+                const c = cifra(n, h, nivelFiltro);
 
-                if (!c) {
-                    return ["—", "n"];
-                }
+                if (!c) return ["—", "n"];
 
-                const ok =
-                    c.n / h >= 300 &&
+                const ok = c.n / h >= 300 &&
                     c.p - c.m > nec;
 
                 return [
@@ -1554,13 +1251,11 @@ function analisis(v) {
 
     v.append(
         caja,
-
         el(
             "p",
             `Acierto, margen y (señales). Para no perder necesitas ${(100 * nec).toFixed(1)}%. ★ = lo supera aun restando el margen.`,
             "n"
         ),
-
         el(
             "p",
             "Histórico exploratorio de estrategias individuales; no valida el consenso ni el protocolo LAB. No equivale a rendimiento futuro.",
@@ -1570,16 +1265,14 @@ function analisis(v) {
 }
 
 // ======================================================
-// LABORATORIO 75%
+// LAB V3: ALMACENAMIENTO Y ESTADÍSTICAS
 // ======================================================
 
 function exportLab(filename, data) {
     const u = URL.createObjectURL(
         new Blob(
             [JSON.stringify(data, null, 2)],
-            {
-                type: "application/json"
-            }
+            { type: "application/json" }
         )
     );
 
@@ -1587,25 +1280,17 @@ function exportLab(filename, data) {
 
     a.href = u;
     a.download = filename;
-
     a.click();
 
-    setTimeout(
-        () => URL.revokeObjectURL(u),
-        1000
-    );
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 
 const pct = x =>
-    x == null
-        ? "—"
-        : (x * 100).toFixed(1) + "%";
+    x == null ? "—" : (x * 100).toFixed(1) + "%";
 
 function modelKey() {
-    return "co_lab75_v1_" + sesion?.correo;
+    return "co_lab75_" + LAB_VERSION + "_" + sesion?.correo;
 }
-
-// RECUPERACIÓN DE MODELOS Y PREDICCIONES LAB
 
 async function cargaLab() {
     const all = [];
@@ -1628,34 +1313,21 @@ async function cargaLab() {
 
     pon(modelKey(), labModels);
 
-    for (
-        let offset = 0;
-        ;
-        offset += 500
-    ) {
+    for (let offset = 0; ; offset += 500) {
         const page = await api(
             `/rest/v1/oracle_web_eval?select=data&data->>lab=eq.true&order=created.desc,id.desc&limit=500&offset=${offset}`
         ) || [];
 
-        all.push(
-            ...page.map(x => x.data)
-        );
+        all.push(...page.map(x => x.data));
 
         if (page.length < 500) break;
     }
 
-    evals = evals.filter(
-        x => !x.lab && !x.labModel
-    );
-
+    evals = evals.filter(x => !x.lab && !x.labModel);
     evals.push(...all);
 
-    evals.sort(
-        (a, b) => b.created - a.created
-    );
+    evals.sort((a, b) => b.created - a.created);
 }
-
-// MOSTRAR ESTADÍSTICAS LAB
 
 function labStats(v, title, s, min) {
     if (!s) return;
@@ -1672,11 +1344,7 @@ function labStats(v, title, s, min) {
         par(
             "Aciertos / errores / empates",
             "",
-            s.wins +
-            " / " +
-            s.losses +
-            " / " +
-            s.ties
+            s.wins + " / " + s.losses + " / " + s.ties
         ),
 
         par(
@@ -1689,11 +1357,7 @@ function labStats(v, title, s, min) {
             "Cobertura",
             "",
             pct(s.coverage) +
-            " (" +
-            s.signals +
-            "/" +
-            s.opportunities +
-            ")"
+            " (" + s.signals + "/" + s.opportunities + ")"
         ),
 
         par(
@@ -1712,18 +1376,18 @@ function labStats(v, title, s, min) {
     );
 }
 
-// PANTALLA PRINCIPAL LAB
+// ======================================================
+// LAB V3: INTERFAZ
+// ======================================================
 
 function lab(v) {
     v.append(
-        el(
-            "h2",
-            "LAB 75% · validación a 1 minuto"
-        ),
+        el("h2", "LAB V3 · ML + Qwen"),
 
         el(
             "p",
-            "Investigación demo. Usa 360 velas cerradas consecutivas. Entrada hipotética al inicio del próximo minuto y vencimiento 60 segundos después; sin órdenes automáticas.",
+            OMNIBT_VERSION +
+            " · Investigación demo. ML recibe 360 velas cerradas y Qwen 60. Objetivo: próxima vela completa de 1 minuto; sin órdenes automáticas.",
             "n"
         )
     );
@@ -1738,41 +1402,27 @@ function lab(v) {
         )
     ]);
 
-    if (
-        labAsset == null &&
-        activo != null
-    ) {
+    if (labAsset == null && activo != null) {
         labAsset = activo;
     }
 
     const chooser = el("select");
-
     chooser.className = "ancho";
 
     chooser.append(
-        new Option(
-            "Selecciona mercado",
-            ""
-        )
+        new Option("Selecciona mercado", "")
     );
 
     for (const [a, n] of choices) {
-        chooser.append(
-            new Option(n, String(a))
-        );
+        chooser.append(new Option(n, String(a)));
     }
 
     chooser.value =
-        labAsset == null
-            ? ""
-            : String(labAsset);
+        labAsset == null ? "" : String(labAsset);
 
     chooser.onchange = () => {
-        labAsset =
-            Number(chooser.value) || null;
-
+        labAsset = Number(chooser.value) || null;
         labNotice = "";
-
         pinta();
     };
 
@@ -1783,21 +1433,17 @@ function lab(v) {
             "button",
             "Actualizar mercados e historial LAB",
             "ancho",
-
             async () => {
                 try {
                     await refresca();
                     await cargaLab();
-
                     labNotice = "";
 
                 } catch (e) {
                     labNotice = e.message;
                 }
 
-                if (vista === "lab") {
-                    pinta();
-                }
+                if (vista === "lab") pinta();
             }
         )
     );
@@ -1805,9 +1451,7 @@ function lab(v) {
     const model = labModels[labAsset];
 
     if (labNotice) {
-        v.append(
-            el("p", labNotice, "n c")
-        );
+        v.append(el("p", labNotice, "n c"));
     }
 
     if (labWorking) {
@@ -1822,7 +1466,7 @@ function lab(v) {
         return;
     }
 
-    // ENTRENAMIENTO Y CONGELACIÓN DEL MODELO
+    // Entrenamiento del modelo ML V2 si aún no existe.
 
     if (!model) {
         const b = el(
@@ -1831,26 +1475,15 @@ function lab(v) {
             "ancho principal",
 
             async () => {
-                if (
-                    !labAsset ||
-                    labWorking
-                ) return;
+                if (!labAsset || labWorking) return;
 
                 const asset = labAsset;
-
-                const name =
-                    choices.get(asset);
-
+                const name = choices.get(asset);
                 const ownerKey = modelKey();
-
-                const sessionEmail =
-                    sesion?.correo;
+                const sessionEmail = sesion?.correo;
 
                 labWorking = true;
-
-                labProgress =
-                    "Descargando historial del activo…";
-
+                labProgress = "Descargando historial del activo…";
                 labNotice = "";
 
                 pinta();
@@ -1858,9 +1491,7 @@ function lab(v) {
                 try {
                     const [d] = await api(
                         `/rest/v1/oracle_feed?select=candles&asset=eq.${1000000000000 + asset}`,
-                        {
-                            espera: 120000
-                        }
+                        { espera: 120000 }
                     );
 
                     if (!d?.candles?.length) {
@@ -1871,27 +1502,20 @@ function lab(v) {
 
                     const m = await validateHistory(
                         d.candles,
-
                         {
                             asset,
                             name,
 
                             progress: n => {
                                 labProgress =
-                                    "Evaluando " +
-                                    n +
-                                    " ventanas…";
+                                    "Evaluando " + n + " ventanas…";
 
-                                if (vista === "lab") {
-                                    pinta();
-                                }
+                                if (vista === "lab") pinta();
                             }
                         }
                     );
 
-                    if (
-                        sesion?.correo !== sessionEmail
-                    ) {
+                    if (sesion?.correo !== sessionEmail) {
                         throw Error(
                             "La sesión cambió durante la prueba."
                         );
@@ -1918,10 +1542,7 @@ function lab(v) {
 
                     labModels[asset] = m;
 
-                    pon(
-                        ownerKey,
-                        labModels
-                    );
+                    pon(ownerKey, labModels);
 
                     labNotice =
                         "Experimento congelado en tu cuenta. El bloque de prueba no se usa para elegir estrategias.";
@@ -1932,9 +1553,7 @@ function lab(v) {
                 } finally {
                     labWorking = false;
 
-                    if (vista === "lab") {
-                        pinta();
-                    }
+                    if (vista === "lab") pinta();
                 }
             }
         );
@@ -1943,7 +1562,6 @@ function lab(v) {
 
         v.append(
             b,
-
             el(
                 "p",
                 "Selección: primeros 60% del periodo; calibración: 20%; prueba final: 20%. No se ajusta el candidato según la prueba.",
@@ -1955,10 +1573,7 @@ function lab(v) {
 
         if (diag) {
             v.append(
-                el(
-                    "h2",
-                    "Diagnóstico · bloque de entrenamiento"
-                )
+                el("h2", "Diagnóstico · bloque de entrenamiento")
             );
 
             for (const c of diag.candidates) {
@@ -1966,13 +1581,10 @@ function lab(v) {
                     par(
                         c.name,
                         "",
-
                         pct(c.train.accuracy) +
-                        " · " +
-                        c.train.n +
+                        " · " + c.train.n +
                         " señales · " +
-                        pct(c.train.coverage) +
-                        " cobertura"
+                        pct(c.train.coverage) + " cobertura"
                     )
                 );
             }
@@ -1982,12 +1594,8 @@ function lab(v) {
                     "button",
                     "Exportar diagnóstico JSON",
                     "ancho",
-
                     () => exportLab(
-                        "diagnostico-lab75-" +
-                        labAsset +
-                        ".json",
-
+                        "diagnostico-lab75-" + labAsset + ".json",
                         diag
                     )
                 )
@@ -1997,62 +1605,42 @@ function lab(v) {
         return;
     }
 
-    // RESULTADOS DEL ENTRENAMIENTO
+    const fmt = t => new Date(t).toLocaleString();
 
-    const fmt = t =>
-        new Date(t).toLocaleString();
+    // Estadísticas históricas.
 
     v.append(
-        el(
-            "p",
-            model.name + " · " + LAB_VERSION
-        ),
+        el("p", model.name + " · " + LAB_VERSION),
 
         el(
             "p",
-
             "Periodo: " +
-            fmt(model.start) +
-            " → " +
-            fmt(model.end) +
-            " · " +
-            model.rows +
-            " velas válidas · " +
-            model.eligible +
-            " ventanas.",
-
+            fmt(model.start) + " → " +
+            fmt(model.end) + " · " +
+            model.rows + " velas válidas · " +
+            model.eligible + " ventanas.",
             "n"
         ),
 
         el(
             "p",
-
             "Cortes temporales: " +
-            fmt(model.cut1) +
-            " / " +
-            fmt(model.cut2),
-
+            fmt(model.cut1) + " / " + fmt(model.cut2),
             "n"
         ),
 
         el(
             "h2",
-
             model.qualified
                 ? "Supera criterio histórico preliminar"
                 : "No alcanza el criterio histórico",
-
-            model.qualified
-                ? "u c"
-                : "n c"
+            model.qualified ? "u c" : "n c"
         ),
 
         el(
             "p",
-
             model.selected.name +
-            " · seleccionado únicamente por desempeño en entrenamiento.",
-
+            " · parámetros entrenados en train; umbral elegido en calibración.",
             "n"
         )
     );
@@ -2081,23 +1669,18 @@ function lab(v) {
     v.append(
         el(
             "p",
-
             "Criterio: 75% observado, muestra mínima, cobertura ≥1% y superar la referencia direccional fija sobre las mismas señales. El intervalo es descriptivo: las señales pueden estar correlacionadas.",
-
             "n"
         )
     );
 
-    // RESULTADOS PROSPECTIVOS
+    // Estadísticas prospectivas de ML V2.
 
-    const f = forwardStats(
-        evals,
-        model.modelId
-    );
+    const f = forwardStats(evals, model.modelId);
 
     labStats(
         v,
-        "Comprobación prospectiva demo (cotizaciones)",
+        "ML V2 · prospectivo acumulado (cotizaciones)",
         f,
         MINIMUM.forward
     );
@@ -2117,36 +1700,116 @@ function lab(v) {
 
         el(
             "p",
-
             f.qualified
                 ? "Objetivo prospectivo observado; no es garantía ni autorización para operar."
                 : "Objetivo prospectivo aún no demostrado.",
-
             "n"
         ),
 
         el(
             "p",
-
             "Las métricas históricas usan OHLC; las prospectivas usan cotizaciones observadas cerca de entrada y vencimiento. No son precios de liquidación certificados por IQ.",
-
             "n"
         )
     );
 
-    // REGISTRAR PREDICCIÓN DEMO
+    // COMPARACIÓN DE LOS TRES MOTORES V3.
+
+    const stats = hybridStats(evals, model.modelId);
+
+    v.append(
+        el("h2", "V3 · comparación en las mismas ventanas"),
+
+        par("Ventanas registradas", "", stats.attempts),
+
+        el(
+            "p",
+            "Qwen es un motor independiente; el consenso solo emite dirección cuando los dos coinciden. No se interpreta su puntaje como probabilidad.",
+            "n"
+        )
+    );
+
+    for (const [key, label] of [
+        ["ml", "ML V2"],
+        ["qwen", "Qwen / Groq"],
+        ["consensus", "Consenso V3"]
+    ]) {
+        const a = stats[key];
+
+        v.append(
+            el("h2", label),
+
+            par(
+                "Acierto verificado",
+                "",
+                pct(a.accuracy)
+            ),
+
+            par(
+                "Aciertos / errores / empates",
+                "",
+                a.wins + " / " + a.losses + " / " + a.ties
+            ),
+
+            par(
+                "Direcciones verificadas",
+                "",
+                a.n + " / " + MINIMUM.forward + " mínimo"
+            ),
+
+            par(
+                "Cobertura sobre todas las ventanas",
+                "",
+                pct(a.coverage) +
+                " (" + a.signals + "/" + a.attempts + ")"
+            ),
+
+            par(
+                "Neutrales / no disponible",
+                "",
+                a.neutral + " / " + a.unavailable
+            ),
+
+            par(
+                "Pendientes / sin verificar",
+                "",
+                a.pending + " / " + a.unverified
+            ),
+
+            par(
+                "Referencia direccional fija",
+                "",
+                pct(a.baseline)
+            ),
+
+            par(
+                "IC Wilson orientativo",
+                "",
+                a.interval
+                    ? a.interval.map(pct).join(" a ")
+                    : "—"
+            )
+        );
+    }
+
+    // ==================================================
+    // ANÁLISIS HÍBRIDO EN VIVO
+    // ==================================================
 
     const btn = el(
         "button",
-        "Registrar hipótesis demo (próxima vela)",
+        "Registrar hipótesis V3 (demo)",
         "ancho principal",
 
         async () => {
             if (ocupado) return;
 
             ocupado = true;
+            labNotice = "Preparando análisis V3…";
 
-            labNotice = "";
+            pinta();
+
+            const sessionEmail = sesion?.correo;
 
             try {
                 const asset = model.asset;
@@ -2165,17 +1828,13 @@ function lab(v) {
                     );
                 }
 
-                const vs = await velasDe(
-                    m,
-                    LOOKBACK
-                );
+                const vs = await velasDe(m, LOOKBACK);
+                const closed = vs.slice(0, -1);
 
                 if (
                     actual()?.asset !== asset ||
-
                     actual()?.open_candle?.timestamp !==
                         m.open_candle.timestamp ||
-
                     !vivo()
                 ) {
                     throw Error(
@@ -2183,8 +1842,10 @@ function lab(v) {
                     );
                 }
 
+                // Machine Learning: predicción local.
+
                 const hypothesis = liveHypothesis(
-                    vs.slice(0, -1),
+                    closed,
                     model,
                     m.open_candle.timestamp,
                     ahora()
@@ -2193,10 +1854,11 @@ function lab(v) {
                 await cargaLab();
 
                 if (
-                    evals.some(r =>
-                        r.lab &&
-                        r.asset === asset &&
-                        r.inicio === hypothesis.start
+                    evals.some(
+                        r =>
+                            r.lab &&
+                            r.asset === asset &&
+                            r.inicio === hypothesis.start
                     )
                 ) {
                     throw Error(
@@ -2205,45 +1867,98 @@ function lab(v) {
                 }
 
                 if (
+                    sesion?.correo !== sessionEmail ||
+                    labAsset !== asset ||
                     actual()?.asset !== asset ||
-                    ahora() >= hypothesis.start - 5000 ||
-                    !vivo()
+                    Math.min(
+                        hypothesis.start - ahora(),
+                        hypothesis.start - Date.now()
+                    ) < LEAD_MS
                 ) {
                     throw Error(
-                        "Ya no queda tiempo suficiente para registrar la hipótesis."
+                        "Analiza cuando aún falten al menos 20 segundos para la próxima vela."
                     );
                 }
 
+                // Qwen: análisis externo independiente.
+
+                labNotice = "Consultando Qwen / Groq…";
+
+                if (vista === "lab") pinta();
+
+                const q = await queryQwen(
+                    api,
+                    closed,
+                    hypothesis
+                );
+
+                await refresca();
+
+                // Rechazar respuestas obsoletas o tardías.
+
+                if (
+                    sesion?.correo !== sessionEmail ||
+                    labAsset !== asset ||
+                    actual()?.asset !== asset ||
+                    actual()?.open_candle?.timestamp !==
+                        m.open_candle.timestamp ||
+                    Math.min(
+                        hypothesis.start - ahora(),
+                        hypothesis.start - Date.now()
+                    ) < 5000 ||
+                    !vivo()
+                ) {
+                    throw Error(
+                        "El mercado cambió, se perdió conexión o la respuesta llegó tarde. No se registra."
+                    );
+                }
+
+                // Consenso de ambos motores.
+
+                const engines = buildEngines(hypothesis, q);
+
                 const r = {
                     lab: true,
+
                     labVersion: LAB_VERSION,
+
+                    experimentVersion: OMNIBT_VERSION,
+
                     modelId: model.modelId,
+
                     candidate: model.selected.id,
 
                     id: crypto.randomUUID(),
+
                     created: Math.round(ahora()),
+
                     asset,
+
                     mercado: m.name,
+
                     modo: "lab",
+
                     min: 1,
 
                     sourceCandle: hypothesis.source,
+
                     volatilidad: hypothesis.vol,
+
                     families: hypothesis.families,
 
-                    direccion: hypothesis.direction,
+                    engines,
+
+                    direccion: engines.ml.direction,
+
                     inicio: hypothesis.start,
+
                     fin: hypothesis.end,
 
-                    estado:
-                        hypothesis.direction === "NEUTRAL"
-                            ? "neutral"
-                            : "pendiente",
+                    estado: "pendiente",
 
                     estrategias: [],
 
-                    historicalQualified:
-                        model.qualified
+                    historicalQualified: model.qualified
                 };
 
                 await guarda(r);
@@ -2251,12 +1966,29 @@ function lab(v) {
                 evals.unshift(r);
 
                 labNotice =
-                    "Hipótesis registrada: " +
-                    flecha(r.direccion) +
+                    "V3 registrado · ML: " +
+                    flecha(engines.ml.direction) +
+
+                    " · Qwen: " +
+                    (
+                        q.status === "ok"
+                            ? flecha(q.direction)
+                            : q.error
+                    ) +
+
+                    " · Consenso: " +
+                    (
+                        engines.consensus.status === "ok"
+                            ? flecha(engines.consensus.direction)
+                            : "No disponible"
+                    ) +
+
                     ". Inicio " +
                     fmt(r.inicio) +
+
                     ", fin " +
                     fmt(r.fin) +
+
                     ". Solo demo.";
 
             } catch (e) {
@@ -2265,9 +1997,7 @@ function lab(v) {
             } finally {
                 ocupado = false;
 
-                if (vista === "lab") {
-                    pinta();
-                }
+                if (vista === "lab") pinta();
             }
         }
     );
@@ -2279,14 +2009,14 @@ function lab(v) {
 
         el(
             "p",
-
-            "Mantén IQ Option y esta web abiertos hasta verificar el vencimiento. La hipótesis se registra incluso si el histórico no calificó, exclusivamente con fines de investigación.",
-
+            "Pulsa con al menos 20 segundos antes de la próxima vela; una consulta por ventana. Si se agota la cuota, se registra la indisponibilidad si aún hay tiempo. Mantén IQ Option y esta web abiertos hasta verificar.",
             "n"
         )
     );
 
-    // ÚLTIMAS PREDICCIONES DEL MODELO
+    // ==================================================
+    // HISTORIAL DE HIPÓTESIS V3
+    // ==================================================
 
     const recent = evals.filter(
         r =>
@@ -2295,28 +2025,68 @@ function lab(v) {
     ).slice(0, 20);
 
     if (recent.length) {
-        v.append(
-            el(
-                "h2",
-                "Últimas hipótesis"
-            )
-        );
+        v.append(el("h2", "Últimas hipótesis"));
 
         for (const r of recent) {
             v.append(
                 par(
                     fmt(r.inicio),
                     color(r.direccion),
-
-                    flecha(r.direccion) +
-                    " · " +
-                    r.estado
+                    "ML: " + flecha(r.direccion) +
+                    " · " + r.estado
                 )
             );
+
+            if (
+                r.experimentVersion === OMNIBT_VERSION &&
+                r.engines
+            ) {
+                const q = r.engines.qwen;
+                const c = r.engines.consensus;
+
+                v.append(
+                    par(
+                        "Qwen",
+                        color(q?.direction),
+
+                        q?.status === "ok"
+                            ? flecha(q.direction) +
+                                " · " + q.latencyMs + " ms"
+                            : "No disponible"
+                    ),
+
+                    par(
+                        "Consenso",
+                        color(c?.direction),
+
+                        c?.status === "ok"
+                            ? flecha(c.direction)
+                            : "No disponible"
+                    )
+                );
+
+                if (q?.reason || q?.error) {
+                    v.append(
+                        el("p", q.reason || q.error, "n")
+                    );
+                }
+
+                if (r.real) {
+                    v.append(
+                        par(
+                            "Dirección observada",
+                            color(r.real),
+                            r.real === "TIE"
+                                ? "EMPATE"
+                                : flecha(r.real)
+                        )
+                    );
+                }
+            }
         }
     }
 
-    // EXPORTACIÓN DEL LAB
+    // Exportación completa para evaluación posterior.
 
     v.append(
         el(
@@ -2326,12 +2096,16 @@ function lab(v) {
 
             () => {
                 exportLab(
-                    "lab75-" +
-                    model.asset +
-                    ".json",
-
+                    "lab75-v3-" + model.asset + ".json",
                     {
+                        experimentVersion: OMNIBT_VERSION,
+
                         model,
+
+                        comparison: hybridStats(
+                            evals,
+                            model.modelId
+                        ),
 
                         predictions: evals.filter(
                             r =>
@@ -2345,45 +2119,24 @@ function lab(v) {
     );
 }
 
-// PANTALLA DE CARGA
+// ======================================================
+// RESULTADOS DEL ANÁLISIS TRADICIONAL
+// ======================================================
 
 function analizando(v) {
     v.append(
-        el(
-            "p",
-            "Analizando el mercado",
-            "c"
-        ),
-
-        el(
-            "p",
-            cfg.estr.join(" • "),
-            "n c"
-        ),
-
-        el(
-            "div",
-            null,
-            "giro"
-        )
+        el("p", "Analizando el mercado", "c"),
+        el("p", cfg.estr.join(" • "), "n c"),
+        el("div", null, "giro")
     );
 }
 
-// RESULTADO DEL ANÁLISIS TRADICIONAL
-
 function pantallaResultado(v) {
     const r = resultado;
-
-    const h = r.modo === "p80"
-        ? 1
-        : r.min;
+    const h = r.modo === "p80" ? 1 : r.min;
 
     v.append(
-        el(
-            "p",
-            r.mercado,
-            "n c"
-        ),
+        el("p", r.mercado, "n c"),
 
         el(
             "div",
@@ -2404,8 +2157,8 @@ function pantallaResultado(v) {
             new Date(
                 r.fin - (desfase ?? 0)
             ).toLocaleTimeString() +
-            " · " +
-            r.estado,
+
+            " · " + r.estado,
 
             "n c"
         )
@@ -2415,9 +2168,7 @@ function pantallaResultado(v) {
         v.append(
             el(
                 "p",
-
                 `Volatilidad al analizar: ${r.volatilidad.level} (${r.volatilidad.ratio.toFixed(2)}×)`,
-
                 "c"
             )
         );
@@ -2443,11 +2194,7 @@ function pantallaResultado(v) {
         );
 
     } else if (r.estado === "pendiente") {
-        const d = el(
-            "div",
-            null,
-            "fila"
-        );
+        const d = el("div", null, "fila");
 
         d.append(
             el(
@@ -2470,23 +2217,18 @@ function pantallaResultado(v) {
                 "h2",
                 "Anota tu operación demo en el momento de hacerla"
             ),
+
             d
         );
     }
 
-    v.append(
-        el("h2", "Estrategias utilizadas")
-    );
+    v.append(el("h2", "Estrategias utilizadas"));
 
     for (const s of r.estrategias) {
         const c = cifra(s.n, h);
 
         v.append(
-            par(
-                s.n,
-                color(s.d),
-                flecha(s.d)
-            ),
+            par(s.n, color(s.d), flecha(s.d)),
 
             el(
                 "p",
@@ -2509,7 +2251,6 @@ function pantallaResultado(v) {
             "button",
             "Nuevo análisis",
             "ancho",
-
             () => {
                 vista = "mercado";
                 aviso = "";
@@ -2519,23 +2260,23 @@ function pantallaResultado(v) {
     );
 }
 
+// ======================================================
 // HISTORIAL GENERAL
+// ======================================================
 
 function historial(v) {
     const antiguas = evals.filter(
         r => !r.lab && !r.labModel
     );
 
-    const n = e => antiguas.filter(
-        r => r.estado === e
-    ).length;
+    const n = e =>
+        antiguas.filter(r => r.estado === e).length;
 
     const a = n("acierto");
     const f = n("error");
 
     const neto = evals.reduce(
-        (s, r) =>
-            s + (ganancia(r) ?? 0),
+        (s, r) => s + (ganancia(r) ?? 0),
         0
     );
 
@@ -2549,45 +2290,27 @@ function historial(v) {
         par(
             "Acierto de señales",
             "",
-
             a + f
                 ? (100 * a / (a + f)).toFixed(1) + "%"
                 : "—"
         ),
 
         par(
-            "Necesario con pago " +
-            cfg.pago +
-            "%",
-
+            "Necesario con pago " + cfg.pago + "%",
             "",
-
-            (
-                100 / (1 + cfg.pago / 100)
-            ).toFixed(1) + "%"
+            (100 / (1 + cfg.pago / 100)).toFixed(1) + "%"
         ),
 
         par(
             "Sin señal / sin verificar",
             "",
-
-            n("neutral") +
-            " / " +
-            n("sin verificar")
+            n("neutral") + " / " + n("sin verificar")
         ),
 
         par(
             "Neto de tus operaciones",
-
-            neto < 0
-                ? "d"
-                : "u",
-
-            (
-                neto < 0
-                    ? "−$"
-                    : "$"
-            ) +
+            neto < 0 ? "d" : "u",
+            (neto < 0 ? "−$" : "$") +
             Math.abs(neto).toFixed(2)
         )
     );
@@ -2602,9 +2325,7 @@ function historial(v) {
                 const u = URL.createObjectURL(
                     new Blob(
                         [JSON.stringify(evals)],
-                        {
-                            type: "application/json"
-                        }
+                        { type: "application/json" }
                     )
                 );
 
@@ -2612,13 +2333,9 @@ function historial(v) {
 
                 x.href = u;
                 x.download = "evaluaciones.json";
-
                 x.click();
 
-                setTimeout(
-                    () => URL.revokeObjectURL(u),
-                    1000
-                );
+                setTimeout(() => URL.revokeObjectURL(u), 1000);
             }
         )
     );
@@ -2635,7 +2352,6 @@ function historial(v) {
                 () => {
                     resultado = r;
                     vista = "resultado";
-
                     pinta();
                 }
             )
@@ -2643,15 +2359,13 @@ function historial(v) {
     }
 }
 
+// ======================================================
 // PERFIL
+// ======================================================
 
 function perfil(v) {
     v.append(
-        el(
-            "p",
-            sesion.correo || "",
-            "c"
-        )
+        el("p", sesion.correo || "", "c")
     );
 
     for (const [k, t] of [
@@ -2673,19 +2387,11 @@ function perfil(v) {
             }
         };
 
-        v.append(
-            el("h2", t),
-            i
-        );
+        v.append(el("h2", t), i);
     }
 
     v.append(
-        el(
-            "button",
-            "Cerrar sesión",
-            "ancho",
-            salir
-        ),
+        el("button", "Cerrar sesión", "ancho", salir),
 
         el(
             "p",
@@ -2695,7 +2401,9 @@ function perfil(v) {
     );
 }
 
-// CICLO PRINCIPAL
+// ======================================================
+// CICLO DE ACTUALIZACIÓN
+// ======================================================
 
 async function ciclo() {
     try {
@@ -2709,10 +2417,7 @@ async function ciclo() {
         }
 
     } catch (e) {
-        if (
-            vista === "mercado" &&
-            $("estado")
-        ) {
+        if (vista === "mercado" && $("estado")) {
             $("estado").textContent =
                 "Sin conexión: " + e.message;
         }
@@ -2721,25 +2426,18 @@ async function ciclo() {
     setTimeout(
         ciclo,
 
-        evals.some(
-            r => r.estado === "pendiente"
-        ) ||
+        evals.some(r => r.estado === "pendiente") ||
         vista === "mercado"
             ? 1200
             : 4000
     );
 }
 
-// INICIALIZACIÓN
-
 async function arranca() {
     aviso = "";
     vista = "mercado";
 
-    labModels = lee(
-        "co_lab75_v1_" + sesion.correo,
-        {}
-    );
+    labModels = lee(modelKey(), {});
 
     try {
         evals = (
@@ -2754,17 +2452,18 @@ async function arranca() {
     } catch (e) {
         aviso =
             "No se pudo leer el historial. ¿Ejecutaste supabase.sql? (" +
-            e.message +
-            ")";
+            e.message + ")";
     }
 
     pinta();
 }
 
+// ======================================================
+// INICIO
+// ======================================================
+
 pinta();
 
-if (sesion) {
-    arranca();
-}
+if (sesion) arranca();
 
 ciclo();
