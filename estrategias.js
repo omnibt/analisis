@@ -12,6 +12,7 @@ const ema = (a, n) => {
   for (let i = 1; i < a.length; i++) r.push(a[i] * k + r[i - 1] * (1 - k));
   return r;
 };
+
 function rsi(c, n) {
   let g = 0, p = 0;
   for (let i = c.length - n; i < c.length; i++) {
@@ -101,11 +102,13 @@ export function crt(v) {
   if (a.close < a.open && b.low < a.low && b.close > b.open) return "UP";
   return null;
 }
+
 function tendencia(v) {
   const m = fin => media(v.slice(fin - 20, fin).map(x => x.close));
   const ahora = m(v.length), antes = m(v.length - 5), c = v.at(-1).close;
   return c > ahora && ahora > antes ? "UP" : c < ahora && ahora < antes ? "DOWN" : null;
 }
+
 export const CRT = ["CRT", "CRT a favor de tendencia"];
 
 // --- FUNCIÓN COMPROBAR COMPLETA Y CORREGIDA ---
