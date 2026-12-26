@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="es">
-
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +7,6 @@
 <title>OMNIBT · Qwen V3.2</title>
 
 <style>
-
 :root{
   color-scheme:dark;
   --bg:#101418;
@@ -41,12 +39,7 @@ header{
   flex-wrap:wrap;
 }
 
-h1{
-  font-size:23px;
-  color:var(--gold);
-  margin:0;
-}
-
+h1{font-size:23px;color:var(--gold);margin:0}
 h2{font-size:17px;margin:0 0 12px}
 p{margin:8px 0}
 a{color:var(--gold)}
@@ -72,11 +65,7 @@ button,select{
   padding:11px;
 }
 
-select{
-  width:100%;
-  margin:8px 0;
-}
-
+select{width:100%;margin:8px 0}
 button{cursor:pointer}
 
 button.primary{
@@ -111,15 +100,10 @@ button:disabled{
   color:var(--gold);
 }
 
-#signal{
-  font-size:28px;
-  font-weight:800;
-}
-
+#signal{font-size:28px;font-weight:800}
 .up{color:#66d6a0}
 .down{color:#f18e90}
 .neutral{color:#e7bd50}
-
 .scroll{overflow:auto}
 
 table{
@@ -149,22 +133,16 @@ td,th{
   section{padding:12px}
   .value{font-size:23px}
 }
-
 </style>
 </head>
 
 <body>
-
 <main>
 
 <header>
-
   <h1>OMNIBT · Qwen V3.2</h1>
-
   <a href="./lab31.html">LAB V3.1</a>
-
   <a href="./">Bot principal</a>
-
 </header>
 
 <p class="muted">
@@ -188,34 +166,24 @@ td,th{
   <div class="cards">
 
     <div class="tile">
-
       <small>Hasta la entrada</small>
-
       <div id="countdown" class="value">—</div>
-
       <small id="entry"></small>
-
     </div>
 
     <div class="tile">
-
       <small>Horizonte de análisis</small>
-
       <div id="horizon" class="value">—</div>
-
       <small id="expiry"></small>
-
     </div>
 
   </div>
 
-  <button id="analyze" class="primary" disabled>
+  <button id="analyze" class="primary">
     Analizar ahora (demo)
   </button>
 
-  <p id="status" role="status">
-    Cargando...
-  </p>
+  <p id="status" role="status">Cargando...</p>
 
 </section>
 
@@ -223,14 +191,10 @@ td,th{
 
   <h2>Última hipótesis Qwen</h2>
 
-  <div id="signal" class="neutral">
-    ESPERA
-  </div>
+  <div id="signal" class="neutral">ESPERA</div>
 
   <p id="confidence" class="muted"></p>
-
   <p id="reason"></p>
-
   <p id="resultTime" class="muted"></p>
 
   <div class="scroll">
@@ -238,16 +202,12 @@ td,th{
     <table>
 
       <thead>
-
         <tr>
-
           <th>Estrategia</th>
           <th>Dirección</th>
           <th>Fuerza subjetiva</th>
           <th>Motivo</th>
-
         </tr>
-
       </thead>
 
       <tbody id="details"></tbody>
@@ -281,9 +241,11 @@ td,th{
     minuto para predecir la siguiente.
     Se detiene si Groq agota la cuota gratuita
     o si hay un error de permisos.
-    El botón manual sigue disponible en ventanas
-    sin hipótesis. No ejecuta órdenes ni
-    reentrena los pesos de Qwen.
+    El botón manual permite repetir una consulta.
+    Para las estadísticas solo cuenta la primera
+    hipótesis válida por vela objetivo.
+    No ejecuta órdenes ni reentrena los pesos
+    de Qwen.
   </small>
 
 </section>
@@ -295,23 +257,15 @@ td,th{
   <div class="cards">
 
     <div class="tile">
-
       <small>Aciertos verificados</small>
-
       <div class="value" id="accuracy">—</div>
-
       <small id="interval"></small>
-
     </div>
 
     <div class="tile">
-
       <small>Direcciones verificadas</small>
-
       <div class="value" id="sample">0</div>
-
       <small>Mínimo inicial: 100</small>
-
     </div>
 
   </div>
@@ -327,16 +281,12 @@ td,th{
     <table>
 
       <thead>
-
         <tr>
-
           <th>Estrategia</th>
           <th>Aciertos</th>
           <th>Errores</th>
           <th>Efectividad</th>
-
         </tr>
-
       </thead>
 
       <tbody id="memory"></tbody>
@@ -629,10 +579,97 @@ function fresh(f=active()){
 function registered(t){
 
   return rows.some(
+
     r=>Number(r.target_start)===t
+
   );
 
 }
+
+// =======================================
+// PREDICCION PRINCIPAL POR VELA
+// =======================================
+
+function windowKey(r){
+
+  return [
+
+    r.asset??asset,
+
+    r.version??VERSION,
+
+    r.target_start
+
+  ].join("|");
+
+}
+
+function primaryRows(list){
+
+  const groups=new Map();
+
+  for(const r of list){
+
+    const ft=Date.parse(r.frozen_at);
+
+    if(
+
+      r.status!=="ready"||
+
+      !r.reply||
+
+      !Number.isFinite(ft)||
+
+      ft>=Number(r.target_start)
+
+    )continue;
+
+    const key=windowKey(r);
+
+    const old=groups.get(key);
+
+    if(
+
+      !old||
+
+      ft<Date.parse(old.frozen_at)||
+
+      (
+
+        ft===Date.parse(old.frozen_at)&&
+
+        (
+
+          String(r.frozen_at)<
+            String(old.frozen_at)||
+
+          (
+
+            r.frozen_at===old.frozen_at&&
+
+            String(r.id)<String(old.id)
+
+          )
+
+        )
+
+      )
+
+    ){
+
+      groups.set(key,r);
+
+    }
+
+  }
+
+  return [...groups.values()];
+
+}
+
+// =======================================
+// RELOJ DINAMICO
+// =======================================
 
 function clock(){
 
@@ -658,12 +695,10 @@ function clock(){
 
     :"Sin cotizaciones recientes del mercado seleccionado";
 
-  $("analyze").disabled=
+  // El botón permanece habilitado,
+  // excepto durante una solicitud activa.
 
-    busy||
-    !fresh()||
-    left<4||
-    registered(t);
+  $("analyze").disabled=busy;
 
   $("start").disabled=!!run||!asset;
 
@@ -804,6 +839,13 @@ function show(r){
 
   $("reason").textContent=q.reason;
 
+  const principal=primaryRows(rows).find(
+
+    x=>Number(x.target_start)
+      ===Number(r.target_start)
+
+  );
+
   $("resultTime").textContent=
 
     direction(q.direction)+
@@ -814,7 +856,25 @@ function show(r){
 
     " · Fin "+
 
-    time(Number(r.target_end));
+    time(Number(r.target_end))+
+
+    (
+
+      principal
+
+        ?(
+
+          principal.id===r.id
+
+            ?" · Principal"
+
+            :" · Reanálisis adicional"
+
+        )
+
+        :""
+
+    );
 
   for(const k of Object.keys(names)){
 
@@ -872,13 +932,28 @@ function wilson(w,n){
 
 function metrics(){
 
-  const v=rows.filter(
-    r=>r.status==="ready"
-  );
+  // Únicamente la primera hipótesis
+  // válida de cada vela cuenta.
+
+  const v=primaryRows(rows);
 
   const valid=v.filter(
     r=>isDir(r.outcome)
   );
+
+  const keys=new Set(
+    rows.map(windowKey)
+  );
+
+  const primaryKeys=new Set(
+    v.map(windowKey)
+  );
+
+  const additional=
+
+    rows.filter(
+      r=>r.status==="ready"
+    ).length-v.length;
 
   const scored=valid.filter(
     r=>isDir(r.direction)
@@ -906,9 +981,17 @@ function metrics(){
 
     :"Sin muestra";
 
-  const unavailable=rows.filter(
-    r=>r.status==="unavailable"
-  ).length;
+  const unavailable=new Set(
+
+    rows.filter(
+
+      r=>!primaryKeys.has(windowKey(r))&&
+
+      r.status==="unavailable"
+
+    ).map(windowKey)
+
+  ).size;
 
   const neutral=v.filter(
     r=>r.direction==="NEUTRAL"
@@ -936,9 +1019,17 @@ function metrics(){
 
     " errores · "+
 
-    rows.length+
+    keys.size+
 
     " ventanas · "+
+
+    rows.length+
+
+    " consultas registradas · "+
+
+    additional+
+
+    " reanálisis fuera de la muestra principal · "+
 
     neutral+
 
@@ -962,11 +1053,11 @@ function metrics(){
 
     pct(
 
-      rows.length
+      keys.size
 
         ?v.filter(
           r=>isDir(r.direction)
-        ).length/rows.length
+        ).length/keys.size
 
         :NaN
 
@@ -989,14 +1080,18 @@ function metrics(){
   for(const k of Object.keys(names)){
 
     const a=valid.filter(
+
       r=>isDir(
         r.reply?.strategies?.[k]?.direction
       )
+
     );
 
     const wins=a.filter(
+
       r=>r.reply.strategies[k].direction
         ===r.outcome
+
     ).length;
 
     rowTo(
@@ -1054,7 +1149,7 @@ async function fetchRows(
 
       "&select="+fields+
 
-      "&order=target_start.desc,id.desc"+
+      "&order=target_start.desc,created_at.desc,id.desc"+
 
       "&limit=500&offset="+offset
 
@@ -1193,12 +1288,21 @@ async function updateMarkets(){
 }
 
 // =======================================
-// MOTOR DE ANALISIS
+// ANALISIS MANUAL ILIMITADO POR VELA
+// SUJETO A LA CUOTA DE GROQ
 // =======================================
 
 async function analyze(source="manual"){
 
-  if(busy||!asset)return;
+  if(busy)return;
+
+  if(!asset){
+
+    status("Selecciona un mercado.");
+
+    return;
+
+  }
 
   const t=target();
 
@@ -1207,17 +1311,25 @@ async function analyze(source="manual"){
   if(!fresh()||t-Date.now()<4000){
 
     status(
+
       "Datos insuficientes o quedan menos de 4 s; espera la siguiente vela."
+
     );
 
     return;
 
   }
 
-  if(registered(t)){
+  // Solo el modo nocturno evita repetirse.
+  // El modo manual puede consultar
+  // nuevamente la misma vela objetivo.
+
+  if(source==="night"&&registered(t)){
 
     status(
+
       "Esta ventana ya tiene una hipótesis registrada."
+
     );
 
     return;
@@ -1327,8 +1439,11 @@ async function analyze(source="manual"){
     }catch(e){
 
       status(
+
         "No se pudo actualizar el registro: "+
+
         e.message
+
       );
 
     }
@@ -1340,7 +1455,7 @@ async function analyze(source="manual"){
 }
 
 // =======================================
-// INVESTIGACION AUTOMATICA POR VELA
+// INVESTIGACION NOCTURNA POR VELA
 // =======================================
 
 async function poll(){
@@ -1398,13 +1513,12 @@ async function poll(){
 
     if(run){
 
-      // Detectar el comienzo de una nueva
-      // ventana predictiva.
-
       if(t>run.lastTarget){
 
         const gaps=Math.round(
+
           (t-run.lastTarget)/M
+
         );
 
         if(
@@ -1427,19 +1541,11 @@ async function poll(){
 
       }
 
-      // No duplicar una hipótesis que ya
-      // fue registrada manualmente.
-
       if(registered(t)){
 
         run.handled=true;
 
       }
-
-      // Evaluar cada vela entre los
-      // segundos 12 y 46 de su formación.
-      // El objetivo será siempre la
-      // siguiente vela completa.
 
       if(
 
@@ -1566,7 +1672,7 @@ $("stop").onclick=()=>{
 };
 
 // =======================================
-// EXPORTACION DE RESULTADOS
+// EXPORTACION JSON
 // =======================================
 
 $("export").onclick=async()=>{
@@ -1575,13 +1681,25 @@ $("export").onclick=async()=>{
 
     if(!asset){
 
-      throw Error("Selecciona un mercado.");
+      throw Error(
+        "Selecciona un mercado."
+      );
 
     }
 
     const predictions=await fetchRows(
       asset,
       true
+    );
+
+    const primaryIds=new Set(
+
+      primaryRows(predictions).map(
+
+        r=>r.id
+
+      )
+
     );
 
     const blob=new Blob(
@@ -1599,7 +1717,23 @@ $("export").onclick=async()=>{
             exportedAt:
               new Date().toISOString(),
 
-            predictions
+            evaluationRule:
+
+              "Primera hipótesis válida congelada por mercado, versión y vela objetivo; el resto son reanálisis.",
+
+            predictions:predictions.map(
+
+              r=>({
+
+                ...r,
+
+                evaluationPrimary:
+
+                  primaryIds.has(r.id)
+
+              })
+
+            )
 
           },
 
@@ -1645,6 +1779,5 @@ setInterval(poll,4000);
 poll();
 
 </script>
-
 </body>
 </html>
