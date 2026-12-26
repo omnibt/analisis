@@ -1,5 +1,5 @@
 import { activeMarkets, volatility } from "./market.mjs";
-import { NOMBRES, PLAZOS, niveles15, analiza as evalua, decide, comprobar, CRT } from "./estrategias.js";
+import { NOMBRES, PLAZOS, niveles15, analiza as evalua, decide, comprobar, CRT, NIVELES } from "./estrategias.js";
 
 const URL_P = "https://mqljvgyzpsxcchghlqnk.supabase.co";
 const PK = "sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
@@ -11,7 +11,7 @@ const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch
 let sesion = lee("co_sesion", null), cfg = lee("co_cfg3", { estr: NOMBRES, modo: "binaria", min: 1, pago: 85, monto: 1 });
 if (!cfg.patrones) { cfg.estr = [NOMBRES[0]]; cfg.patrones = true; pon("co_cfg3", cfg) }
 
-let vista = "mercado", mercados = [], activo = lee("co_activo", null), filtro = "Todos", busca = "", evals = [], prueba = lee("co_prueba", null), avance = "", resultado = null, aviso = "", desfase = null, visto = 0, ultimoST = 0, ocupado = false;
+let vista = "mercado", mercados = [], activo = lee("co_activo", null), filtro = "Todos", busca = "", evals = [], prueba = lee("co_prueba", null), avance = "", resultado = null, aviso = "", desfase = null, visto = 0, ultimoST = 0, ocupado = false, nivelFiltro = lee("co_nivel", "Todas");
 
 function el(tag, texto, clase, al) { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (clase) e.className = clase; if (al) e.onclick = al; return e }
 const par = (t, s, v) => { const f = el("div", null, "fila"); f.append(el("span", t), el("span", v, s)); return f };
@@ -217,7 +217,7 @@ function ajustes(v) {
 }
 
 // ---------- Análisis con datos históricos (BACKTEST) ----------
-const cifra = (n, h) => { const c = prueba?.cuenta?.[n]?.[h]; return c?.n ? { p: c.g / c.n, n: c.n, m: 1.96 * Math.sqrt(c.g / c.n * (1 - c.g / c.n) / (c.n / h)) } : null };
+const cifra = (n, h, nv) => { const c = nv && nv !== "Todas" ? prueba?.cuentaVol?.[n]?.[h]?.[nv] : prueba?.cuenta?.[n]?.[h]; return c?.n ? { p: c.g / c.n, n: c.n, m: 1.96 * Math.sqrt(c.g / c.n * (1 - c.g / c.n) / (c.n / h)) } : null };
 
 function analisis(v) {
     // AQUÍ ESTÁ LA CLAVE: Llamamos a comprobar() importado de estrategias.js
@@ -239,12 +239,18 @@ function analisis(v) {
     const nec = 1 / (1 + cfg.pago / 100), dia = t => new Date(t).toLocaleDateString();
     v.append(el("h2", `${prueba.velas} velas · ${prueba.mercados} mercado(s) · ${dia(prueba.desde)} a ${dia(prueba.hasta)}`));
 
+    if (prueba.cuentaVol) {
+        const f = el("div", null, "chips");
+        for (const nv of ["Todas", ...NIVELES]) f.append(el("button", nv, nivelFiltro === nv ? "sel" : "", () => { nivelFiltro = nv; pon("co_nivel", nivelFiltro); pinta() }));
+        v.append(f, el("p", "Filtra las señales por la volatilidad del mercado en el momento de analizar.", "n"));
+    }
+
     const caja = el("div", null, "tabla"), tb = el("table"), fila = (c, th) => { const tr = el("tr"); for (const [x, cl] of c) tr.append(el(th ? "th" : "td", x, cl)); tb.append(tr) };
     fila([["Estrategia"], ...PLAZOS.map(h => [h + " min"])], true);
 
     for (const n of [...NOMBRES, ...CRT]) {
         fila([[n], ...PLAZOS.map(h => {
-            const c = cifra(n, h); if (!c) return ["—", "n"];
+            const c = cifra(n, h, nivelFiltro); if (!c) return ["—", "n"];
             const ok = c.n / h >= 300 && c.p - c.m > nec;
             return [`${ok ? "★ " : ""}${(100 * c.p).toFixed(1)}% ±${(100 * c.m).toFixed(1)} (${c.n})`, ok ? "u" : "n"]
         })]);
