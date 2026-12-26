@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+
+<title>OMNIBT · Qwen V3.2</title>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#101418;
+  --card:#1b222b;
+  --gold:#e7bd50;
+  --muted:#a8b4c3;
+  --ok:#66d6a0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#f0f3f7;
+  font:15px/1.5 system-ui,sans-serif;
+}
+main{
+  max-width:880px;
+  margin:auto;
+  padding:22px 14px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+h1{
+  font-size:23px;
+  color:var(--gold);
+  margin:0;
+}
+h2{font-size:17px;margin:0 0 12px}
+p{margin:8px 0}
+a{color:var(--gold)}
+section{
+  background:var(--card);
+  border:1px solid #33404c;
+  border-radius:12px;
+  margin:14px 0;
+  padding:16px;
+}
+label,small,.muted{color:var(--muted)}
+button,select{
+  font:inherit;
+  border:1px solid #465261;
+  border-radius:8px;
+  background:#23303a;
+  color:#fff;
+  padding:11px;
+}
+select{width:100%;margin:8px 0}
+button{cursor:pointer}
+button.primary{
+  background:var(--gold);
+  color:#121212;
+  font-weight:700;
+  width:100%;
+  border:0;
+}
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:12px 0;
+}
+.tile{
+  background:#101820;
+  border-radius:8px;
+  padding:12px;
+}
+.value{
+  font-size:27px;
+  font-weight:bold;
+  color:var(--gold);
+}
+#signal{font-size:28px;font-weight:800}
+.up{color:#66d6a0}
+.down{color:#f18e90}
+.neutral{color:#e7bd50}
+.scroll{overflow:auto}
+table{
+  border-collapse:collapse;
+  width:100%;
+  white-space:nowrap;
+}
+td,th{
+  padding:8px;
+  border-bottom:1px solid #38414a;
+  text-align:left;
+  font-size:13px;
+}
+#status{overflow-wrap:anywhere}
+#reason{white-space:pre-wrap}
+.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+@media(max-width:500px){
+  main{padding:12px}
+  section{padding:12px}
+  .value{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <h1>OMNIBT · Qwen V3.2</h1>
+  <a href="./lab31.html">LAB V3.1</a>
+  <a href="./">Bot principal</a>
+</header>
+
+<p class="muted">
+Investigación demo. La hipótesis se refiere a la
+próxima vela completa de un minuto.
+No ejecuta órdenes.
+</p>
+
+<section>
+
+  <label for="asset">
+    Mercado conectado
+  </label>
+
+  <select id="asset">
+    <option value="">
+      Buscando mercados...
+    </option>
+  </select>
+
+  <p id="feed" class="muted">
+    Esperando datos
+  </p>
+
+  <div class="cards">
+
+    <div class="tile">
+      <small>Hasta la entrada</small>
+      <div id="countdown" class="value">—</div>
+      <small id="entry"></small>
+    </div>
+
+    <div class="tile">
+      <small>Horizonte de análisis</small>
+      <div id="horizon" class="value">—</div>
+      <small id="expiry"></small>
+    </div>
+
+  </div>
+
+  <button id="analyze"
+          class="primary"
+          disabled>
+    Analizar ahora (demo)
+  </button>
+
+  <p id="status" role="status">
+    Cargando...
+  </p>
+
+</section>
+
+<section>
+
+  <h2>Última hipótesis Qwen</h2>
+
+  <div id="signal" class="neutral">
+    ESPERA
+  </div>
+
+  <p id="confidence" class="muted"></p>
+
+  <p id="reason"></p>
+
+  <p id="resultTime" class="muted"></p>
+
+  <div class="scroll">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Estrategia</th>
+          <th>Dirección</th>
+          <th>Fuerza subjetiva</th>
+          <th>Motivo</th>
+        </tr>
+      </thead>
+
+      <tbody id="details"></tbody>
+
+    </table>
+
+  </div>
+
+</section>
+
+<section>
+
+  <h2>Investigación nocturna opcional</h2>
+
+  <p id="night">Desactivada</p>
+
+  <div class="actions">
+
+    <button id="start">
+      Iniciar 8 horas
+    </button>
+
+    <button id="stop" disabled>
+      Detener
+    </button>
+
+  </div>
+
+  <small>
+    Una consulta cada diez minutos en modo nocturno.
+    El botón manual funciona independientemente
+    del intervalo. Mantén IQ Option y esta página
+    activos. No reentrena los pesos de Qwen.
+  </small>
+
+</section>
+
+<section>
+
+  <h2>
+    Evaluación prospectiva · objetivo 90%
+  </h2>
+
+  <div class="cards">
+
+    <div class="tile">
+
+      <small>Aciertos verificados</small>
+
+      <div class="value" id="accuracy">
+        —
+      </div>
+
+      <small id="interval"></small>
+
+    </div>
+
+    <div class="tile">
+
+      <small>Direcciones verificadas</small>
+
+      <div class="value" id="sample">
+        0
+      </div>
+
+      <small>Mínimo inicial: 100</small>
+
+    </div>
+
+  </div>
+
+  <p id="summary" class="muted"></p>
+
+  <p id="verdict"></p>
+
+  <h2>Memoria por estrategia</h2>
+
+  <div class="scroll">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Estrategia</th>
+          <th>Aciertos</th>
+          <th>Errores</th>
+          <th>Efectividad</th>
+        </tr>
+      </thead>
+
+      <tbody id="memory"></tbody>
+
+    </table>
+
+  </div>
+
+  <p class="muted">
+    La memoria registra resultados observados;
+    todavía no cambia automáticamente el motor
+    ni calibra sus puntuaciones.
+  </p>
+
+  <button id="export">
+    Exportar JSON completo
+  </button>
+
+</section>
+
+</main>
+
+<script type="module">
+
+// =====================================
+// CONFIGURACION
+// =====================================
+
+const API =
+  "https://mqljvgyzpsxcchghlqnk.supabase.co";
+
+const PK =
+  "sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
+
+const M = 60000;
+
+const VERSION = "qwen-v32.0";
+
+const $ = id => document.getElementById(id);
+
+const names = {
+
+  continuacion: "Continuación",
+
+  reversion: "Reversión",
+
+  ruptura: "Ruptura",
+
+  rebote: "Rebote",
+
+  impulso: "Impulso",
+
+  compresion: "Compresión"
+
+};
+
+const direction = d =>
+
+  d === "UP"
+    ? "ALZA"
+    : d === "DOWN"
+      ? "BAJA"
+      : "ESPERA";
+
+const isDir = d =>
+  d === "UP" || d === "DOWN";
+
+const pct = n =>
+
+  Number.isFinite(n)
+    ? (100 * n).toFixed(1) + "%"
+    : "—";
+
+const time = t =>
+
+  new Date(t).toLocaleTimeString(
+    "es-SV",
+    {
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZone: "America/El_Salvador"
+    }
+  );
+
+const status = s => {
+  $("status").textContent = s;
+};
+
+let markets = [];
+let asset = null;
+let rows = [];
+
+let busy = false;
+let polling = false;
+let run = null;
+let lastResult = null;
+
+let loadingRows = false;
+let lastFetch = 0;
+let refreshing = null;
+let initial = true;
+
+// =====================================
+// SESION SUPABASE
+// =====================================
+
+function session() {
+
+  try {
+
+    return JSON.parse(
+      localStorage.getItem("co_sesion")
+    );
+
+  } catch {
+
+    return null;
+  }
+}
+
+async function request(
+  path,
+  token,
+  method = "GET",
+  body,
+  timeout = 8000
+) {
+
+  const headers = {
+
+    apikey: PK,
+
+    "Content-Type": "application/json"
+
+  };
+
+  if (token) {
+    headers.Authorization = "Bearer " + token;
+  }
+
+  const r = await fetch(
+
+    API + path,
+
+    {
+      method,
+      headers,
+
+      body: body === undefined
+        ? undefined
+        : JSON.stringify(body),
+
+      signal: AbortSignal.timeout(timeout)
+    }
+
+  );
+
+  const t = await r.text();
+
+  let j;
+
+  try {
+
+    j = t ? JSON.parse(t) : null;
+
+  } catch {
+
+    j = null;
+  }
+
+  if (!r.ok) {
+
+    throw Object.assign(
+
+      new Error(
+        j?.error ||
+        j?.message ||
+        "HTTP " + r.status
+      ),
+
+      { status: r.status }
+
+    );
+  }
+
+  return j;
+}
+
+async function token() {
+
+  let s = session();
+
+  if (!s?.a || !s?.r) {
+
+    throw Error(
+      "Inicia sesión en el bot principal y vuelve aquí."
+    );
+  }
+
+  if (s.exp > Date.now() + 60000) {
+
+    return s.a;
+  }
+
+  refreshing ??= (
+
+    async () => {
+
+      const old = session();
+
+      const j = await request(
+
+        "/auth/v1/token?grant_type=refresh_token",
+
+        null,
+
+        "POST",
+
+        {
+          refresh_token: old.r
+        }
+      );
+
+      localStorage.setItem(
+
+        "co_sesion",
+
+        JSON.stringify({
+
+          a: j.access_token,
+
+          r: j.refresh_token,
+
+          exp:
+            Date.now() +
+            (j.expires_in || 3600) * 1000,
+
+          correo:
+            j.user?.email || old.correo
+
+        })
+      );
+
+      return j.access_token;
+
+    }
+
+  )().finally(() => refreshing = null);
+
+  return refreshing;
+}
+
+async function api(
+  path,
+  method = "GET",
+  body,
+  timeout
+) {
+
+  return request(
+
+    path,
+
+    await token(),
+
+    method,
+
+    body,
+
+    timeout
+  );
+}
+
+// =====================================
+// RELOJ Y MERCADOS
+// =====================================
+
+function active() {
+
+  return markets.find(
+    x => Number(x.asset) === asset
+  );
+}
+
+function target() {
+
+  return Math.floor(
+    Date.now() / M
+  ) * M + M;
+}
+
+function fresh(f = active()) {
+
+  return !!f &&
+
+    Math.abs(
+      Date.now() - Number(f.server_time)
+    ) < 8000 &&
+
+    Number(f.open_candle?.timestamp) + M
+      === target();
+}
+
+function registered(t) {
+
+  return rows.some(
+    r => Number(r.target_start) === t
+  );
+}
+
+function clock() {
+
+  const t = target();
+
+  const left = Math.ceil(
+    (t - Date.now()) / 1000
+  );
+
+  $("countdown").textContent = left + " s";
+
+  $("horizon").textContent = left + 60 + " s";
+
+  $("entry").textContent =
+    "Entrada: " + time(t);
+
+  $("expiry").textContent =
+    "Vencimiento: " + time(t + M);
+
+  $("feed").textContent = fresh()
+
+    ? "Datos recientes"
+
+    : "Sin cotizaciones recientes del mercado seleccionado";
+
+  $("analyze").disabled =
+
+    busy ||
+    !fresh() ||
+    left < 4 ||
+    registered(t);
+
+  $("start").disabled = !!run || !asset;
+
+  $("stop").disabled = !run;
+
+  $("asset").disabled = busy || !!run;
+
+  if (run && Date.now() >= run.end) {
+
+    run = null;
+
+    $("night").textContent =
+      "Sesión finalizada.";
+  }
+
+  if (run) {
+
+    $("night").textContent =
+
+      "Activo hasta " +
+
+      time(run.end) +
+
+      " · " +
+
+      run.calls +
+
+      " consultas automáticas";
+  }
+
+  if (lastResult?.reply) {
+    paintSignal(lastResult);
+  }
+}
+
+// =====================================
+// RESULTADOS QWEN
+// =====================================
+
+function rowTo(tbody, values) {
+
+  const tr = document.createElement("tr");
+
+  for (const v of values) {
+
+    const td = document.createElement("td");
+
+    td.textContent = v;
+
+    tr.append(td);
+  }
+
+  tbody.append(tr);
+}
+
+function paintSignal(r) {
+
+  const q = r.reply;
+
+  const t = Date.now();
+
+  $("signal").textContent =
+
+    direction(q.direction) +
+
+    (
+      t >= Number(r.target_end)
+
+        ? " · FINALIZADA"
+
+        : t >= Number(r.target_start)
+
+          ? " · EN EVALUACIÓN"
+
+          : ""
+    );
+
+  $("signal").className =
+
+    q.direction === "UP"
+
+      ? "up"
+
+      : q.direction === "DOWN"
+
+        ? "down"
+
+        : "neutral";
+}
+
+function show(r) {
+
+  lastResult = r;
+
+  $("details").replaceChildren();
+
+  const q = r?.reply;
+
+  if (!q) {
+
+    $("signal").textContent = "ESPERA";
+
+    $("signal").className = "neutral";
+
+    $("confidence").textContent = "";
+
+    $("reason").textContent = r?.error || "";
+
+    $("resultTime").textContent = "";
+
+    return;
+  }
+
+  paintSignal(r);
+
+  $("confidence").textContent =
+
+    "Sesgo subjetivo al alza: " +
+
+    pct(q.scoreUp) +
+
+    " (no calibrado)";
+
+  $("reason").textContent = q.reason;
+
+  $("resultTime").textContent =
+
+    direction(q.direction) +
+
+    " · Entrada " +
+
+    time(Number(r.target_start)) +
+
+    " · Fin " +
+
+    time(Number(r.target_end));
+
+  for (const k of Object.keys(names)) {
+
+    const v = q.strategies?.[k];
+
+    if (v) {
+
+      rowTo(
+
+        $("details"),
+
+        [
+
+          names[k],
+
+          direction(v.direction),
+
+          pct(v.strength),
+
+          v.reason
+
+        ]
+      );
+    }
+  }
+}
+
+// =====================================
+// ESTADISTICAS Y MEMORIA
+// =====================================
+
+function wilson(w, n) {
+
+  if (!n) return null;
+
+  const p = w / n;
+
+  const z = 1.96;
+
+  const d = 1 + z * z / n;
+
+  const h = z * Math.sqrt(
+
+    p * (1 - p) / n +
+
+    z * z / (4 * n * n)
+
+  ) / d;
+
+  const m = (
+
+    p + z * z / (2 * n)
+
+  ) / d;
+
+  return [m - h, m + h];
+}
+
+function metrics() {
+
+  const v = rows.filter(
+    r => r.status === "ready"
+  );
+
+  const valid = v.filter(
+    r => isDir(r.outcome)
+  );
+
+  const scored = valid.filter(
+    r => isDir(r.direction)
+  );
+
+  const w = scored.filter(
+    r => r.direction === r.outcome
+  ).length;
+
+  const n = scored.length;
+
+  const ic = wilson(w, n);
+
+  $("accuracy").textContent =
+
+    pct(n ? w / n : NaN);
+
+  $("sample").textContent = n;
+
+  $("interval").textContent = ic
+
+    ? "IC Wilson 95%: " +
+      pct(ic[0]) +
+      " – " +
+      pct(ic[1])
+
+    : "Sin muestra";
+
+  const unavailable = rows.filter(
+    r => r.status === "unavailable"
+  ).length;
+
+  const neutral = v.filter(
+    r => r.direction === "NEUTRAL"
+  ).length;
+
+  const pending = v.filter(
+    r => r.outcome === null
+  ).length;
+
+  const lost = v.filter(
+    r => r.outcome === "UNVERIFIED"
+  ).length;
+
+  const ties = v.filter(
+    r => r.outcome === "TIE"
+  ).length;
+
+  $("summary").textContent =
+
+    w +
+
+    " aciertos / " +
+
+    (n - w) +
+
+    " errores · " +
+
+    rows.length +
+
+    " ventanas · " +
+
+    neutral +
+
+    " neutras · " +
+
+    ties +
+
+    " empates · " +
+
+    pending +
+
+    " pendientes · " +
+
+    lost +
+
+    " sin verificar · " +
+
+    unavailable +
+
+    " no disponibles · Cobertura direccional " +
+
+    pct(
+
+      rows.length
+
+        ? v.filter(
+            r => isDir(r.direction)
+          ).length / rows.length
+
+        : NaN
+    );
+
+  $("verdict").textContent =
+
+    n < 100
+
+      ? "Muestra insuficiente para evaluar la meta del 90%."
+
+      : ic[0] >= .90
+
+        ? "El límite inferior orientativo supera 90%; falta replicación independiente."
+
+        : "Todavía no hay evidencia suficiente de una efectividad sostenida del 90%.";
+
+  $("memory").replaceChildren();
+
+  for (const k of Object.keys(names)) {
+
+    const a = valid.filter(
+
+      r => isDir(
+        r.reply?.strategies?.[k]?.direction
+      )
+
+    );
+
+    const wins = a.filter(
+
+      r =>
+        r.reply.strategies[k].direction
+          === r.outcome
+
+    ).length;
+
+    rowTo(
+
+      $("memory"),
+
+      [
+
+        names[k],
+
+        wins,
+
+        a.length - wins,
+
+        pct(
+          a.length
+            ? wins / a.length
+            : NaN
+        )
+
+      ]
+    );
+  }
+}
+
+// =====================================
+// HISTORIAL SUPABASE
+// =====================================
+
+async function fetchRows(
+  selected = asset,
+  full = false
+) {
+
+  if (!selected) return [];
+
+  const result = [];
+
+  let offset = 0;
+
+  const fields = full
+
+    ? "*"
+
+    : "id,asset,name,version,target_start,target_end,source,status,direction,reply,error,outcome,created_at,frozen_at,open_price,close_price,resolved_at";
+
+  while (true) {
+
+    const page = await api(
+
+      "/rest/v1/oracle_lab32?asset=eq." +
+
+      selected +
+
+      "&version=eq." +
+
+      VERSION +
+
+      "&select=" +
+
+      fields +
+
+      "&order=target_start.desc,id.desc" +
+
+      "&limit=500&offset=" +
+
+      offset
+
+    );
+
+    result.push(...page);
+
+    if (page.length < 500) break;
+
+    offset += 500;
+  }
+
+  return result;
+}
+
+async function loadRows() {
+
+  if (!asset || loadingRows) return;
+
+  loadingRows = true;
+
+  const selected = asset;
+
+  try {
+
+    const data = await fetchRows(selected);
+
+    if (asset !== selected) return;
+
+    rows = data;
+
+    lastFetch = Date.now();
+
+    metrics();
+
+    if (!busy) {
+      show(rows[0] || null);
+    }
+
+  } finally {
+
+    loadingRows = false;
+  }
+}
+
+async function updateMarkets() {
+
+  const data = await api(
+
+    "/rest/v1/oracle_feed?asset=lt.1000000000000" +
+
+    "&asset=gt.0" +
+
+    "&select=asset,name,server_time,open_candle" +
+
+    "&order=name"
+
+  );
+
+  markets = data || [];
+
+  const select = $("asset");
+
+  const old = asset;
+
+  const available = markets.filter(
+
+    x =>
+      fresh(x) ||
+      Number(x.asset) === old
+
+  );
+
+  select.replaceChildren(
+
+    new Option(
+      "Selecciona mercado",
+      ""
+    )
+
+  );
+
+  for (const f of available) {
+
+    select.append(
+
+      new Option(
+
+        f.name +
+
+        (fresh(f) ? "" : " (sin datos)"),
+
+        String(f.asset)
+
+      )
+    );
+  }
+
+  if (!asset && available.length) {
+
+    asset = Number(
+      available[0].asset
+    );
+  }
+
+  if (
+
+    asset &&
+
+    available.some(
+      f => Number(f.asset) === asset
+    )
+
+  ) {
+
+    select.value = String(asset);
+  }
+
+  if (old !== asset) {
+
+    rows = [];
+
+    lastResult = null;
+
+    show(null);
+
+    metrics();
+
+    await loadRows();
+  }
+}
+
+// =====================================
+// ANALISIS BAJO DEMANDA
+// =====================================
+
+async function analyze(
+  source = "manual"
+) {
+
+  if (busy || !asset) return;
+
+  const t = target();
+
+  const selected = asset;
+
+  if (!fresh() || t - Date.now() < 4000) {
+
+    status(
+      "Datos insuficientes o quedan menos de 4 s; espera la siguiente vela."
+    );
+
+    return;
+  }
+
+  if (registered(t)) {
+
+    status(
+      "Esta ventana ya tiene una hipótesis registrada."
+    );
+
+    return;
+  }
+
+  busy = true;
+
+  clock();
+
+  status("Consultando Qwen...");
+
+  try {
+
+    const j = await api(
+
+      "/functions/v1/omnibt-v32",
+
+      "POST",
+
+      {
+
+        asset: selected,
+
+        targetStart: t,
+
+        source
+
+      },
+
+      15000
+    );
+
+    if (!j?.ok) {
+
+      throw Error(
+
+        j?.error ||
+
+        "Respuesta incompleta."
+
+      );
+    }
+
+    show({
+
+      id: j.id,
+
+      target_start: t,
+
+      target_end: t + M,
+
+      reply: j.analysis
+
+    });
+
+    status(
+
+      Date.now() < t
+
+        ? "Hipótesis congelada antes de la entrada."
+
+        : "Hipótesis registrada; la entrada ya pasó."
+
+    );
+
+  } catch (e) {
+
+    status(e.message);
+
+    if (e.status === 429 && run) {
+
+      run = null;
+
+      $("night").textContent =
+        "Pausado por cuota de Groq.";
+    }
+
+  } finally {
+
+    busy = false;
+
+    try {
+
+      await loadRows();
+
+    } catch (e) {
+
+      status(
+
+        "No se pudo actualizar el registro: " +
+
+        e.message
+
+      );
+    }
+
+    clock();
+  }
+}
+
+// =====================================
+// VERIFICACION Y MODO NOCTURNO
+// =====================================
+
+async function poll() {
+
+  if (polling) return;
+
+  polling = true;
+
+  try {
+
+    await updateMarkets();
+
+    if (asset) {
+
+      const n = await api(
+
+        "/rest/v1/rpc/lab32_resolve",
+
+        "POST",
+
+        { p_asset: asset }
+
+      );
+
+      if (
+
+        n > 0 ||
+
+        Date.now() - lastFetch > 60000
+
+      ) {
+
+        await loadRows();
+      }
+
+      if (initial) {
+
+        initial = false;
+
+        status(
+          "Listo. Analiza cuando lo desees."
+        );
+      }
+    }
+
+    if (run && Date.now() >= run.end) {
+
+      run = null;
+
+      $("night").textContent =
+        "Sesión finalizada.";
+    }
+
+    const now = Date.now();
+
+    const elapsed = now % M;
+
+    if (
+
+      run &&
+
+      !busy &&
+
+      fresh() &&
+
+      now >= run.next &&
+
+      elapsed >= 12000 &&
+
+      elapsed <= 30000 &&
+
+      !registered(target())
+
+    ) {
+
+      run.next = target() + 9 * M;
+
+      run.calls++;
+
+      await analyze("night");
+    }
+
+  } catch (e) {
+
+    status(e.message);
+
+  } finally {
+
+    polling = false;
+
+    clock();
+  }
+}
+
+// =====================================
+// EVENTOS DE INTERFAZ
+// =====================================
+
+$("asset").onchange = async () => {
+
+  asset = Number(
+    $("asset").value
+  ) || null;
+
+  rows = [];
+
+  lastResult = null;
+
+  show(null);
+
+  metrics();
+
+  try {
+
+    await loadRows();
+
+  } catch (e) {
+
+    status(e.message);
+
+  }
+
+  clock();
+};
+
+$("analyze").onclick = () =>
+
+  analyze("manual");
+
+$("start").onclick = () => {
+
+  if (!asset || run) return;
+
+  run = {
+
+    end: Date.now() + 8 * 3600000,
+
+    next: Date.now(),
+
+    calls: 0
+
+  };
+
+  clock();
+};
+
+$("stop").onclick = () => {
+
+  run = null;
+
+  $("night").textContent =
+
+    "Detenida. Las predicciones ya registradas se conservan.";
+
+  clock();
+};
+
+// =====================================
+// EXPORTACION JSON
+// =====================================
+
+$("export").onclick = async () => {
+
+  try {
+
+    if (!asset) {
+
+      throw Error(
+        "Selecciona un mercado."
+      );
+    }
+
+    const predictions = await fetchRows(
+      asset,
+      true
+    );
+
+    const blob = new Blob(
+
+      [
+
+        JSON.stringify(
+
+          {
+
+            version: VERSION,
+
+            asset,
+
+            exportedAt:
+              new Date().toISOString(),
+
+            predictions
+
+          },
+
+          null,
+
+          2
+
+        )
+
+      ],
+
+      {
+        type: "application/json"
+      }
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = "lab32-" + asset + ".json";
+
+    a.click();
+
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      1000
+    );
+
+  } catch (e) {
+
+    status(e.message);
+  }
+};
+
+setInterval(clock, 250);
+
+setInterval(poll, 4000);
+
+poll();
+
+</script>
+</body>
+</html>
