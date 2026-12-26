@@ -4,11 +4,20 @@ import { volatility } from "./market.mjs";
 export const NIVELES = ["Baja", "Normal", "Alta", "Extrema"];
 
 // Configuración limpia de estrategias
-export const NOMBRES = ["Patrones de velas", "Soporte/Resistencia", "Medias EMA 9/21", "Bollinger + RSI", "Bollinger+RSI ajustado", "Bollinger+RSI estricto", "Bollinger+RSI confirmado"];
+export const NOMBRES = [
+  "Patrones de velas",
+  "Soporte/Resistencia",
+  "Medias EMA 9/21",
+  "Bollinger + RSI",
+  "Bollinger+RSI ajustado",
+  "Bollinger+RSI estricto",
+  "Bollinger+RSI confirmado"
+];
 export const PLAZOS = [1, 2, 5];
 
-// Utilidades matemáticas corregidas
+// Utilidades matemáticas
 const media = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+
 const ema = (a, n) => {
   const k = 2 / (n + 1);
   const r = [a[0]];
@@ -16,16 +25,25 @@ const ema = (a, n) => {
   return r;
 };
 
-function rsi(c, n) {
+// RSI con suavizado de Wilder (RMA) para coincidir con IQ Option y TradingView
+function rsi(c, n = 14) {
+  if (c.length <= n) return 50;
   let g = 0, p = 0;
-  for (let i = c.length - n; i < c.length; i++) {
+  for (let i = 1; i <= n; i++) {
     const d = c[i] - c[i - 1];
     if (d > 0) g += d; else p -= d;
+  }
+  g /= n;
+  p /= n;
+  for (let i = n + 1; i < c.length; i++) {
+    const d = c[i] - c[i - 1];
+    g = (g * (n - 1) + (d > 0 ? d : 0)) / n;
+    p = (p * (n - 1) + (d < 0 ? -d : 0)) / n;
   }
   return g + p ? 100 * g / (g + p) : 50;
 }
 
-// Niveles de 15 min corregidos
+// Niveles de 15 min
 export function niveles15(v) {
   const b = [];
   for (const x of v) {
@@ -51,7 +69,7 @@ export function niveles15(v) {
   };
 }
 
-// Función de análisis principal corregida
+// Función de análisis principal
 export function analiza(v, z) {
   const c = v.map(x => x.close), u = v.at(-1), cuerpo = Math.abs(u.close - u.open), r = {};
   const pon = (n, sube, baja, si, no) => r[n] = { d: sube ? "UP" : baja ? "DOWN" : "NEUTRAL", why: sube || baja ? si : no };
@@ -77,18 +95,17 @@ export function analiza(v, z) {
     dif(-1) < -0.2 * atr && cruce(-1) && u.high >= e9.at(-1) && u.close < e21.at(-1) && u.close < u.open,
     "Retroceso tras cruce medias", "Sin retroceso válido");
 
-  // 3. Bollinger + RSI (original, y variantes a prueba para buscar una mejor)
+  // 3. Bollinger + RSI
   const u20 = c.slice(-20), m = media(u20), ds = Math.sqrt(media(u20.map(x => (x - m) ** 2))), r14 = rsi(c, 14);
   pon(NOMBRES[3], u.close < m - 2 * ds && r14 < 30, u.close > m + 2 * ds && r14 > 70, "Fuera banda + RSI extremo", "Dentro bandas o RSI neutro");
 
-  // 3a. Bandas más angostas (1.5σ) y RSI menos extremo (25/75): más señales, reacciona antes.
+  // 3a. Bandas 1.5σ + RSI 25/75
   pon(NOMBRES[4], u.close < m - 1.5 * ds && r14 < 25, u.close > m + 1.5 * ds && r14 > 75, "Banda 1.5σ + RSI 25/75", "Sin condición");
 
-  // 3b. Bandas iguales (2σ) pero RSI más exigente (20/80): menos señales, busca solo extremos fuertes.
+  // 3b. Bandas 2σ + RSI 20/80
   pon(NOMBRES[5], u.close < m - 2 * ds && r14 < 20, u.close > m + 2 * ds && r14 > 80, "Banda 2σ + RSI 20/80", "Sin condición");
 
-  // 3c. Exige que la vela anterior ya estuviera fuera de banda y que la actual confirme el giro
-  //     (cierre en sentido contrario a la vela previa), para filtrar falsas señales.
+  // 3c. Giro confirmado tras banda
   const prev = v.at(-2);
   const confSube = prev && prev.low < m - 2 * ds && u.close < m - 1.5 * ds && r14 < 35 && u.close > u.open && prev.close <= prev.open;
   const confBaja = prev && prev.high > m + 2 * ds && u.close > m + 1.5 * ds && r14 > 65 && u.close < u.open && prev.close >= prev.open;
@@ -97,8 +114,9 @@ export function analiza(v, z) {
   return r;
 }
 
-// Decisión final
-export function decide(res, elegidas) {
+// Decisión final con filtro de volatilidad extrema
+export function decide(res, elegidas, vol = null) {
+  if (vol?.level === "Extrema") return "NEUTRAL";
   const direcciones = elegidas.map(n => res[n].d).filter(d => d !== "NEUTRAL");
   if (direcciones.length === 0) return "NEUTRAL";
   const conteoUP = direcciones.filter(d => d === "UP").length;
@@ -127,7 +145,7 @@ function tendencia(v) {
 
 export const CRT = ["CRT", "CRT a favor de tendencia"];
 
-// --- FUNCIÓN COMPROBAR COMPLETA Y CORREGIDA ---
+// Backtest histórico
 export async function comprobar(api, avisa) {
   try {
     const lista = await api("/rest/v1/oracle_feed?select=asset,name&asset=gt.1000000000000") || [];
@@ -135,17 +153,17 @@ export async function comprobar(api, avisa) {
 
     const cuenta = Object.fromEntries(NOMBRES.map(n => [n, Object.fromEntries(PLAZOS.map(h => [h, { g: 0, n: 0 }]))]));
     let velas = 0, desde = Infinity, hasta = 0, mercados = 0;
-    
+
     for (const n of CRT) cuenta[n] = Object.fromEntries(PLAZOS.map(h => [h, { g: 0, n: 0 }]));
     const marti = Object.fromEntries(CRT.map(n => [n, { n: 0, primera: 0, segunda: 0, nada: 0 }]));
     const cuentaVol = Object.fromEntries([...NOMBRES, ...CRT].map(n => [n, Object.fromEntries(PLAZOS.map(h => [h, Object.fromEntries(NIVELES.map(nv => [nv, { g: 0, n: 0 }]))]))]));
 
     for (const [k, f] of lista.entries()) {
       avisa(`Analizando ${f.name} (${k + 1} de ${lista.length})…`);
-      
+
       const [d] = await api(`/rest/v1/oracle_feed?select=candles&asset=eq.${f.asset}`, { espera: 60000 });
       if (!d || !d.candles) continue;
-      
+
       const v = d.candles.map(([timestamp, open, high, low, close]) => ({ timestamp, open, high, low, close }));
       if (v.length < 150) continue;
 
@@ -167,7 +185,7 @@ export async function comprobar(api, avisa) {
         for (const n of CRT) {
           const x = v[i + 1], y = v[i + 2];
           if (r[n].d === "NEUTRAL" || !y || y.timestamp - v[i].timestamp !== 120000 || x.close === x.open) continue;
-          
+
           const gana = k => (k.close > k.open ? "UP" : k.close < k.open ? "DOWN" : null) === r[n].d;
           marti[n].n++;
           if (gana(x)) marti[n].primera++;
@@ -178,7 +196,7 @@ export async function comprobar(api, avisa) {
         for (const h of PLAZOS) {
           const s = v[i + h];
           if (!s || s.timestamp - v[i].timestamp !== h * 60000 || s.close === v[i + 1].open) continue;
-          
+
           const real = s.close > v[i + 1].open ? "UP" : "DOWN";
           for (const n of [...NOMBRES, ...CRT]) {
             if (r[n].d === "NEUTRAL") continue;
@@ -187,11 +205,11 @@ export async function comprobar(api, avisa) {
             if (nivel) { cuentaVol[n][h][nivel].n++; if (r[n].d === real) cuentaVol[n][h][nivel].g++; }
           }
         }
-        
+
         usadas++;
         desde = Math.min(desde, v[i].timestamp);
         hasta = Math.max(hasta, v[i].timestamp);
-        
+
         if (usadas % 1000 === 0) await new Promise(z => setTimeout(z, 10));
       }
       velas += usadas;
