@@ -4,1917 +4,318 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OMNIBT · V4 Multitemporal</title>
-
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#11161b;
-  --card:#1b222a;
-  --line:#303d49;
-  --muted:#a9bbc7;
-  --gold:#e8c25b;
-  --green:#83d5ab;
-  --red:#f28d98
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:#edf3f6;
-  font:14px system-ui,sans-serif
-}
-main{max-width:900px;margin:auto;padding:16px}
-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap
-}
-h1{font-size:21px;color:var(--gold);margin:0}
-h2{font-size:16px;margin:0 0 12px}
-a{color:var(--gold)}
-section{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:16px;
-  margin-top:12px
-}
-p{line-height:1.5;margin:8px 0}
-.muted,small{color:var(--muted)}
-label{display:block;margin:10px 0 6px;color:var(--muted)}
-select,button{
-  font:inherit;
-  border:1px solid var(--line);
-  border-radius:7px;
-  padding:11px;
-  background:#26323d;
-  color:inherit
-}
-select{width:100%;margin-bottom:9px}
-button{cursor:pointer}
-button:disabled{cursor:default;opacity:.5}
-.primary{
-  background:var(--gold);
-  color:#14191e;
-  border:0;
-  font-weight:700;
-  width:100%
-}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px
-}
-.metric{
-  padding:12px;
-  background:#111920;
-  border-radius:8px
-}
-.metric strong{
-  font-size:24px;
-  color:var(--gold);
-  display:block
-}
-.signal{font-size:25px;font-weight:800;color:var(--gold)}
-.up{color:var(--green)}
-.down{color:var(--red)}
-.neutral{color:var(--gold)}
-.scroll{overflow:auto}
-table{
-  border-collapse:collapse;
-  width:100%;
-  font-size:12px;
-  min-width:450px
-}
-th,td{
-  border-bottom:1px solid var(--line);
-  text-align:left;
-  padding:9px 5px;
-  vertical-align:top
-}
-th{color:var(--muted)}
-#status{min-height:20px;overflow-wrap:anywhere}
-#reason{overflow-wrap:anywhere}
-
-.chartgrid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px
-}
-.chartpanel{
-  min-width:0;
-  background:#111920;
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:8px
-}
-.chartpanel:first-child{grid-column:1/-1}
-.chartpanel h3{font-size:14px;margin:3px 0}
-.chartpanel canvas{
-  display:block;
-  width:100%;
-  height:180px
-}
-.chartpanel:first-child canvas{height:230px}
-.legend{
-  font-size:11px;
-  color:var(--muted);
-  margin:6px 0
-}
-.ema20{color:#e8c25b}
-.ema50{color:#61aeda}
-
-@media(max-width:650px){
-  .chartgrid{grid-template-columns:1fr}
-  .chartpanel:first-child{grid-column:auto}
-}
-@media(max-width:420px){
-  main{padding:10px}
-  section{padding:12px}
-  .metric strong{font-size:22px}
-}
+:root{color-scheme:dark;--bg:#11161b;--card:#1b222a;--line:#303d49;--muted:#a9bbc7;--gold:#e8c25b;--green:#83d5ab;--red:#f28d98}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3f6;font:14px system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;color:var(--gold);margin:0}h2{font-size:16px;margin:0 0 12px}a{color:var(--gold)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+p{line-height:1.5;margin:8px 0}.muted,small{color:var(--muted)}label{display:block;margin:10px 0 6px;color:var(--muted)}
+select,button{font:inherit;border:1px solid var(--line);border-radius:7px;padding:11px;background:#26323d;color:inherit}
+select{width:100%;margin-bottom:9px}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
+.primary{background:var(--gold);color:#14191e;border:0;font-weight:700;width:100%}.row{display:flex;gap:9px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;background:#111920;border-radius:8px}
+.metric strong{font-size:24px;color:var(--gold);display:block}.signal{font-size:25px;font-weight:800;color:var(--gold)}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--gold)}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:450px}th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 5px;vertical-align:top}
+th{color:var(--muted)}#status{min-height:20px;overflow-wrap:anywhere}#reason{overflow-wrap:anywhere}
+.chartgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chartpanel{min-width:0;background:#111920;border:1px solid var(--line);border-radius:8px;padding:8px}.chartpanel:first-child{grid-column:1/-1}.chartpanel h3{font-size:14px;margin:3px 0}.chartpanel canvas{display:block;width:100%;height:180px}.chartpanel:first-child canvas{height:230px}.legend{font-size:11px;color:var(--muted);margin:6px 0}.ema20{color:#e8c25b}.ema50{color:#61aeda}
+@media(max-width:650px){.chartgrid{grid-template-columns:1fr}.chartpanel:first-child{grid-column:auto}}
+@media(max-width:420px){main{padding:10px}section{padding:12px}.metric strong{font-size:22px}}
 </style>
 </head>
-
 <body>
 <main>
-
-<header>
-  <h1>OMNIBT · V4 Multitemporal</h1>
-
-  <nav>
-    <a href="lab33.html">FreeAI V3.3</a> ·
-    <a href="index.html">Bot principal</a>
-  </nav>
-</header>
-
-<p class="muted">
-  Investigación demo. Predice la próxima vela completa M1.
-  No ejecuta órdenes.
-</p>
-
+<header><h1>OMNIBT · V4 Multitemporal</h1><nav><a href="lab33.html">FreeAI V3.3</a> · <a href="index.html">Bot principal</a></nav></header>
+<p class="muted">Investigación demo. Predice la próxima vela completa M1. No ejecuta órdenes.</p>
 <section>
-
-  <label for="asset">Mercado conectado</label>
-
-  <select id="asset">
-    <option value="">Esperando mercados...</option>
-  </select>
-
-  <label for="route">Motor FreeAI</label>
-
-  <select id="route">
-    <option value="auto/chat:free">
-      FreeAI · Respuesta rápida
-    </option>
-
-    <option value="auto/reasoning:free">
-      FreeAI · Razonamiento
-    </option>
-  </select>
-
-  <p id="feed" class="muted">
-    Esperando datos de IQ Option...
-  </p>
-
-  <div class="grid">
-    <div class="metric">
-      <small>Hasta la entrada</small>
-      <strong id="left">—</strong>
-      <small id="entry"></small>
-    </div>
-
-    <div class="metric">
-      <small>Horizonte de análisis</small>
-      <strong id="horizon">—</strong>
-      <small id="expiry"></small>
-    </div>
-  </div>
-
-  <p>
-    <button class="primary" id="analyze">
-      Analizar ahora (demo)
-    </button>
-  </p>
-
-  <p id="status" role="status" aria-live="polite">
-    Inicia sesión en el bot principal.
-  </p>
-
+<label for="asset">Mercado conectado</label><select id="asset"><option value="">Esperando mercados...</option></select>
+<label for="route">Motor FreeAI</label><select id="route"><option value="auto/chat:free">FreeAI · Respuesta rápida</option><option value="auto/reasoning:free">FreeAI · Razonamiento</option></select>
+<p id="feed" class="muted">Esperando datos de IQ Option...</p>
+<div class="grid"><div class="metric"><small>Hasta la entrada</small><strong id="left">—</strong><small id="entry"></small></div>
+<div class="metric"><small>Horizonte de análisis</small><strong id="horizon">—</strong><small id="expiry"></small></div></div>
+<p><button class="primary" id="analyze">Analizar ahora (demo)</button></p>
+<p id="status" role="status" aria-live="polite">Inicia sesión en el bot principal.</p>
 </section>
-
-<section>
-
-  <h2>Gráficos del mercado</h2>
-
-  <p id="contextStatus" class="muted">
-    Esperando historial...
-  </p>
-
-  <div class="chartgrid">
-
-    <div class="chartpanel">
-      <h3>M1 · 120 cerradas + parcial</h3>
-      <canvas id="chartM1" aria-label="Velas M1"></canvas>
-    </div>
-
-    <div class="chartpanel">
-      <h3>M5 · 60 cerradas</h3>
-      <canvas id="chartM5" aria-label="Velas M5"></canvas>
-    </div>
-
-    <div class="chartpanel">
-      <h3>M15 · 40 cerradas</h3>
-      <canvas id="chartM15" aria-label="Velas M15"></canvas>
-    </div>
-
-  </div>
-
-  <p class="legend">
-    <span class="ema20">━ EMA 20</span> ·
-    <span class="ema50">━ EMA 50</span> ·
-    Contorno amarillo: M1 en formación.
-    M5 y M15 muestran solo velas completas.
-  </p>
-
+<section><h2>Gráficos del mercado</h2>
+<p id="contextStatus" class="muted">Esperando historial...</p>
+<div class="chartgrid">
+<div class="chartpanel"><h3>M1 · 120 cerradas + parcial</h3><canvas id="chartM1" aria-label="Velas M1"></canvas></div>
+<div class="chartpanel"><h3>M5 · 60 cerradas</h3><canvas id="chartM5" aria-label="Velas M5"></canvas></div>
+<div class="chartpanel"><h3>M15 · 40 cerradas</h3><canvas id="chartM15" aria-label="Velas M15"></canvas></div>
+</div><p class="legend"><span class="ema20">━ EMA 20</span> · <span class="ema50">━ EMA 50</span> · Contorno amarillo: M1 en formación. M5 y M15 muestran solo velas completas.</p>
 </section>
-
-<section>
-
-  <h2>Última hipótesis FreeAI</h2>
-
-  <div id="signal" class="signal">ESPERA</div>
-
-  <p id="model" class="muted"></p>
-  <p id="reason"></p>
-  <p id="window" class="muted"></p>
-
-  <div class="scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Estrategia</th>
-          <th>Dirección</th>
-          <th>Fuerza subjetiva</th>
-          <th>Motivo</th>
-        </tr>
-      </thead>
-
-      <tbody id="strategies"></tbody>
-    </table>
-  </div>
-
+<section><h2>Última hipótesis FreeAI</h2><div id="signal" class="signal">ESPERA</div>
+<p id="model" class="muted"></p><p id="reason"></p><p id="window" class="muted"></p>
+<div class="scroll"><table><thead><tr><th>Estrategia</th><th>Dirección</th><th>Fuerza subjetiva</th><th>Motivo</th></tr></thead><tbody id="strategies"></tbody></table></div>
 </section>
-
-<section>
-
-  <h2>Investigación nocturna · 8 horas</h2>
-
-  <p id="night">Desactivada.</p>
-
-  <div class="row">
-    <button id="start">
-      Iniciar evaluación por vela (hasta 8 h)
-    </button>
-
-    <button id="stop" disabled>
-      Detener
-    </button>
-  </div>
-
-  <p class="muted">
-    Usa el mismo análisis manual.
-    Intenta una consulta por cada vela actual,
-    aproximadamente desde el segundo 12.
-    Respeta límites y latencia.
-    Mantén IQ Option, esta página y el equipo activos.
-    No reentrena los pesos de la IA.
-    Las estadísticas V4 son independientes de V3.3.
-  </p>
-
+<section><h2>Investigación nocturna · 8 horas</h2><p id="night">Desactivada.</p>
+<div class="row"><button id="start">Iniciar evaluación por vela (hasta 8 h)</button><button id="stop" disabled>Detener</button></div>
+<p class="muted">Usa el mismo análisis manual. Intenta una consulta por cada vela actual, aproximadamente desde el segundo 12. Respeta límites y latencia. Mantén IQ Option, esta página y el equipo activos. No reentrena los pesos de la IA. Las estadísticas V4 son independientes de V3.3.</p></section>
+<section><h2>Evaluación prospectiva · objetivo 90%</h2>
+<div class="grid"><div class="metric"><small>Aciertos verificados</small><strong id="accuracy">—</strong><small id="ci">Sin muestra</small></div>
+<div class="metric"><small>Direcciones verificadas</small><strong id="sample">0</strong><small>Mínimo inicial: 100</small></div></div>
+<p id="counts"></p><p id="goal" class="muted"></p>
+<h2>Resultados por modelo informado</h2>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th>Aciertos</th><th>Errores</th><th>Acierto</th><th>Ventanas</th></tr></thead><tbody id="models"></tbody></table></div>
+<h2 style="margin-top:16px">Consenso experimental</h2><div class="scroll"><table><thead><tr><th>Coincidencias mín.</th><th>Aciertos</th><th>Errores</th><th>Acierto</th><th>Cobertura</th></tr></thead><tbody id="consensus"></tbody></table></div><p class="muted">Votos derivados de la misma respuesta; no cambian la hipótesis de FreeAI.</p>
+<h2 style="margin-top:16px">Memoria por estrategia</h2>
+<div class="scroll"><table><thead><tr><th>Estrategia</th><th>Aciertos</th><th>Errores</th><th>Acierto</th></tr></thead><tbody id="memory"></tbody></table></div>
+<p class="muted">Se cuenta la primera hipótesis válida de cada ventana por mercado y ruta, incluso si es neutral. Los reanálisis se conservan fuera de la muestra principal. La memoria no calibra automáticamente las puntuaciones.</p>
+<button id="export">Exportar JSON completo</button>
 </section>
-
-<section>
-
-  <h2>Evaluación prospectiva · objetivo 90%</h2>
-
-  <div class="grid">
-
-    <div class="metric">
-      <small>Aciertos verificados</small>
-      <strong id="accuracy">—</strong>
-      <small id="ci">Sin muestra</small>
-    </div>
-
-    <div class="metric">
-      <small>Direcciones verificadas</small>
-      <strong id="sample">0</strong>
-      <small>Mínimo inicial: 100</small>
-    </div>
-
-  </div>
-
-  <p id="counts"></p>
-  <p id="goal" class="muted"></p>
-
-  <h2>Resultados por modelo informado</h2>
-
-  <div class="scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Modelo</th>
-          <th>Aciertos</th>
-          <th>Errores</th>
-          <th>Acierto</th>
-          <th>Ventanas</th>
-        </tr>
-      </thead>
-      <tbody id="models"></tbody>
-    </table>
-  </div>
-
-  <h2 style="margin-top:16px">
-    Consenso experimental
-  </h2>
-
-  <div class="scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Coincidencias mín.</th>
-          <th>Aciertos</th>
-          <th>Errores</th>
-          <th>Acierto</th>
-          <th>Cobertura</th>
-        </tr>
-      </thead>
-      <tbody id="consensus"></tbody>
-    </table>
-  </div>
-
-  <p class="muted">
-    Votos derivados de la misma respuesta;
-    no cambian la hipótesis de FreeAI.
-  </p>
-
-  <h2 style="margin-top:16px">
-    Memoria por estrategia
-  </h2>
-
-  <div class="scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Estrategia</th>
-          <th>Aciertos</th>
-          <th>Errores</th>
-          <th>Acierto</th>
-        </tr>
-      </thead>
-      <tbody id="memory"></tbody>
-    </table>
-  </div>
-
-  <p class="muted">
-    Se cuenta la primera hipótesis válida de cada ventana
-    por mercado y ruta, incluso si es neutral.
-    Los reanálisis se conservan fuera de la muestra principal.
-    La memoria no calibra automáticamente las puntuaciones.
-  </p>
-
-  <button id="export">
-    Exportar JSON completo
-  </button>
-
-</section>
-
 </main>
-
 <script>
 "use strict";
-
-const URL_P =
-  "https://mqljvgyzpsxcchghlqnk.supabase.co";
-
-const PK =
-  "sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
-
-const MIN = 60000;
-const HIST = 1e12;
-const VERSION = "lab4-multiframe-1";
-
-const IDS = [
-  "continuacion",
-  "reversion",
-  "ruptura",
-  "rebote",
-  "impulso",
-  "compresion"
-];
-
-const NAMES = [
-  "Continuación",
-  "Reversión",
-  "Ruptura",
-  "Rebote",
-  "Impulso",
-  "Compresión"
-];
-
-const $ = id => document.getElementById(id);
-
-const txt = (id, s) => {
-  $(id).textContent = s;
-};
-
-const time = t =>
-  new Date(t).toLocaleTimeString("es-SV", {
-    hour12:false,
-    hour:"2-digit",
-    minute:"2-digit",
-    second:"2-digit"
-  });
-
-const percent = (a,b) =>
-  b ? (100*a/b).toFixed(1)+"%" : "—";
-
-const label = d =>
-  d==="UP" ? "ALZA" :
-  d==="DOWN" ? "BAJA" : "ESPERA";
-
-const cls = d =>
-  d==="UP" ? "up" :
-  d==="DOWN" ? "down" : "neutral";
-
-let current = [];
-let rows = new Map();
-let cursor = "";
-let scope = "";
-
-let busy = false;
-let night = null;
-let coolUntil = 0;
-
-let refreshing = false;
-let reading = false;
-let settling = false;
-
-let context = null;
-let contextAsset = 0;
-let contextBusy = false;
-let contextTry = 0;
-
-let sessionFlight = null;
-
-let selected =
-  Number(localStorage.getItem("lab4_asset")) || 0;
-
-try {
-  const prev = JSON.parse(
-    localStorage.getItem("co_activo") || "null"
-  );
-
-  if (!selected && Number.isSafeInteger(prev)) {
-    selected = prev;
-  }
-} catch {}
-
-const route = () => $("route").value;
-
-const targetNow = () =>
-  Math.floor(Date.now()/MIN)*MIN+MIN;
-
-const asset = () =>
-  Number($("asset").value) || 0;
-
-function notice(s){
-  txt("status",s);
-}
-
-// SESIÓN
-
-function readSession(){
-  try {
-    return JSON.parse(
-      localStorage.getItem("co_sesion") || "null"
-    );
-  } catch {
-    return null;
-  }
-}
-
+const URL_P="https://mqljvgyzpsxcchghlqnk.supabase.co";
+const PK="sb_publishable_Pt35BRPp_JUlamL4Gg9zwg_Os0tktqW";
+const MIN=60000, HIST=1e12, VERSION="lab4-multiframe-1";
+const IDS=["continuacion","reversion","ruptura","rebote","impulso","compresion"];
+const NAMES=["Continuación","Reversión","Ruptura","Rebote","Impulso","Compresión"];
+const $=id=>document.getElementById(id);
+const txt=(id,s)=>{$(id).textContent=s;};
+const time=t=>new Date(t).toLocaleTimeString("es-SV",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const percent=(a,b)=>typeof a==="number"&&Number.isFinite(a)&&b?(100*a/b).toFixed(1)+"%":"—";
+const label=d=>d==="UP"?"ALZA":d==="DOWN"?"BAJA":"ESPERA";
+const cls=d=>d==="UP"?"up":d==="DOWN"?"down":"neutral";
+let current=[],rows=new Map(),cursor="",scope="",busy=false,night=null,coolUntil=0,refreshing=false,reading=false,settling=false;
+let context=null,contextAsset=0,contextBusy=false,contextTry=0;
+let sessionFlight=null,selected=Number(localStorage.getItem("lab4_asset"))||0;
+try{const prev=JSON.parse(localStorage.getItem("co_activo")||"null");if(!selected&&Number.isSafeInteger(prev))selected=prev;}catch{}
+const route=()=>$("route").value;
+const targetNow=()=>Math.floor(Date.now()/MIN)*MIN+MIN;
+const asset=()=>Number($("asset").value)||0;
+function notice(s){txt("status",s);}
+function readSession(){try{return JSON.parse(localStorage.getItem("co_sesion")||"null");}catch{return null;}}
 async function session(){
-  let s = readSession();
-
-  if(!s?.a){
-    throw Error("Inicia sesión en el bot principal.");
-  }
-
-  if(Number(s.exp)>Date.now()+60000){
-    return s.a;
-  }
-
-  if(!sessionFlight){
-    sessionFlight=(async()=>{
-
-      s=readSession();
-
-      if(Number(s?.exp)>Date.now()+60000){
-        return s.a;
-      }
-
-      const r=await fetch(
-        URL_P+"/auth/v1/token?grant_type=refresh_token",
-        {
-          method:"POST",
-
-          headers:{
-            apikey:PK,
-            "Content-Type":"application/json"
-          },
-
-          body:JSON.stringify({
-            refresh_token:s?.r
-          }),
-
-          signal:AbortSignal.timeout(10000)
-        }
-      );
-
-      if(!r.ok){
-        const latest=readSession();
-
-        if(Number(latest?.exp)>Date.now()+60000){
-          return latest.a;
-        }
-
-        throw Error("Renueva tu sesión en el bot principal.");
-      }
-
-      const t=await r.json();
-
-      const next={
-        a:t.access_token,
-        r:t.refresh_token,
-        exp:Date.now()+(t.expires_in||3600)*1000,
-        correo:t.user?.email||s?.correo
-      };
-
-      localStorage.setItem(
-        "co_sesion",
-        JSON.stringify(next)
-      );
-
-      return next.a;
-
-    })().finally(()=>sessionFlight=null);
-  }
-
+  let s=readSession();if(!s?.a)throw Error("Inicia sesión en el bot principal.");
+  if(Number(s.exp)>Date.now()+60000)return s.a;
+  if(!sessionFlight)sessionFlight=(async()=>{
+    s=readSession();if(Number(s?.exp)>Date.now()+60000)return s.a;
+    const r=await fetch(URL_P+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:PK,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s?.r}),signal:AbortSignal.timeout(10000)});
+    if(!r.ok){const latest=readSession();if(Number(latest?.exp)>Date.now()+60000)return latest.a;throw Error("Renueva tu sesión en el bot principal.");}
+    const t=await r.json();const next={a:t.access_token,r:t.refresh_token,exp:Date.now()+(t.expires_in||3600)*1000,correo:t.user?.email||s?.correo};
+    localStorage.setItem("co_sesion",JSON.stringify(next));return next.a;
+  })().finally(()=>sessionFlight=null);
   return sessionFlight;
 }
-
 async function request(path,body){
-
   const token=await session();
-
-  const r=await fetch(URL_P+path,{
-    method:body===undefined?"GET":"POST",
-
-    headers:{
-      apikey:PK,
-      Authorization:"Bearer "+token,
-      "Content-Type":"application/json"
-    },
-
-    body:body===undefined
-      ? undefined
-      : JSON.stringify(body),
-
-    signal:AbortSignal.timeout(
-      body===undefined
-        ? 12000
-        : body.mode==="analyze"
-          ? 75000
-          : 55000
-    )
-  });
-
+  const r=await fetch(URL_P+path,{method:body===undefined?"GET":"POST",headers:{apikey:PK,Authorization:"Bearer "+token,"Content-Type":"application/json"},
+    body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(body===undefined?12000:body.mode==="analyze"?75000:55000)});
   const j=await r.json().catch(()=>({}));
-
-  if(!r.ok||j.ok===false){
-    const e=Error(
-      j.error||j.message||"HTTP "+r.status
-    );
-
-    e.status=r.status;
-    e.data=j;
-
-    throw e;
-  }
-
+  if(!r.ok||j.ok===false){const e=Error(j.error||j.message||"HTTP "+r.status);e.status=r.status;e.data=j;throw e;}
   return j;
 }
-
-const edge=body=>
-  request("/functions/v1/omnibt-v4",body);
-
-// MERCADOS EN VIVO
-
+const edge=body=>request("/functions/v1/omnibt-v4",body);
 function live(){
-  const m=current.find(
-    x=>Number(x.asset)===asset()
-  );
-
-  const now=Date.now();
-
-  return m &&
-    Math.abs(now-Number(m.server_time))<=10000 &&
-    Number(m.open_candle?.timestamp)===targetNow()-MIN
-      ? m
-      : null;
+  const m=current.find(x=>Number(x.asset)===asset()),now=Date.now();
+  return m&&Math.abs(now-Number(m.server_time))<=10000&&Number(m.open_candle?.timestamp)===targetNow()-MIN?m:null;
 }
-
 async function markets(){
-  if(refreshing)return;
-
-  refreshing=true;
-
+  if(refreshing)return;refreshing=true;
   try{
-    current=await request(
-      "/rest/v1/oracle_feed"+
-      "?select=asset,name,server_time,open_candle"+
-      "&asset=lt."+HIST+
-      "&order=name"
-    );
-
-    const sel=$("asset");
-    const old=asset()||selected;
-
-    const options=current.filter(
-      x=>Number(x.asset)>0
-    );
-
-    const signature=JSON.stringify(
-      options.map(x=>[x.asset,x.name])
-    );
-
+    current=await request("/rest/v1/oracle_feed?select=asset,name,server_time,open_candle&asset=lt."+HIST+"&order=name");
+    const sel=$("asset"),old=asset()||selected;const options=current.filter(x=>Number(x.asset)>0);
+    const signature=JSON.stringify(options.map(x=>[x.asset,x.name]));
     if(sel.dataset.signature!==signature){
-
-      sel.replaceChildren();
-
-      if(!options.length){
-        sel.add(new Option("Sin mercados conectados",""));
-      }
-
-      for(const x of options){
-        sel.add(new Option(x.name,String(x.asset)));
-      }
-
-      if(options.some(x=>Number(x.asset)===old)){
-        sel.value=String(old);
-
-      }else if(night&&old){
-        sel.add(
-          new Option(
-            "Mercado en espera de datos",
-            String(old)
-          )
-        );
-        sel.value=String(old);
-      }
-
+      sel.replaceChildren();if(!options.length)sel.add(new Option("Sin mercados conectados",""));
+      for(const x of options)sel.add(new Option(x.name,String(x.asset)));
+      if(options.some(x=>Number(x.asset)===old))sel.value=String(old);
+      else if(night&&old){sel.add(new Option("Mercado en espera de datos",String(old)));sel.value=String(old);}
       sel.dataset.signature=signature;
-
-      if(asset()!==old){
-        changed();
-      }
+      if(asset()!==old)changed();
     }
-
-    txt(
-      "feed",
-      live()
-        ? "Datos recientes"
-        : "Esperando cotizaciones recientes de M1. Abre el gráfico en IQ Option."
-    );
-
-    renderCharts();
-    void refreshContext();
-
-  }catch(e){
-    txt("feed",e.message);
-
-  }finally{
-    refreshing=false;
-  }
+    txt("feed",live()?"Datos recientes":"Esperando cotizaciones recientes de M1. Abre el gráfico en IQ Option.");renderCharts();void refreshContext();
+  }catch(e){txt("feed",e.message);}
+  finally{refreshing=false;}
 }
-
-// RECONSTRUCCIÓN DE GRÁFICOS
-
-function validBar(c){
-  return Array.isArray(c)&&
-    c.length>=5&&
-    c.slice(0,5).every(
-      v=>typeof v==="number"&&Number.isFinite(v)
-    )&&
-    c[2]>=Math.max(c[1],c[4])&&
-    c[3]<=Math.min(c[1],c[4]);
-}
-
+function validBar(c){return Array.isArray(c)&&c.length>=5&&c.slice(0,5).every(v=>typeof v==="number"&&Number.isFinite(v))&&c[2]>=Math.max(c[1],c[4])&&c[3]<=Math.min(c[1],c[4]);}
 function partialBar(m){
   const o=m?.open_candle;
-
   if(!o)return null;
-
-  const c=[
-    o.timestamp,
-    o.open,
-    o.high,
-    o.low,
-    o.close
-  ].map(Number);
-
+  const c=[o.timestamp,o.open,o.high,o.low,o.close].map(Number);
   return validBar(c)?c:null;
 }
-
 function drawChart(id,bars,overlay,partial){
-
-  const cv=$(id);
-
-  const w=Math.max(100,cv.clientWidth);
-  const h=Math.max(100,cv.clientHeight);
-
-  const dpr=Math.min(
-    2,
-    window.devicePixelRatio||1
-  );
-
-  if(
-    cv.width!==Math.round(w*dpr)||
-    cv.height!==Math.round(h*dpr)
-  ){
-    cv.width=Math.round(w*dpr);
-    cv.height=Math.round(h*dpr);
-  }
-
-  const g=cv.getContext("2d");
-
-  g.setTransform(dpr,0,0,dpr,0,0);
-  g.clearRect(0,0,w,h);
-
-  const list=(bars||[]).filter(validBar);
-
-  if(partial&&validBar(partial)){
-    list.push(partial);
-  }
-
-  g.font="10px system-ui";
-  g.fillStyle="#9eb1bf";
-
-  if(!list.length){
-    g.fillText("Sin historial disponible",10,20);
-    return;
-  }
-
-  const extra=[
-    ...(overlay?.ema20||[]),
-    ...(overlay?.ema50||[])
-  ].filter(Number.isFinite);
-
-  let lo=Math.min(
-    ...list.map(a=>a[3]),
-    ...extra
-  );
-
-  let hi=Math.max(
-    ...list.map(a=>a[2]),
-    ...extra
-  );
-
-  const pad=(
-    hi-lo||
-    Math.abs(hi)*0.00001||
-    1
-  )*.07;
-
-  lo-=pad;
-  hi+=pad;
-
-  const left=6;
-  const right=w-65;
-  const top=10;
-  const bottom=h-22;
-  const step=(right-left)/list.length;
-
-  const y=v=>
-    top+(hi-v)/(hi-lo)*(bottom-top);
-
-  const x=i=>
-    left+(i+.5)*step;
-
-  const digits=Math.min(
-    8,
-    Math.max(
-      2,
-      Math.ceil(-Math.log10((hi-lo)/5))+1
-    )
-  );
-
+  const cv=$(id),w=Math.max(100,cv.clientWidth),h=Math.max(100,cv.clientHeight),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const list=(bars||[]).filter(validBar);if(partial&&validBar(partial))list.push(partial);
+  g.font="10px system-ui";g.fillStyle="#9eb1bf";
+  if(!list.length){g.fillText("Sin historial disponible",10,20);return;}
+  const extra=[...(overlay?.ema20||[]),...(overlay?.ema50||[])].filter(Number.isFinite);
+  let lo=Math.min(...list.map(a=>a[3]),...extra),hi=Math.max(...list.map(a=>a[2]),...extra);
+  const pad=(hi-lo||Math.abs(hi)*0.00001||1)*.07;lo-=pad;hi+=pad;
+  const left=6,right=w-65,top=10,bottom=h-22,step=(right-left)/list.length;
+  const y=v=>top+(hi-v)/(hi-lo)*(bottom-top),x=i=>left+(i+.5)*step;
+  const digits=Math.min(8,Math.max(2,Math.ceil(-Math.log10((hi-lo)/5))+1));
   g.lineWidth=1;
-
-  // Líneas y escala de precios
-
-  for(let i=0;i<5;i++){
-
-    const yy=top+(bottom-top)*i/4;
-
-    g.strokeStyle="#26323d";
-
-    g.beginPath();
-    g.moveTo(left,yy);
-    g.lineTo(right,yy);
-    g.stroke();
-
-    g.fillStyle="#99adbb";
-
-    g.fillText(
-      (hi-(hi-lo)*i/4).toFixed(digits),
-      right+4,
-      yy+3
-    );
-  }
-
-  // Velas japonesas
-
+  for(let i=0;i<5;i++){const yy=top+(bottom-top)*i/4;g.strokeStyle="#26323d";g.beginPath();g.moveTo(left,yy);g.lineTo(right,yy);g.stroke();g.fillStyle="#99adbb";g.fillText((hi-(hi-lo)*i/4).toFixed(digits),right+4,yy+3);}
   list.forEach((c,i)=>{
-
-    const color=c[4]>=c[1]
-      ? "#53bd91"
-      : "#e66d79";
-
-    const xx=x(i);
-    const bw=Math.max(1,step*.65);
-
-    g.strokeStyle=color;
-    g.fillStyle=color;
-
-    g.beginPath();
-    g.moveTo(xx,y(c[2]));
-    g.lineTo(xx,y(c[3]));
-    g.stroke();
-
-    const yy=Math.min(y(c[1]),y(c[4]));
-
-    const bh=Math.max(
-      1,
-      Math.abs(y(c[1])-y(c[4]))
-    );
-
-    g.fillRect(xx-bw/2,yy,bw,bh);
-
-    if(partial&&i===list.length-1){
-
-      g.strokeStyle="#e8c25b";
-
-      g.strokeRect(
-        xx-step/2,
-        top,
-        step,
-        bottom-top
-      );
-    }
+    const color=c[4]>=c[1]?"#53bd91":"#e66d79",xx=x(i),bw=Math.max(1,step*.65);
+    g.strokeStyle=color;g.fillStyle=color;g.beginPath();g.moveTo(xx,y(c[2]));g.lineTo(xx,y(c[3]));g.stroke();
+    const yy=Math.min(y(c[1]),y(c[4])),bh=Math.max(1,Math.abs(y(c[1])-y(c[4])));g.fillRect(xx-bw/2,yy,bw,bh);
+    if(partial&&i===list.length-1){g.strokeStyle="#e8c25b";g.strokeRect(xx-step/2,top,step,bottom-top);}
   });
-
-  // EMA 20 y EMA 50
-
-  for(const [k,color] of [
-    ["ema20","#e8c25b"],
-    ["ema50","#61aeda"]
-  ]){
-
-    g.strokeStyle=color;
-    g.lineWidth=1.2;
-
-    g.beginPath();
-
-    let started=false;
-
-    (overlay?.[k]||[]).forEach((v,i)=>{
-
-      if(!Number.isFinite(v)){
-        started=false;
-        return;
-      }
-
-      if(!started){
-        g.moveTo(x(i),y(v));
-        started=true;
-
-      }else{
-        g.lineTo(x(i),y(v));
-      }
-    });
-
-    g.stroke();
+  for(const [k,color] of [["ema20","#e8c25b"],["ema50","#61aeda"]]){
+    g.strokeStyle=color;g.lineWidth=1.2;g.beginPath();let started=false;
+    (overlay?.[k]||[]).forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return;}if(!started){g.moveTo(x(i),y(v));started=true;}else g.lineTo(x(i),y(v));});g.stroke();
   }
-
-  g.fillStyle="#99adbb";
-
-  g.fillText(
-    time(list[0][0]).slice(0,5),
-    left,
-    h-5
-  );
-
-  const end=time(list.at(-1)[0]).slice(0,5);
-
-  g.fillText(
-    end,
-    Math.max(left,right-g.measureText(end).width),
-    h-5
-  );
+  g.fillStyle="#99adbb";g.fillText(time(list[0][0]).slice(0,5),left,h-5);
+  const end=time(list.at(-1)[0]).slice(0,5);g.fillText(end,Math.max(left,right-g.measureText(end).width),h-5);
 }
-
 function renderCharts(){
-
-  const c=contextAsset===asset()?context:null;
-  const m=live();
-
-  const same=c?.targetStart===targetNow();
-
-  const p=same?partialBar(m):null;
-
-  drawChart(
-    "chartM1",
-    c?.frames?.m1,
-    c?.overlays?.m1,
-    p
-  );
-
-  drawChart(
-    "chartM5",
-    c?.frames?.m5,
-    c?.overlays?.m5,
-    null
-  );
-
-  drawChart(
-    "chartM15",
-    c?.frames?.m15,
-    c?.overlays?.m15,
-    null
-  );
-
-  if(c){
-    txt(
-      "contextStatus",
-
-      (same&&m
-        ? "Datos recientes"
-        : "Gráfico anterior · actualizando")+
-
-      " · Historial consecutivo "+c.closedCount+"/1200"+
-
-      " · M1 "+c.counts.m1+"/120"+
-
-      " · M5 "+c.counts.m5+"/60"+
-
-      " · M15 "+c.counts.m15+"/40"+
-
-      (
-        c.ready
-          ? " · Contexto completo"
-          : " · Contexto incompleto"
-      )
-    );
-  }
+  const c=contextAsset===asset()?context:null,m=live(),same=c?.targetStart===targetNow(),p=same?partialBar(m):null;
+  drawChart("chartM1",c?.frames?.m1,c?.overlays?.m1,p);drawChart("chartM5",c?.frames?.m5,c?.overlays?.m5,null);drawChart("chartM15",c?.frames?.m15,c?.overlays?.m15,null);
+  if(c){txt("contextStatus",(same&&m?"Datos recientes":"Gráfico anterior · actualizando")+" · Historial consecutivo "+c.closedCount+"/1200 · M1 "+c.counts.m1+"/120 · M5 "+c.counts.m5+"/60 · M15 "+c.counts.m15+"/40"+(c.ready?" · Contexto completo":" · Contexto incompleto"));}
 }
-
 async function refreshContext(force=false){
-
-  const a=asset();
-
-  if(!a||!live()||contextBusy)return;
-
-  if(
-    !force&&
-    contextAsset===a&&
-    context?.targetStart===targetNow()&&
-    context.ready
-  ){
-    return;
-  }
-
-  if(!force&&Date.now()-contextTry<12000){
-    return;
-  }
-
-  contextBusy=true;
-  contextTry=Date.now();
-
-  try{
-
-    const j=await edge({
-      mode:"context",
-      asset:a,
-      route:route()
-    });
-
-    if(a===asset()){
-
-      context=j.context;
-      contextAsset=a;
-
-      renderCharts();
-    }
-
-  }catch(e){
-
-    if(a===asset()){
-      txt("contextStatus",e.message);
-    }
-
-  }finally{
-
-    contextBusy=false;
-  }
+  const a=asset();if(!a||!live()||contextBusy)return;
+  if(!force&&contextAsset===a&&context?.targetStart===targetNow()&&context.ready)return;
+  if(!force&&Date.now()-contextTry<12000)return;
+  contextBusy=true;contextTry=Date.now();
+  try{const j=await edge({mode:"context",asset:a,route:route()});if(a===asset()){context=j.context;contextAsset=a;renderCharts();}}
+  catch(e){if(a===asset())txt("contextStatus",e.message);}
+  finally{contextBusy=false;}
 }
-
-// HISTORIAL Y RESULTADOS
-
-function keyScope(){
-  return asset()+"|"+route();
-}
-
-function rowQuery(full=false){
-
-  return "/rest/v1/oracle_lab4?asset=eq."+asset()+
-    "&route=eq."+encodeURIComponent(route())+
-
-    "&input-%3E%3Eprotocol=eq."+VERSION+
-
-    "&select="+(
-      full
-        ? "*"
-        : "id,asset,route,name,source,target_start,status,outcome,result,reported_model,error,latency_ms,created_at,updated_at,frozen_at"
-    );
-}
-
+function keyScope(){return asset()+"|"+route();}
+function rowQuery(full=false){return "/rest/v1/oracle_lab4?asset=eq."+asset()+"&route=eq."+encodeURIComponent(route())+
+  "&input-%3E%3Eprotocol=eq."+VERSION+"&select="+(full?"*":"id,asset,route,name,source,target_start,status,outcome,result,reported_model,error,latency_ms,created_at,updated_at,frozen_at");}
 async function pages(path){
-
-  let all=[];
-
-  for(let offset=0;;offset+=500){
-
-    const page=await request(
-      path+
-      "&order=updated_at.asc,id.asc"+
-      "&limit=500"+
-      "&offset="+offset
-    );
-
-    if(!Array.isArray(page)){
-      throw Error("Respuesta inesperada de almacenamiento");
-    }
-
-    all.push(...page);
-
-    if(page.length<500)break;
-  }
-
-  return all;
+  let all=[];for(let offset=0;;offset+=500){
+    const page=await request(path+"&order=updated_at.asc,id.asc&limit=500&offset="+offset);
+    if(!Array.isArray(page))throw Error("Respuesta inesperada de almacenamiento");
+    all.push(...page);if(page.length<500)break;
+  }return all;
 }
-
 async function refreshRows(){
-
-  if(!asset()||reading)return;
-
-  reading=true;
-
-  const key=keyScope();
-
-  const since=scope===key?cursor:"";
-
+  if(!asset()||reading)return;reading=true;
+  const key=keyScope(),since=scope===key?cursor:"";
   try{
-
-    const data=await pages(
-      rowQuery()+
-      (
-        since
-          ? "&updated_at=gte."+encodeURIComponent(since)
-          : ""
-      )
-    );
-
+    const data=await pages(rowQuery()+(since?"&updated_at=gte."+encodeURIComponent(since):""));
     if(key!==keyScope())return;
-
-    if(scope!==key){
-
-      rows=new Map();
-      cursor="";
-      scope=key;
-    }
-
-    for(const r of data){
-
-      rows.set(r.id,r);
-
-      if(r.updated_at>cursor){
-        cursor=r.updated_at;
-      }
-    }
-
+    if(scope!==key){rows=new Map();cursor="";scope=key;}
+    for(const r of data){rows.set(r.id,r);if(r.updated_at>cursor)cursor=r.updated_at;}
     render();
-
-  }catch(e){
-    notice(e.message);
-
-  }finally{
-    reading=false;
-  }
+  }catch(e){notice(e.message);}
+  finally{reading=false;}
 }
-
 function changed(){
-
-  selected=asset();
-
-  localStorage.setItem(
-    "lab4_asset",
-    String(selected)
-  );
-
-  rows=new Map();
-  cursor="";
-  scope="";
-
-  context=null;
-  contextAsset=0;
-  contextTry=0;
-
-  txt("contextStatus","Actualizando historial...");
-
-  render();
-  renderCharts();
-
-  void refreshRows();
-  void refreshContext(true);
+  selected=asset();localStorage.setItem("lab4_asset",String(selected));rows=new Map();cursor="";scope="";context=null;contextAsset=0;contextTry=0;txt("contextStatus","Actualizando historial...");render();renderCharts();void refreshRows();void refreshContext(true);
 }
-
 function primary(data){
-
   const g=new Map();
-
-  const sorted=[...data].sort(
-    (a,b)=>
-      String(a.created_at).localeCompare(String(b.created_at))||
-      String(a.id).localeCompare(String(b.id))
-  );
-
+  const sorted=[...data].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)));
   for(const r of sorted){
-
-    const k=
-      r.asset+"|"+
-      r.route+"|"+
-      r.target_start;
-
-    const valid=
-      r.status==="ready"&&
-      r.frozen_at&&
-      Date.parse(r.frozen_at)<Number(r.target_start);
-
+    const k=r.asset+"|"+r.route+"|"+r.target_start;
+    const valid=r.status==="ready"&&r.frozen_at&&Date.parse(r.frozen_at)<Number(r.target_start);
     const old=g.get(k);
-
-    if(
-      !old||
-
-      valid&&!(
-        old.status==="ready"&&
-        old.frozen_at&&
-        Date.parse(old.frozen_at)<Number(old.target_start)
-      )||
-
-      valid&&old.frozen_at&&
-      r.frozen_at<old.frozen_at
-    ){
-      g.set(k,r);
-    }
+    if(!old||valid&&!(old.status==="ready"&&old.frozen_at&&Date.parse(old.frozen_at)<Number(old.target_start))||
+       valid&&old.frozen_at&&r.frozen_at<old.frozen_at)g.set(k,r);
   }
-
   return [...g.values()];
 }
-
 function cells(tbody,values){
-
-  const tr=document.createElement("tr");
-
-  for(const v of values){
-
-    const td=document.createElement("td");
-
-    td.textContent=String(v??"—");
-
-    tr.append(td);
-  }
-
-  tbody.append(tr);
+  const tr=document.createElement("tr");for(const v of values){const td=document.createElement("td");td.textContent=String(v??"—");tr.append(td);}tbody.append(tr);
 }
-
 function metric(list){
-
-  let win=0;
-  let loss=0;
-  let tie=0;
-  let neutral=0;
-  let pending=0;
-  let unverified=0;
-  let unavailable=0;
-  let se=0;
-
+  let win=0,loss=0,tie=0,neutral=0,pending=0,unverified=0,unavailable=0,se=0;
   for(const r of list){
-
-    if(r.status==="unavailable"){
-      unavailable++;
-      continue;
-    }
-
-    if(r.status!=="ready"){
-      pending++;
-      continue;
-    }
-
+    if(r.status==="unavailable"){unavailable++;continue;}
+    if(r.status!=="ready"){pending++;continue;}
     const d=r.result?.direction;
-
-    if(d==="NEUTRAL"){
-      neutral++;
-
-    }else if(d==="UP"||d==="DOWN"){
-      se++;
-    }
-
-    if(r.outcome==="PENDING"){
-      pending++;
-      continue;
-    }
-
-    if(r.outcome==="UNVERIFIED"){
-      unverified++;
-      continue;
-    }
-
-    if(r.outcome==="TIE"){
-
-      if(d!=="NEUTRAL")tie++;
-
-      continue;
-    }
-
-    if(d==="UP"||d==="DOWN"){
-
-      if(d===r.outcome){
-        win++;
-
-      }else if(["UP","DOWN"].includes(r.outcome)){
-        loss++;
-      }
-    }
-  }
-
-  return {
-    win,loss,tie,neutral,pending,
-    unverified,unavailable,se,
-    n:win+loss
-  };
+    if(d==="NEUTRAL")neutral++;else if(d==="UP"||d==="DOWN")se++;
+    if(r.outcome==="PENDING"){pending++;continue;}
+    if(r.outcome==="UNVERIFIED"){unverified++;continue;}
+    if(r.outcome==="TIE"){if(d!=="NEUTRAL")tie++;continue;}
+    if(d==="UP"||d==="DOWN"){if(d===r.outcome)win++;else if(["UP","DOWN"].includes(r.outcome))loss++;}
+  }return {win,loss,tie,neutral,pending,unverified,unavailable,se,n:win+loss};
 }
-
-function wilson(w,n){
-
-  if(!n)return "Sin muestra";
-
-  const p=w/n;
-  const z=1.96;
-
-  const d=1+z*z/n;
-
-  const c=(p+z*z/(2*n))/d;
-
-  const h=
-    z*Math.sqrt(
-      p*(1-p)/n+z*z/(4*n*n)
-    )/d;
-
-  return "IC Wilson 95% orientativo: "+
-    (100*(c-h)).toFixed(1)+"% – "+
-    (100*(c+h)).toFixed(1)+"%";
-}
-
-// ESTADÍSTICAS Y CONSENSO
-
+function wilson(w,n){if(!n)return "Sin muestra";const p=w/n,z=1.96,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return "IC Wilson 95% orientativo: "+(100*(c-h)).toFixed(1)+"% – "+(100*(c+h)).toFixed(1)+"%";}
 function render(){
-
-  const all=[...rows.values()];
-  const main=primary(all);
-  const m=metric(main);
-
-  txt("accuracy",percent(m.win,m.n));
-  txt("sample",m.n);
-  txt("ci",wilson(m.win,m.n));
-
-  txt(
-    "counts",
-
-    m.win+" aciertos / "+
-    m.loss+" errores · "+
-    main.length+" ventanas registradas · "+
-    all.length+" consultas · "+
-    (all.length-main.length)+" reanálisis · "+
-    m.neutral+" neutras · "+
-    m.tie+" empates · "+
-    m.pending+" pendientes · "+
-    m.unverified+" sin verificar · "+
-    m.unavailable+" no disponibles. Cobertura direccional: "+
-    percent(m.se,main.length)
-  );
-
-  txt(
-    "goal",
-
-    m.n<100
-      ? "Muestra insuficiente para evaluar el objetivo del 90%."
-
-      : m.win/m.n>=.9
-        ? "Objetivo puntual observado en esta muestra; falta validación independiente."
-
-        : "No alcanza el 90% observado."
-  );
-
-  const models=$("models");
-  const memory=$("memory");
-  const str=$("strategies");
-  const cons=$("consensus");
-
-  models.replaceChildren();
-  memory.replaceChildren();
-  str.replaceChildren();
-  cons.replaceChildren();
-
-  // Comparación de cinco niveles de consenso
-  // sin realizar consultas adicionales a FreeAI.
-
+  const all=[...rows.values()],main=primary(all),m=metric(main);
+  txt("accuracy",percent(m.win,m.n));txt("sample",m.n);txt("ci",wilson(m.win,m.n));
+  txt("counts",m.win+" aciertos / "+m.loss+" errores · "+main.length+" ventanas registradas · "+all.length+" consultas · "+(all.length-main.length)+" reanálisis · "+m.neutral+" neutras · "+m.tie+" empates · "+m.pending+" pendientes · "+m.unverified+" sin verificar · "+m.unavailable+" no disponibles. Cobertura direccional: "+percent(m.se,main.length));
+  txt("goal",m.n<100?"Muestra insuficiente para evaluar el objetivo del 90%.":m.win/m.n>=.9?"Objetivo puntual observado en esta muestra; falta validación independiente.":"No alcanza el 90% observado.");
+  const models=$("models"),memory=$("memory"),str=$("strategies"),cons=$("consensus");models.replaceChildren();memory.replaceChildren();str.replaceChildren();cons.replaceChildren();
   for(const threshold of [2,3,4,5,6]){
-
     const derived=main.map(r=>{
-
       if(r.status!=="ready")return r;
-
-      const ss=r.result?.strategies||[];
-
-      const u=ss.filter(
-        s=>s.direction==="UP"
-      ).length;
-
-      const d=ss.filter(
-        s=>s.direction==="DOWN"
-      ).length;
-
-      const direction=
-        u>=threshold&&u>d
-          ? "UP"
-          : d>=threshold&&d>u
-            ? "DOWN"
-            : "NEUTRAL";
-
-      return {
-        ...r,
-        result:{
-          ...r.result,
-          direction
-        }
-      };
-    });
-
-    const v=metric(derived);
-
-    cells(cons,[
-      threshold,
-      v.win,
-      v.loss,
-      percent(v.win,v.n),
-      percent(v.se,main.length)
-    ]);
+      const ss=r.result?.strategies||[],u=ss.filter(s=>s.direction==="UP").length,d=ss.filter(s=>s.direction==="DOWN").length;
+      const direction=u>=threshold&&u>d?"UP":d>=threshold&&d>u?"DOWN":"NEUTRAL";
+      return {...r,result:{...r.result,direction}};
+    });const v=metric(derived);cells(cons,[threshold,v.win,v.loss,percent(v.win,v.n),percent(v.se,main.length)]);
   }
-
-  // Efectividad por modelo
-
-  const groups=new Map();
-
-  for(const r of main.filter(x=>x.status==="ready")){
-
-    const k=r.reported_model||"No identificado";
-
-    if(!groups.has(k)){
-      groups.set(k,[]);
-    }
-
-    groups.get(k).push(r);
+  const groups=new Map();for(const r of main.filter(x=>x.status==="ready")){
+    const k=r.reported_model||"No identificado";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);
   }
-
-  for(const [k,a] of groups){
-
-    const v=metric(a);
-
-    cells(models,[
-      k,
-      v.win,
-      v.loss,
-      percent(v.win,v.n),
-      a.length
-    ]);
-  }
-
-  // Efectividad individual de las estrategias
-
-  for(let i=0;i<IDS.length;i++){
-
-    let w=0;
-    let l=0;
-
-    for(const r of main){
-
-      if(
-        r.status!=="ready"||
-        !["UP","DOWN"].includes(r.outcome)
-      ){
-        continue;
-      }
-
-      const s=r.result?.strategies?.find(
-        x=>x.id===IDS[i]
-      );
-
-      if(!s||s.direction==="NEUTRAL"){
-        continue;
-      }
-
-      if(s.direction===r.outcome){
-        w++;
-
-      }else{
-        l++;
-      }
-    }
-
-    cells(memory,[
-      NAMES[i],
-      w,
-      l,
-      percent(w,w+l)
-    ]);
-  }
-
-  const latest=all
-    .filter(r=>r.status==="ready"&&r.frozen_at)
-
-    .sort(
-      (a,b)=>
-        String(b.frozen_at).localeCompare(String(a.frozen_at))
-    )[0];
-
-  if(!latest){
-
-    txt("signal","ESPERA");
-    $("signal").className="signal neutral";
-
-    txt("model","");
-    txt("reason","");
-    txt("window","");
-
-    return;
-  }
-
-  const p=latest.result;
-  const d=p.direction;
-
-  txt("signal",label(d));
-
-  $("signal").className="signal "+cls(d);
-
-  txt(
-    "model",
-
-    "Modelo informado: "+
-    (latest.reported_model||"No identificado")+
-
-    " · "+
-    (latest.latency_ms??"—")+
-    " ms · Sesgo subjetivo al alza: "+
-    percent(p.scoreUp,1)+
-    " (no calibrado)"
-  );
-
-  txt("reason",p.reason);
-
-  txt(
-    "window",
-
-    "Entrada "+
-    time(Number(latest.target_start))+
-
-    " · Fin "+
-    time(Number(latest.target_start)+MIN)+
-
-    " · "+(
-      Date.now()>=Number(latest.target_start)
-        ? "Ventana ya iniciada o terminada"
-        : "Hipótesis congelada antes de la entrada"
-    )
-  );
-
-  for(const s of p.strategies||[]){
-
-    cells(str,[
-      NAMES[IDS.indexOf(s.id)]||s.id,
-      label(s.direction),
-      percent(s.strength,1),
-      s.reason
-    ]);
-  }
+  for(const [k,a] of groups){const v=metric(a);cells(models,[k,v.win,v.loss,percent(v.win,v.n),a.length]);}
+  for(let i=0;i<IDS.length;i++){let w=0,l=0;for(const r of main){
+      if(r.status!=="ready"||!["UP","DOWN"].includes(r.outcome))continue;
+      const s=r.result?.strategies?.find(x=>x.id===IDS[i]);if(!s||s.direction==="NEUTRAL")continue;
+      if(s.direction===r.outcome)w++;else l++;
+    }cells(memory,[NAMES[i],w,l,percent(w,w+l)]);}
+  const latest=all.filter(r=>r.status==="ready"&&r.frozen_at).sort((a,b)=>String(b.frozen_at).localeCompare(String(a.frozen_at)))[0];
+  if(!latest){txt("signal","ESPERA");$("signal").className="signal neutral";txt("model","");txt("reason","");txt("window","");return;}
+  const p=latest.result,d=p.direction;txt("signal",label(d));$("signal").className="signal "+cls(d);
+  txt("model","Modelo informado: "+(latest.reported_model||"No identificado")+" · "+(latest.latency_ms??"—")+" ms · Sesgo subjetivo al alza: "+percent(p.scoreUp,1)+" (no calibrado)");
+  txt("reason",p.reason);txt("window","Entrada "+time(Number(latest.target_start))+" · Fin "+time(Number(latest.target_start)+MIN)+" · "+(Date.now()>=Number(latest.target_start)?"Ventana ya iniciada o terminada":"Hipótesis congelada antes de la entrada"));
+  for(const s of p.strategies||[])cells(str,[NAMES[IDS.indexOf(s.id)]||s.id,label(s.direction),percent(s.strength,1),s.reason]);
 }
-
-// INVESTIGACIÓN AUTOMÁTICA
-
-function stopNight(
-  message="Detenida. Las predicciones registradas se conservan."
-){
-
-  night=null;
-
-  txt("night",message);
-
-  $("start").disabled=false;
-  $("stop").disabled=true;
-  $("asset").disabled=false;
-  $("route").disabled=false;
+function stopNight(message="Detenida. Las predicciones registradas se conservan."){
+  night=null;txt("night",message);$("start").disabled=false;$("stop").disabled=true;$("asset").disabled=false;$("route").disabled=false;
 }
-
-// ANÁLISIS MANUAL Y NOCTURNO
-
 async function analyze(source="manual"){
-
-  if(busy){
-
-    if(source==="manual"){
-      notice("Hay una consulta en curso.");
-    }
-
-    return;
-  }
-
-  if(Date.now()<coolUntil){
-
-    notice(
-      "FreeAI temporalmente limitado. Reintenta después de "+
-      time(coolUntil)+"."
-    );
-
-    return;
-  }
-
-  const a=asset();
-  const t=targetNow();
-  const r=route();
-
-  if(!a||!live()){
-
-    notice(
-      "Sin cotizaciones recientes. Mantén el gráfico M1 abierto."
-    );
-
-    return;
-  }
-
-  if(t-Date.now()<2500){
-
-    notice(
-      "No queda tiempo para una respuesta válida antes de esta entrada."
-    );
-
-    return;
-  }
-
-  busy=true;
-
-  $("analyze").disabled=true;
-
-  notice(
-    "Consultando FreeAI para la entrada "+
-    time(t)+"..."
-  );
-
+  if(busy){if(source==="manual")notice("Hay una consulta en curso.");return;}
+  if(Date.now()<coolUntil){notice("FreeAI temporalmente limitado. Reintenta después de "+time(coolUntil)+".");return;}
+  const a=asset(),t=targetNow(),r=route();
+  if(!a||!live()){notice("Sin cotizaciones recientes. Mantén el gráfico M1 abierto.");return;}
+  if(t-Date.now()<2500){notice("No queda tiempo para una respuesta válida antes de esta entrada.");return;}
+  busy=true;$("analyze").disabled=true;notice("Consultando FreeAI para la entrada "+time(t)+"...");
   try{
-
-    const j=await edge({
-      mode:"analyze",
-      asset:a,
-      route:r,
-      source,
-      target:t
-    });
-
-    notice(
-      Date.now()<t
-        ? "Hipótesis registrada antes de la entrada."
-        : "Hipótesis registrada; la ventana ya comenzó. No es una señal nueva."
-    );
-
-    if(asset()===a&&route()===r){
-
-      if(j.row?.id){
-
-        rows.set(j.row.id,j.row);
-
-        render();
-      }
-
-      await refreshRows();
-    }
-
+    const j=await edge({mode:"analyze",asset:a,route:r,source,target:t});
+    notice(Date.now()<t?"Hipótesis registrada antes de la entrada.":"Hipótesis registrada; la ventana ya comenzó. No es una señal nueva.");
+    if(asset()===a&&route()===r){if(j.row?.id){rows.set(j.row.id,j.row);render();}await refreshRows();}
   }catch(e){
-
     const upstream=e.data?.upstreamStatus;
-
-    if(e.status===429){
-
-      const raw=e.data?.retryAfter;
-      const n=Number(raw);
-
-      const when=
-        raw&&Number.isFinite(n)
-          ? Date.now()+n*1000
-          : Date.parse(raw||"");
-
-      coolUntil=Math.max(
-        Date.now()+MIN,
-
-        Number.isFinite(when)
-          ? when
-          : 0
-      );
-
-      notice(
-        "FreeAI limitado. Pausa hasta "+
-        time(coolUntil)+"."
-      );
-
-    }else{
-
-      notice(e.message);
-
-      if(
-        night&&(
-          e.status===401||
-          e.status===403||
-          upstream===401||
-          upstream===403
-        )
-      ){
-        stopNight("Detenida por autorización.");
-      }
-    }
-
+    if(e.status===429){const raw=e.data?.retryAfter,n=Number(raw),when=raw&&Number.isFinite(n)?Date.now()+n*1000:Date.parse(raw||"");
+      coolUntil=Math.max(Date.now()+MIN,Number.isFinite(when)?when:0);notice("FreeAI limitado. Pausa hasta "+time(coolUntil)+".");
+    }else{notice(e.message);if(night&&(e.status===401||e.status===403||upstream===401||upstream===403))stopNight("Detenida por autorización.");}
     await refreshRows();
-
-  }finally{
-
-    busy=false;
-
-    $("analyze").disabled=false;
-  }
+  }finally{busy=false;$("analyze").disabled=false;}
 }
-
-// VERIFICACIÓN DE VELAS
-
 async function settle(){
-
   if(settling||!asset())return;
-
-  const now=Date.now();
-
-  const due=[...rows.values()].some(
-    r=>
-      r.status==="pending"&&
-      Number(r.target_start)<=now||
-
-      r.status==="ready"&&
-      r.outcome==="PENDING"&&
-      Number(r.target_start)+MIN<=now
-  );
-
-  if(!due)return;
-
-  settling=true;
-
-  try{
-
-    await edge({
-      mode:"settle",
-      asset:asset(),
-      route:route()
-    });
-
-    await refreshRows();
-
-  }catch(e){
-
-    notice(e.message);
-
-  }finally{
-
-    settling=false;
-  }
+  const now=Date.now(),due=[...rows.values()].some(r=>r.status==="pending"&&Number(r.target_start)<=now||
+    r.status==="ready"&&r.outcome==="PENDING"&&Number(r.target_start)+MIN<=now);
+  if(!due)return;settling=true;try{await edge({mode:"settle",asset:asset(),route:route()});await refreshRows();}
+  catch(e){notice(e.message);}finally{settling=false;}
 }
-
-// RELOJ
-
 function tick(){
-
-  const now=Date.now();
-  const t=targetNow();
-  const left=Math.ceil((t-now)/1000);
-
-  txt("left",left+" s");
-  txt("horizon",(left+60)+" s");
-  txt("entry","Entrada: "+time(t));
-  txt("expiry","Vencimiento: "+time(t+MIN));
-
+  const now=Date.now(),t=targetNow(),left=Math.ceil((t-now)/1000);
+  txt("left",left+" s");txt("horizon",(left+60)+" s");txt("entry","Entrada: "+time(t));txt("expiry","Vencimiento: "+time(t+MIN));
   if(!night)return;
-
-  if(now>=night.end){
-
-    stopNight("Finalizó la investigación de 8 horas.");
-
-    return;
-  }
-
-  if(t!==night.window){
-
-    if(!night.attempted){
-      night.skipped++;
-    }
-
-    night.skipped+=Math.max(
-      0,
-      Math.floor((t-night.window)/MIN)-1
-    );
-
-    night.window=t;
-    night.attempted=false;
-  }
-
-  txt(
-    "night",
-
-    "Activo hasta "+
-    time(night.end)+
-
-    " · "+
-    night.attempts+
-    " intentos · "+
-    night.skipped+
-    " ventanas omitidas"
-  );
-
-  if(
-    !night.attempted&&
-    !busy&&
-    now>=coolUntil&&
-    live()&&
-    left<=48&&
-    left>=10
-  ){
-
-    night.attempted=true;
-    night.attempts++;
-
-    void analyze("night");
+  if(now>=night.end){stopNight("Finalizó la investigación de 8 horas.");return;}
+  if(t!==night.window){if(!night.attempted)night.skipped++;night.skipped+=Math.max(0,Math.floor((t-night.window)/MIN)-1);night.window=t;night.attempted=false;}
+  txt("night","Activo hasta "+time(night.end)+" · "+night.attempts+" intentos · "+night.skipped+" ventanas omitidas");
+  if(!night.attempted&&!busy&&now>=coolUntil&&live()&&left<=48&&left>=10){
+    night.attempted=true;night.attempts++;void analyze("night");
   }
 }
-
-// CONTROLES
-
-$("asset").onchange=changed;
-$("route").onchange=changed;
-
-$("analyze").onclick=()=>analyze();
-
-$("start").onclick=()=>{
-
-  if(!asset()||!live()){
-
-    notice("Selecciona un mercado con datos recientes.");
-
-    return;
-  }
-
-  night={
-    end:Date.now()+8*3600000,
-    window:targetNow(),
-    attempted:false,
-    attempts:0,
-    skipped:0
-  };
-
-  $("start").disabled=true;
-  $("stop").disabled=false;
-  $("asset").disabled=true;
-  $("route").disabled=true;
-
-  tick();
-};
-
+$("asset").onchange=changed;$("route").onchange=changed;$("analyze").onclick=()=>analyze();
+$("start").onclick=()=>{if(!asset()||!live()){notice("Selecciona un mercado con datos recientes.");return;}
+  night={end:Date.now()+8*3600000,window:targetNow(),attempted:false,attempts:0,skipped:0};
+  $("start").disabled=true;$("stop").disabled=false;$("asset").disabled=true;$("route").disabled=true;tick();};
 $("stop").onclick=()=>stopNight();
-
-$("export").onclick=async()=>{
-
-  if(!asset())return;
-
-  try{
-
-    const a=asset();
-    const r=route();
-
-    const data=await pages(rowQuery(true));
-
-    const ids=new Set(
-      primary(data).map(x=>x.id)
-    );
-
-    const payload={
-      version:VERSION,
-      asset:a,
-      route:r,
-      exportedAt:new Date().toISOString(),
-
-      predictions:data.map(x=>({
-        ...x,
-        evaluationPrimary:ids.has(x.id)
-      }))
-    };
-
-    const blob=new Blob(
-      [JSON.stringify(payload,null,2)],
-      {type:"application/json"}
-    );
-
-    const u=URL.createObjectURL(blob);
-
-    const link=document.createElement("a");
-
-    link.href=u;
-
-    link.download=
-      "lab4-"+a+"-"+Date.now()+".json";
-
-    link.click();
-
-    setTimeout(
-      ()=>URL.revokeObjectURL(u),
-      1000
-    );
-
-  }catch(e){
-
-    notice(e.message);
-  }
-};
-
-// INICIALIZACIÓN
-
-(async()=>{
-
-  await markets();
-  await refreshRows();
-
-  if(asset()){
-    notice("Selecciona un mercado y pulsa Analizar.");
-  }
-
-})();
-
-window.addEventListener(
-  "resize",
-  renderCharts
-);
-
-setInterval(tick,500);
-setInterval(()=>void markets(),3500);
-setInterval(()=>void refreshRows(),10000);
-setInterval(()=>void settle(),12000);
-
-tick();
-
+$("export").onclick=async()=>{if(!asset())return;try{
+  const a=asset(),r=route(),data=await pages(rowQuery(true));
+  const ids=new Set(primary(data).map(x=>x.id));const payload={version:VERSION,asset:a,route:r,exportedAt:new Date().toISOString(),predictions:data.map(x=>({...x,evaluationPrimary:ids.has(x.id)}))};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),link=document.createElement("a");link.href=u;link.download="lab4-"+a+"-"+Date.now()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ }catch(e){notice(e.message);}};
+(async()=>{await markets();await refreshRows();if(asset())notice("Selecciona un mercado y pulsa Analizar.");})();
+window.addEventListener("resize",renderCharts);setInterval(tick,500);setInterval(()=>void markets(),3500);setInterval(()=>void refreshRows(),10000);setInterval(()=>void settle(),12000);tick();
 </script>
 </body>
 </html>
